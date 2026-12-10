@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#F3ECE0" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -67,6 +67,27 @@
       width: 100%;
       max-width: 960px;
       margin: 0 auto;
+    }
+
+    .field-control {
+      display: block;
+      width: 100%;
+      min-width: 0;
+      height: 40px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: #FFFFFF;
+      border: 1px solid rgba(118, 98, 74, 0.25);
+      color: #241F1B;
+      font-size: 12px;
+      line-height: 1.2;
+      text-align: left;
+    }
+
+    input[type="date"].field-control,
+    input[type="time"].field-control {
+      -webkit-appearance: none;
+      appearance: none;
     }
 
     .glass {
@@ -254,7 +275,7 @@
   <div id="toastBanner" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-[600px] hidden">
     <div class="glass-strong rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
       <div class="flex items-center gap-2.5 text-xs font-semibold text-[#241F1B]">
-        <span class="w-2.5 h-2.5 rounded-full bg-[#4F6B51] shrink-0"></span>
+        <span id="toastDot" class="w-2.5 h-2.5 rounded-full bg-[#4F6B51] shrink-0"></span>
         <span id="toastText">Готово</span>
       </div>
       <button id="toastUndoBtn" onclick="undoLastAction()" class="hidden text-xs font-bold text-[#9C4D2A] px-2.5 py-1 rounded-lg bg-[#F7E5DC] shrink-0">
@@ -267,7 +288,7 @@
     <div class="min-w-0">
       <div class="flex items-center gap-2 flex-wrap">
         <p id="headerDateLabel" class="text-[11px] uppercase tracking-[0.14em] text-[#655B50] font-bold truncate"></p>
-        <span id="syncBadge" onclick="openSettingsModal('cloud')" title="Статус синхронизации" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EFE7DB] text-[#4E4439] cursor-pointer shrink-0">Локально</span>
+        <span id="syncBadge" onclick="openSettingsModal('cloud')" title="Состояние синхронизации" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EFE7DB] text-[#4E4439] cursor-pointer shrink-0">Локально</span>
       </div>
       <button type="button" onclick="openNameModal()" title="Указать или изменить имя" class="text-left max-w-full group">
         <h1 id="headerGreeting" class="serif-title text-[28px] md:text-[34px] font-bold text-[#241F1B] leading-tight mt-0.5 truncate group-hover:text-[#4F6B51] transition">Добрый день</h1>
@@ -281,6 +302,30 @@
   <nav class="bottom-nav">
     <div id="bottomNavGrid" class="content-container grid grid-cols-5 items-center gap-1"></div>
   </nav>
+</div>
+
+<!-- Модалка разрешения конфликта синхронизации -->
+<div id="conflictModal" class="modal-backdrop" onclick="if(event.target===this) closeConflictModal()">
+  <div class="modal-sheet">
+    <div class="w-10 h-1 rounded-full bg-[#655B50]/30 mx-auto mb-4"></div>
+    <div class="flex items-center justify-between mb-2">
+      <span class="text-[10.5px] font-bold uppercase tracking-wider text-[#9C4D2A]">Конфликт синхронизации</span>
+      <button type="button" onclick="closeConflictModal()" class="w-8 h-8 rounded-full bg-[#EFE7DB] text-[#655B50] flex items-center justify-center text-sm font-bold">✕</button>
+    </div>
+    <h2 class="serif-title text-2xl font-bold text-[#241F1B]">Изменения есть и локально, и в облаке</h2>
+    <p id="conflictDetailsText" class="text-xs text-[#655B50] mt-1.5 mb-4 leading-relaxed"></p>
+    <div class="space-y-2">
+      <button type="button" onclick="resolveSyncConflict('merge')" class="w-full py-3 px-4 rounded-2xl bg-[#4F6B51] text-white font-semibold text-xs text-left">
+        Объединить: сохранить задачи из обоих источников и отправить в облако
+      </button>
+      <button type="button" onclick="resolveSyncConflict('cloud')" class="w-full py-3 px-4 rounded-2xl bg-white border border-[#76624A]/25 text-[#241F1B] font-semibold text-xs text-left">
+        Взять облачную версию (заменить локальные несинхронизированные правки)
+      </button>
+      <button type="button" onclick="resolveSyncConflict('local')" class="w-full py-3 px-4 rounded-2xl bg-[#F7E5DC] text-[#9C4D2A] font-semibold text-xs text-left">
+        Оставить локальную версию и перезаписать облако
+      </button>
+    </div>
+  </div>
 </div>
 
 <!-- Модалка имени пользователя -->
@@ -366,18 +411,18 @@
       <div id="scheduleFieldsBlock" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
         <div class="min-w-0">
           <label class="block text-[11px] font-bold uppercase tracking-wider text-[#655B50] mb-1">Дата</label>
-          <input id="taskDateInput" type="date" class="w-full min-w-0 px-3 py-2 rounded-xl bg-white border border-[#76624A]/25 text-xs text-[#241F1B]" />
+          <input id="taskDateInput" type="date" class="field-control" />
         </div>
         <div class="min-w-0">
           <label class="block text-[11px] font-bold uppercase tracking-wider text-[#655B50] mb-1">Время</label>
-          <input id="taskTimeInput" type="time" class="w-full min-w-0 px-3 py-2 rounded-xl bg-white border border-[#76624A]/25 text-xs text-[#241F1B]" />
+          <input id="taskTimeInput" type="time" class="field-control" />
         </div>
       </div>
 
       <div id="priorityStatusBlock" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
         <div class="min-w-0">
           <label class="block text-[11px] font-bold uppercase tracking-wider text-[#655B50] mb-1">Приоритет</label>
-          <select id="taskPriorityInput" class="w-full min-w-0 px-3 py-2 rounded-xl bg-white border border-[#76624A]/25 text-xs text-[#241F1B]">
+          <select id="taskPriorityInput" class="field-control">
             <option value="high">Высокий</option>
             <option value="normal">Обычный</option>
             <option value="calm">Спокойный</option>
@@ -385,7 +430,7 @@
         </div>
         <div class="min-w-0">
           <label class="block text-[11px] font-bold uppercase tracking-wider text-[#655B50] mb-1">Статус</label>
-          <select id="taskStatusInput" class="w-full min-w-0 px-3 py-2 rounded-xl bg-white border border-[#76624A]/25 text-xs text-[#241F1B]">
+          <select id="taskStatusInput" class="field-control">
             <option value="new">Новая</option>
             <option value="planned">Запланирована</option>
             <option value="in_progress">В работе</option>
@@ -399,7 +444,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div class="min-w-0">
             <label class="block text-[11px] font-bold uppercase tracking-wider text-[#655B50] mb-1">Повторяемость</label>
-            <select id="taskRepeatInput" onchange="toggleCustomRepeatInput()" class="w-full min-w-0 px-3 py-2 rounded-xl bg-white border border-[#76624A]/25 text-xs text-[#241F1B]">
+            <select id="taskRepeatInput" onchange="toggleCustomRepeatInput()" class="field-control">
               <option value="none">Без повтора</option>
               <option value="daily">Ежедневно</option>
               <option value="weekly">Еженедельно</option>
@@ -408,15 +453,51 @@
             </select>
           </div>
           <div class="flex items-end min-w-0">
-            <div class="w-full flex items-center justify-between glass rounded-xl px-3 py-2">
+            <div class="w-full h-[40px] flex items-center justify-between glass rounded-xl px-3">
               <span class="text-xs font-semibold text-[#241F1B]">📍 По пути</span>
               <div id="errandToggle" onclick="this.classList.toggle('active')" class="toggle-pill"></div>
             </div>
           </div>
         </div>
-        <div id="customRepeatBox" class="hidden">
-          <label class="block text-[11px] font-bold uppercase tracking-wider text-[#655B50] mb-1">Своё правило повтора</label>
-          <input id="customRepeatInput" type="text" placeholder="Например: Каждые 3 дня или По вторникам и четвергам" class="w-full px-3.5 py-2 rounded-xl bg-white border border-[#76624A]/25 text-xs text-[#241F1B]" />
+
+        <div id="customRepeatBox" class="hidden glass rounded-2xl p-3 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-[#655B50]">Настройка повтора</span>
+            <span id="customRepeatPreview" class="text-[11px] font-bold text-[#3B573D]"></span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div class="min-w-0">
+              <label class="block text-[10.5px] font-semibold text-[#655B50] mb-1">Каждые (число)</label>
+              <input id="customRepeatInterval" type="number" min="1" max="365" value="1" oninput="updateCustomRepeatUI()" class="field-control" />
+            </div>
+            <div class="min-w-0">
+              <label class="block text-[10.5px] font-semibold text-[#655B50] mb-1">Период</label>
+              <select id="customRepeatUnit" onchange="updateCustomRepeatUI()" class="field-control">
+                <option value="day">День</option>
+                <option value="week">Неделя</option>
+                <option value="month">Месяц</option>
+                <option value="year">Год</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="customRepeatMonthDayBox" class="hidden min-w-0">
+            <label class="block text-[10.5px] font-semibold text-[#655B50] mb-1">День месяца</label>
+            <select id="customRepeatMonthDay" onchange="updateCustomRepeatUI()" class="field-control">
+              <option value="task_date">Как в дате задачи</option>
+              <script>
+                for (let md = 1; md <= 31; md++) {
+                  document.write(`<option value="${md}">${md}-е число</option>`);
+                }
+              </script>
+            </select>
+          </div>
+
+          <div id="customRepeatWeekdaysBox" class="hidden space-y-1">
+            <label class="block text-[10.5px] font-semibold text-[#655B50]">Дни недели</label>
+            <div id="customRepeatWeekdaysPills" class="flex flex-wrap gap-1.5"></div>
+          </div>
         </div>
       </div>
 
@@ -460,7 +541,7 @@
       </div>
       <div>
         <label class="block text-[11px] font-bold uppercase tracking-wider text-[#655B50] mb-1">Новая дата</label>
-        <input id="rescheduleDateInput" type="date" class="w-full px-3.5 py-2 rounded-xl bg-white border border-[#76624A]/25 text-xs" />
+        <input id="rescheduleDateInput" type="date" class="field-control" />
       </div>
       <button type="button" onclick="confirmRepeatReschedule()" class="w-full py-3 rounded-2xl bg-[#4F6B51] text-white font-semibold text-sm">Сохранить перенос</button>
     </div>
@@ -499,7 +580,7 @@
           <span id="cloudUserEmailBadge" class="text-[10.5px] font-semibold text-[#655B50]">Не подключено</span>
         </div>
         <p class="text-[11px] text-[#655B50] leading-relaxed">
-          Чтобы привязать аккаунт между устройствами, вставьте <strong>Project URL</strong> и <strong>anon public key</strong> из настроек проекта Supabase (раздел Project Settings → API), затем введите email и пароль (минимум 6 символов) и нажмите «Создать аккаунт» или «Войти». Без облака данные сохраняются в этом браузере.
+          Укажите <strong>Project URL</strong> и <strong>anon public key</strong> из проекта Supabase, затем войдите или создайте аккаунт (пароль от 6 символов). При входе с нового устройства облачные данные подтягиваются автоматически.
         </p>
         <div id="cloudAuthLoggedOutBox" class="space-y-2">
           <input id="cloudUrlInput" type="url" placeholder="Project URL: https://xxxx.supabase.co" class="w-full px-3 py-2 rounded-xl bg-white border border-[#76624A]/25 text-xs" />
@@ -532,9 +613,20 @@
       </section>
 
       <section class="glass rounded-2xl p-4 space-y-2.5 border border-[#9C4D2A]/25">
-        <h3 class="text-xs font-bold uppercase tracking-wider text-[#9C4D2A]">Сброс</h3>
+        <h3 class="text-xs font-bold uppercase tracking-wider text-[#9C4D2A]">Резервная копия и сброс</h3>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="exportRosaStateToJson()" class="py-2.5 px-3 rounded-xl bg-white border border-[#76624A]/25 text-[#241F1B] text-xs font-semibold">⬇ Экспорт JSON</button>
+          <button type="button" onclick="triggerImportRosaJson()" class="py-2.5 px-3 rounded-xl bg-white border border-[#76624A]/25 text-[#241F1B] text-xs font-semibold">⬆ Импорт JSON</button>
+        </div>
         <button type="button" onclick="resetSettingsOnly()" class="w-full py-2.5 px-3 rounded-xl bg-[#EFE7DB] text-[#241F1B] text-xs font-semibold text-left">↺ Сбросить настройки и фильтры</button>
-        <button type="button" onclick="resetAllMvpData()" class="w-full py-2.5 px-3 rounded-xl bg-[#F7E5DC] text-[#9C4D2A] text-xs font-semibold text-left">🗑 Сбросить данные к исходным</button>
+        <button type="button" onclick="requestResetAllData()" class="w-full py-2.5 px-3 rounded-xl bg-[#F7E5DC] text-[#9C4D2A] text-xs font-semibold text-left">🗑 Сбросить все данные...</button>
+        <div id="resetConfirmBox" class="hidden rounded-xl p-3 bg-[#F7E5DC] border border-[#9C4D2A]/35 space-y-2">
+          <p class="text-[11px] font-bold text-[#9C4D2A]">Удалить все задачи, привычки, события и настройки?</p>
+          <div class="flex gap-2">
+            <button type="button" onclick="confirmResetAllData()" class="px-3 py-1.5 rounded-lg bg-[#9C4D2A] text-white text-xs font-bold">Да, удалить всё</button>
+            <button type="button" onclick="document.getElementById('resetConfirmBox').classList.add('hidden')" class="px-3 py-1.5 rounded-lg bg-white text-[#241F1B] text-xs font-semibold">Отмена</button>
+          </div>
+        </div>
       </section>
     </div>
   </div>
@@ -549,7 +641,7 @@
       <input id="eventTitleInput" type="text" placeholder="Название события" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-[#76624A]/25 text-sm" />
       <div class="grid grid-cols-3 gap-2">
         <input id="eventEmojiInput" type="text" maxlength="2" value="🏔" class="px-3 py-2 rounded-xl bg-white border border-[#76624A]/25 text-center text-base" />
-        <input id="eventDateInput" type="date" class="col-span-2 px-3 py-2 rounded-xl bg-white border border-[#76624A]/25 text-xs" />
+        <input id="eventDateInput" type="date" class="col-span-2 field-control" />
       </div>
       <button type="button" onclick="saveNewEvent()" class="w-full py-3 rounded-2xl bg-[#4F6B51] text-white font-semibold text-sm">Добавить</button>
     </div>
@@ -563,8 +655,12 @@
   };
 
   const DEFAULT_DAILY_LIMIT = 5;
+  const STORAGE_KEY = 'rosa_prod_state_v1';
+  const CLOUD_CFG_KEY = 'rosa_supabase_cfg_v1';
+  const PENDING_SYNC_KEY = 'rosa_pending_cloud_sync_v1';
+  const SYNC_META_KEY = 'rosa_sync_meta_v1';
 
-  function getLocalTodayISO() {
+  function getCurrentTodayISO() {
     const now = new Date();
     const y = now.getFullYear();
     const m = String(now.getMonth() + 1).padStart(2, '0');
@@ -572,10 +668,7 @@
     return `${y}-${m}-${d}`;
   }
 
-  const TODAY_ISO = getLocalTodayISO();
-  const STORAGE_KEY = 'rosa_prod_state_v1';
-  const CLOUD_CFG_KEY = 'rosa_supabase_cfg_v1';
-  const PENDING_SYNC_KEY = 'rosa_pending_cloud_sync_v1';
+  let activeTodayISO = getCurrentTodayISO();
 
   const STATUS_LABELS = {
     new: 'Новая',
@@ -598,6 +691,16 @@
     monthly: 'Ежемесячно'
   };
 
+  const WEEKDAY_SHORT_RU = [
+    { id: 1, label: 'Пн' },
+    { id: 2, label: 'Вт' },
+    { id: 3, label: 'Ср' },
+    { id: 4, label: 'Чт' },
+    { id: 5, label: 'Пт' },
+    { id: 6, label: 'Сб' },
+    { id: 0, label: 'Вс' }
+  ];
+
   const RESCHEDULE_REASONS = [
     { id: 'no_time', label: 'Не хватило времени' },
     { id: 'priority_shift', label: 'Изменился приоритет' },
@@ -608,10 +711,11 @@
   const defaultState = {
     userName: '',
     namePrompted: false,
+    rev: 0,
     updatedAt: new Date().toISOString(),
     activeTab: 'today',
     dayMode: 'normal',
-    selectedDate: TODAY_ISO,
+    selectedDate: activeTodayISO,
     searchQuery: '',
     backlogCategoryFilter: 'all',
     backlogStatusFilter: 'active',
@@ -643,6 +747,26 @@
     tasks: []
   };
 
+  function computeStateDigest(st) {
+    const canonical = {
+      userName: st.userName || '',
+      settings: st.settings || {},
+      categories: st.categories || [],
+      ideaDirections: st.ideaDirections || [],
+      events: st.events || [],
+      habits: st.habits || [],
+      focusTaskId: st.focusTaskId || null,
+      tasks: st.tasks || []
+    };
+    const json = JSON.stringify(canonical);
+    let hash = 2166136261;
+    for (let i = 0; i < json.length; i++) {
+      hash ^= json.charCodeAt(i);
+      hash = Math.imul(hash, 16777619);
+    }
+    return `${json.length}:${(hash >>> 0).toString(16)}`;
+  }
+
   function normalizeLoadedState(parsed) {
     const base = JSON.parse(JSON.stringify(defaultState));
     const src = parsed && typeof parsed === 'object' ? parsed : {};
@@ -656,6 +780,7 @@
       ...src,
       userName: rawName === 'Анна' && !src.namePrompted ? '' : rawName,
       namePrompted: Boolean(src.namePrompted || (rawName && rawName !== 'Анна')),
+      rev: Number.isFinite(Number(src.rev)) ? Number(src.rev) : 0,
       activeTab,
       dayMode: typeof src.dayMode === 'string' ? src.dayMode : 'normal',
       searchQuery: typeof src.searchQuery === 'string' ? src.searchQuery : '',
@@ -680,13 +805,51 @@
     };
   }
 
+  function loadSyncMeta() {
+    try {
+      const raw = localStorage.getItem(SYNC_META_KEY);
+      if (raw) {
+        const m = JSON.parse(raw);
+        return {
+          lastSyncedRev: Number(m.lastSyncedRev) || 0,
+          hasLocalEdits: Boolean(m.hasLocalEdits)
+        };
+      }
+    } catch (e) {}
+    return { lastSyncedRev: 0, hasLocalEdits: false };
+  }
+
+  function saveSyncMeta(meta) {
+    try {
+      localStorage.setItem(SYNC_META_KEY, JSON.stringify({
+        lastSyncedRev: Number(meta.lastSyncedRev) || 0,
+        hasLocalEdits: Boolean(meta.hasLocalEdits)
+      }));
+    } catch (e) {}
+  }
+
+  let hasStoredLocalState = false;
+  function loadLocalState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        hasStoredLocalState = true;
+        return normalizeLoadedState(JSON.parse(raw));
+      }
+    } catch (e) {}
+    hasStoredLocalState = false;
+    return JSON.parse(JSON.stringify(defaultState));
+  }
+
   let state = loadLocalState();
+  let syncMeta = loadSyncMeta();
   let undoSnapshot = null;
   let editingTaskId = null;
   let modalBucket = 'tasks';
   let modalSelectedTaxonomyId = 'cat_work';
   let modalSubtaskOrder = 'any';
   let modalSubtasks = [];
+  let modalCustomRepeat = { interval: 1, unit: 'month', monthDay: 'task_date', weekdays: [1] };
   let taxonomyMode = 'category';
   let editingTaxonomyId = null;
   let pendingRescheduleTaskId = null;
@@ -695,30 +858,52 @@
   let supabaseClient = null;
   let cloudUser = null;
   let cloudSyncTimer = null;
+  let isSyncingNow = false;
+  let rerunSyncAfterCurrent = false;
+  let syncErrorMessage = '';
+  let pendingConflictData = null;
 
-  function loadLocalState() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) return normalizeLoadedState(JSON.parse(raw));
-    } catch (e) {}
-    return JSON.parse(JSON.stringify(defaultState));
-  }
-
-  function persistState(skipCloudQueue = false) {
+  function writeLocalOnly(markAsUserEdit = false) {
+    if (markAsUserEdit) {
+      state.rev = (Number(state.rev) || 0) + 1;
+      syncMeta.hasLocalEdits = true;
+      saveSyncMeta(syncMeta);
+    }
     state.updatedAt = new Date().toISOString();
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch (e) {}
+      hasStoredLocalState = true;
+      return true;
+    } catch (e) {
+      showToast('Ошибка сохранения в браузере (возможно, закончилась память)', false, true);
+      return false;
+    }
+  }
+
+  function persistState(skipCloudQueue = false, markAsUserEdit = true) {
+    const ok = writeLocalOnly(markAsUserEdit);
+    if (!ok) return;
     if (!skipCloudQueue) {
       try {
         localStorage.setItem(PENDING_SYNC_KEY, '1');
       } catch (e) {}
       scheduleCloudSync();
     }
+    updateSyncBadge();
+  }
+
+  /* ==================== ДАТЫ И ПОЛНОЧЬ ==================== */
+  function checkMidnightRollover(forceRender = false) {
+    const nowIso = getCurrentTodayISO();
+    if (nowIso !== activeTodayISO) {
+      activeTodayISO = nowIso;
+      if (state.selectedDate) state.selectedDate = nowIso;
+      if (forceRender) renderApp();
+    }
   }
 
   function parseISO(iso) {
-    const parts = String(iso || TODAY_ISO).split('-').map(Number);
+    const parts = String(iso || activeTodayISO).split('-').map(Number);
     if (parts.length !== 3 || parts.some(n => !Number.isFinite(n))) return new Date();
     return new Date(parts[0], parts[1] - 1, parts[2]);
   }
@@ -740,10 +925,69 @@
     return toISO(d);
   }
 
+  function computeNextRecurringDate(task, baseIso) {
+    const startIso = baseIso || activeTodayISO;
+    const d = parseISO(startIso);
+    const repeat = task.repeat || 'none';
+
+    if (repeat === 'daily') {
+      return addDaysISO(startIso, 1);
+    }
+    if (repeat === 'weekly') {
+      return addDaysISO(startIso, 7);
+    }
+    if (repeat === 'monthly') {
+      const targetDay = d.getDate();
+      const next = new Date(d.getFullYear(), d.getMonth() + 1, 1);
+      const maxDays = new Date(next.getFullYear(), next.getMonth() + 1, 0).getDate();
+      next.setDate(Math.min(targetDay, maxDays));
+      return toISO(next);
+    }
+    if (repeat === 'custom') {
+      const cfg = task.customRepeatConfig && typeof task.customRepeatConfig === 'object'
+        ? task.customRepeatConfig
+        : { interval: 1, unit: 'day', monthDay: 'task_date', weekdays: [1] };
+      const interval = Math.max(1, parseInt(cfg.interval, 10) || 1);
+      const unit = cfg.unit || 'day';
+
+      if (unit === 'day') {
+        return addDaysISO(startIso, interval);
+      }
+      if (unit === 'week') {
+        const chosen = Array.isArray(cfg.weekdays) && cfg.weekdays.length ? cfg.weekdays : [d.getDay()];
+        for (let step = 1; step <= 14; step++) {
+          const cand = addDaysISO(startIso, step);
+          const wDay = parseISO(cand).getDay();
+          const weekDiff = Math.floor(step / 7);
+          if (chosen.includes(wDay) && (weekDiff % interval === 0 || step < 7)) {
+            return cand;
+          }
+        }
+        return addDaysISO(startIso, 7 * interval);
+      }
+      if (unit === 'month') {
+        const next = new Date(d.getFullYear(), d.getMonth() + interval, 1);
+        const rawMonthDay = cfg.monthDay && cfg.monthDay !== 'task_date'
+          ? Math.max(1, Math.min(31, parseInt(cfg.monthDay, 10) || d.getDate()))
+          : d.getDate();
+        const maxDays = new Date(next.getFullYear(), next.getMonth() + 1, 0).getDate();
+        next.setDate(Math.min(rawMonthDay, maxDays));
+        return toISO(next);
+      }
+      if (unit === 'year') {
+        const next = new Date(d.getFullYear() + interval, d.getMonth(), 1);
+        const maxDays = new Date(next.getFullYear(), next.getMonth() + 1, 0).getDate();
+        next.setDate(Math.min(d.getDate(), maxDays));
+        return toISO(next);
+      }
+    }
+    return '';
+  }
+
   function formatShortRuDate(iso) {
     if (!iso) return 'Без даты';
-    if (iso === TODAY_ISO) return 'Сегодня';
-    if (iso === addDaysISO(TODAY_ISO, 1)) return 'Завтра';
+    if (iso === activeTodayISO) return 'Сегодня';
+    if (iso === addDaysISO(activeTodayISO, 1)) return 'Завтра';
     const d = parseISO(iso);
     const months = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
     return `${d.getDate()} ${months[d.getMonth()]}`;
@@ -757,7 +1001,7 @@
   }
 
   function daysUntil(targetIso) {
-    return Math.max(0, Math.ceil((parseISO(targetIso) - parseISO(TODAY_ISO)) / 86400000));
+    return Math.max(0, Math.ceil((parseISO(targetIso) - parseISO(activeTodayISO)) / 86400000));
   }
 
   function pluralDays(n) {
@@ -777,11 +1021,11 @@
   }
 
   function getMonthlyTaskNorm() {
-    const windowStartIso = addDaysISO(TODAY_ISO, -30);
+    const windowStartIso = addDaysISO(activeTodayISO, -30);
     const completedLast30 = state.tasks.filter(t => {
       if (t.bucket !== 'tasks' || !isTaskCompleted(t)) return false;
       const refDate = t.completedAt || t.dueDate || t.createdAt;
-      return refDate && refDate >= windowStartIso && refDate <= TODAY_ISO;
+      return refDate && refDate >= windowStartIso && refDate <= activeTodayISO;
     });
 
     if (completedLast30.length === 0) {
@@ -797,8 +1041,7 @@
       completedLast30.map(t => t.completedAt || t.dueDate || t.createdAt).filter(Boolean)
     );
     const denom = Math.max(1, activeDays.size);
-    const avgPerDay = completedLast30.length / denom;
-    const dailyNorm = Math.max(1, Math.min(20, Math.round(avgPerDay)));
+    const dailyNorm = Math.max(1, Math.min(20, Math.round(completedLast30.length / denom)));
 
     return {
       dailyNorm,
@@ -808,40 +1051,48 @@
     };
   }
 
-  function warnIfNormExceeded(targetIso, weekTasksCount = null) {
+  function warnIfNormExceeded(targetIso) {
     const norm = getMonthlyTaskNorm();
     if (!targetIso) return;
     const dayCount = state.tasks.filter(t => t.bucket === 'tasks' && t.dueDate === targetIso).length;
     if (dayCount > norm.dailyNorm) {
       showToast(`Внимание: на ${formatShortRuDate(targetIso)} уже ${dayCount} задач при норме ${norm.dailyNorm}/день`);
-      return;
-    }
-    if (typeof weekTasksCount === 'number' && weekTasksCount > norm.weeklyNorm) {
-      showToast(`Внимание: на неделе ${weekTasksCount} задач при норме ${norm.weeklyNorm}/нед`);
     }
   }
 
-  function showToast(text, allowUndo = false) {
+  function showToast(text, allowUndo = false, isError = false) {
     const banner = document.getElementById('toastBanner');
+    const dot = document.getElementById('toastDot');
     document.getElementById('toastText').textContent = text;
+    dot.className = `w-2.5 h-2.5 rounded-full shrink-0 ${isError ? 'bg-[#9C4D2A]' : 'bg-[#4F6B51]'}`;
     document.getElementById('toastUndoBtn').classList.toggle('hidden', !allowUndo);
     banner.classList.remove('hidden');
     clearTimeout(window._toastTimer);
-    window._toastTimer = setTimeout(() => banner.classList.add('hidden'), allowUndo ? 4500 : 3000);
+    window._toastTimer = setTimeout(() => banner.classList.add('hidden'), allowUndo ? 4500 : 3200);
   }
 
   function saveUndoSnapshot() {
-    undoSnapshot = JSON.stringify(state);
+    undoSnapshot = JSON.stringify({ state, syncMeta });
   }
 
   function undoLastAction() {
     if (!undoSnapshot) return;
-    state = normalizeLoadedState(JSON.parse(undoSnapshot));
-    undoSnapshot = null;
-    document.getElementById('toastBanner').classList.add('hidden');
-    persistState();
-    renderApp();
-    showToast('Изменения отменены');
+    try {
+      const parsed = JSON.parse(undoSnapshot);
+      state = normalizeLoadedState(parsed.state || parsed);
+      if (parsed.syncMeta) {
+        syncMeta = {
+          lastSyncedRev: Number(parsed.syncMeta.lastSyncedRev) || 0,
+          hasLocalEdits: true
+        };
+        saveSyncMeta(syncMeta);
+      }
+      undoSnapshot = null;
+      document.getElementById('toastBanner').classList.add('hidden');
+      persistState(false, true);
+      renderApp();
+      showToast('Изменения отменены');
+    } catch (e) {}
   }
 
   /* ==================== ИМЯ ПОЛЬЗОВАТЕЛЯ ==================== */
@@ -854,9 +1105,7 @@
 
   function closeNameModal() {
     state.namePrompted = true;
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch (e) {}
+    writeLocalOnly(false);
     document.getElementById('nameModal').classList.remove('open');
   }
 
@@ -865,7 +1114,7 @@
     const val = document.getElementById('userNameInput').value.trim();
     state.userName = val;
     state.namePrompted = true;
-    persistState();
+    persistState(false, true);
     document.getElementById('nameModal').classList.remove('open');
     renderApp();
     showToast(val ? `Сохранено: ${val}` : 'Имя убрано', true);
@@ -875,7 +1124,7 @@
     saveUndoSnapshot();
     state.userName = '';
     state.namePrompted = true;
-    persistState();
+    persistState(false, true);
     document.getElementById('nameModal').classList.remove('open');
     renderApp();
     showToast('Приветствие без имени', true);
@@ -940,7 +1189,7 @@
       showToast('Добавлено', true);
     }
 
-    persistState();
+    persistState(false, true);
     resetTaxonomyForm();
     renderTaxonomyModalList();
   }
@@ -965,7 +1214,7 @@
       if (state.backlogCategoryFilter === id) state.backlogCategoryFilter = 'all';
       if (modalSelectedTaxonomyId === id) modalSelectedTaxonomyId = fallback;
     }
-    persistState();
+    persistState(false, true);
     renderTaxonomyModalList();
     showToast('Удалено', true);
   }
@@ -986,7 +1235,7 @@
     `).join('');
   }
 
-  /* ==================== ОБЛАКО (SUPABASE) ==================== */
+  /* ==================== СИНХРОНИЗАЦИЯ SUPABASE И КОНФЛИКТЫ ==================== */
   function getCloudConfig() {
     try {
       const saved = JSON.parse(localStorage.getItem(CLOUD_CFG_KEY) || '{}');
@@ -1000,7 +1249,44 @@
   }
 
   function saveCloudConfig(url, anonKey) {
-    localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify({ url: url.trim(), anonKey: anonKey.trim() }));
+    try {
+      localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify({ url: url.trim(), anonKey: anonKey.trim() }));
+    } catch (e) {}
+  }
+
+  function getSyncStatusInfo() {
+    if (pendingConflictData) {
+      return { label: 'Конфликт', cls: 'bg-[#F7E5DC] text-[#9C4D2A]' };
+    }
+    if (!cloudUser) {
+      if (getCloudConfig().url) {
+        return { label: 'Войти', cls: 'bg-[#F8EED8] text-[#6E4B16]' };
+      }
+      return { label: 'Локально', cls: 'bg-[#EFE7DB] text-[#4E4439]' };
+    }
+    if (!navigator.onLine) {
+      return { label: 'Офлайн', cls: 'bg-[#EFE7DB] text-[#4E4439]' };
+    }
+    if (isSyncingNow) {
+      return { label: 'Синхронизируется...', cls: 'bg-[#E2ECF0] text-[#2C4B59]' };
+    }
+    if (syncErrorMessage) {
+      return { label: 'Ошибка', cls: 'bg-[#F7E5DC] text-[#9C4D2A]' };
+    }
+    const pending = localStorage.getItem(PENDING_SYNC_KEY) === '1' || syncMeta.hasLocalEdits;
+    if (pending) {
+      return { label: 'Ожидает отправки', cls: 'bg-[#F8EED8] text-[#6E4B16]' };
+    }
+    return { label: 'Синхронизировано ✓', cls: 'bg-[#E2ECE2] text-[#3B573D]' };
+  }
+
+  function updateSyncBadge() {
+    const badge = document.getElementById('syncBadge');
+    if (!badge) return;
+    const info = getSyncStatusInfo();
+    badge.textContent = info.label;
+    badge.className = `text-[10px] font-bold px-2 py-0.5 rounded-full cursor-pointer shrink-0 ${info.cls}`;
+    badge.title = syncErrorMessage ? `Ошибка синхронизации: ${syncErrorMessage}` : 'Состояние синхронизации';
   }
 
   async function initSupabaseClient() {
@@ -1015,99 +1301,245 @@
       supabaseClient = window.supabase.createClient(cfg.url, cfg.anonKey, {
         auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
       });
-      const { data } = await supabaseClient.auth.getSession();
+      const { data, error } = await supabaseClient.auth.getSession();
+      if (error) {
+        syncErrorMessage = error.message || 'Ошибка сессии';
+      }
       cloudUser = data?.session?.user || null;
 
       supabaseClient.auth.onAuthStateChange((_event, session) => {
         cloudUser = session?.user || null;
         updateSyncBadge();
-        if (cloudUser) pullAndMergeCloudState();
+        if (cloudUser) {
+          runSyncCycle({ allowInitialPull: true });
+        }
       });
 
-      if (cloudUser) await pullAndMergeCloudState();
-    } catch (e) {}
+      if (cloudUser) {
+        await runSyncCycle({ allowInitialPull: true });
+      }
+    } catch (e) {
+      syncErrorMessage = e?.message || 'Ошибка инициализации Supabase';
+    }
     updateSyncBadge();
   }
 
-  function updateSyncBadge() {
-    const badge = document.getElementById('syncBadge');
-    if (!badge) return;
-    if (cloudUser) {
-      badge.textContent = navigator.onLine ? 'Облако ✓' : 'Офлайн';
-      badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#E2ECE2] text-[#3B573D] cursor-pointer shrink-0';
-    } else if (getCloudConfig().url) {
-      badge.textContent = 'Войти';
-      badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F8EED8] text-[#6E4B16] cursor-pointer shrink-0';
-    } else {
-      badge.textContent = 'Локально';
-      badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EFE7DB] text-[#4E4439] cursor-pointer shrink-0';
-    }
+  function mergeStatesById(localSt, cloudSt) {
+    const merged = normalizeLoadedState(cloudSt);
+    const localTasks = Array.isArray(localSt.tasks) ? localSt.tasks : [];
+    const cloudTasks = Array.isArray(cloudSt.tasks) ? cloudSt.tasks : [];
+    const byId = new Map();
+    cloudTasks.forEach(t => byId.set(t.id, t));
+    localTasks.forEach(t => {
+      if (!byId.has(t.id)) {
+        byId.set(t.id, t);
+      } else {
+        const c = byId.get(t.id);
+        if (isTaskCompleted(t) && !isTaskCompleted(c)) {
+          byId.set(t.id, t);
+        }
+      }
+    });
+    merged.tasks = Array.from(byId.values());
+    if (localSt.userName && !merged.userName) merged.userName = localSt.userName;
+    merged.rev = Math.max(Number(localSt.rev) || 0, Number(cloudSt.rev) || 0) + 1;
+    return merged;
   }
 
-  async function pullAndMergeCloudState() {
-    if (!supabaseClient || !cloudUser) return;
+  function openConflictModal(cloudRecord) {
+    pendingConflictData = cloudRecord;
+    const localTasksCount = (state.tasks || []).length;
+    const cloudTasksCount = Array.isArray(cloudRecord.state?.tasks) ? cloudRecord.state.tasks.length : 0;
+    document.getElementById('conflictDetailsText').textContent =
+      `Локально: версия rev=${state.rev || 0}, задач: ${localTasksCount}. В облаке: версия rev=${cloudRecord.rev || 0}, задач: ${cloudTasksCount}.`;
+    document.getElementById('conflictModal').classList.add('open');
+    updateSyncBadge();
+  }
+
+  function closeConflictModal() {
+    document.getElementById('conflictModal').classList.remove('open');
+  }
+
+  async function resolveSyncConflict(choice) {
+    if (!pendingConflictData) return;
+    const cloudRec = pendingConflictData;
+    pendingConflictData = null;
+    closeConflictModal();
+
+    if (choice === 'cloud') {
+      state = normalizeLoadedState(cloudRec.state);
+      syncMeta = { lastSyncedRev: Number(cloudRec.rev) || Number(state.rev) || 0, hasLocalEdits: false };
+      saveSyncMeta(syncMeta);
+      writeLocalOnly(false);
+      localStorage.removeItem(PENDING_SYNC_KEY);
+      syncErrorMessage = '';
+      renderApp();
+      showToast('Применена версия из облака ✓');
+      return;
+    }
+
+    if (choice === 'merge') {
+      state = mergeStatesById(state, cloudRec.state || {});
+      syncMeta.hasLocalEdits = true;
+      saveSyncMeta(syncMeta);
+      writeLocalOnly(false);
+      localStorage.setItem(PENDING_SYNC_KEY, '1');
+      renderApp();
+      await runSyncCycle({ forcePush: true });
+      return;
+    }
+
+    state.rev = Math.max(Number(state.rev) || 0, Number(cloudRec.rev) || 0) + 1;
+    syncMeta.hasLocalEdits = true;
+    saveSyncMeta(syncMeta);
+    writeLocalOnly(false);
+    localStorage.setItem(PENDING_SYNC_KEY, '1');
+    renderApp();
+    await runSyncCycle({ forcePush: true });
+  }
+
+  async function runSyncCycle(options = {}) {
+    if (!supabaseClient || !cloudUser) {
+      updateSyncBadge();
+      return { ok: false, reason: 'no_auth' };
+    }
+    if (isSyncingNow) {
+      rerunSyncAfterCurrent = true;
+      return { ok: false, reason: 'busy' };
+    }
+    if (!navigator.onLine) {
+      updateSyncBadge();
+      return { ok: false, reason: 'offline' };
+    }
+
+    isSyncingNow = true;
+    updateSyncBadge();
+
     try {
-      const { data, error } = await supabaseClient
+      const { data: remoteRow, error: fetchError } = await supabaseClient
         .from('rosa_user_state')
-        .select('state, updated_at')
+        .select('state, rev, updated_at')
         .eq('user_id', cloudUser.id)
         .maybeSingle();
 
-      if (error) throw error;
+      if (fetchError) {
+        throw new Error(fetchError.message || 'Ошибка чтения из облака');
+      }
 
-      const hasPendingLocal = localStorage.getItem(PENDING_SYNC_KEY) === '1';
-      if (data && data.state) {
-        const cloudUpdated = new Date(data.updated_at || data.state.updatedAt || 0).getTime();
-        const localUpdated = new Date(state.updatedAt || 0).getTime();
-        if (!hasPendingLocal && cloudUpdated >= localUpdated) {
-          state = normalizeLoadedState(data.state);
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      const remoteRev = Number(remoteRow?.rev) || 0;
+      const localRev = Number(state.rev) || 0;
+      const hasPending = localStorage.getItem(PENDING_SYNC_KEY) === '1' || syncMeta.hasLocalEdits;
+
+      if (remoteRow && remoteRow.state) {
+        const cloudNorm = normalizeLoadedState(remoteRow.state);
+        const cloudDigest = computeStateDigest(cloudNorm);
+        const localDigest = computeStateDigest(state);
+
+        // Первый вход на новое устройство или отсутствие локальных данных: облако имеет приоритет
+        if (!hasStoredLocalState || (!syncMeta.hasLocalEdits && !hasPending && localRev === 0)) {
+          state = cloudNorm;
+          state.rev = Math.max(remoteRev, Number(cloudNorm.rev) || 0);
+          syncMeta = { lastSyncedRev: state.rev, hasLocalEdits: false };
+          saveSyncMeta(syncMeta);
+          writeLocalOnly(false);
+          localStorage.removeItem(PENDING_SYNC_KEY);
+          syncErrorMessage = '';
           renderApp();
-          showToast('Данные загружены из облака');
-          return;
+          showToast('Данные загружены из облака ✓');
+          return { ok: true };
+        }
+
+        // Облако опережает локальную базу без локальных правок
+        if (!options.forcePush && remoteRev > (syncMeta.lastSyncedRev || 0) && !hasPending) {
+          state = cloudNorm;
+          state.rev = Math.max(remoteRev, Number(cloudNorm.rev) || 0);
+          syncMeta = { lastSyncedRev: state.rev, hasLocalEdits: false };
+          saveSyncMeta(syncMeta);
+          writeLocalOnly(false);
+          syncErrorMessage = '';
+          renderApp();
+          showToast('Обновлено из облака ✓');
+          return { ok: true };
+        }
+
+        // Обнаружен конфликт: и локально есть правки, и в облаке появилась более новая ревизия
+        if (!options.forcePush && hasPending && remoteRev > (syncMeta.lastSyncedRev || 0) && cloudDigest !== localDigest) {
+          syncErrorMessage = '';
+          openConflictModal({ ...remoteRow, rev: remoteRev, state: cloudNorm });
+          return { ok: false, reason: 'conflict' };
         }
       }
-      await pushStateToCloud();
-    } catch (err) {
-      updateSyncBadge();
-    }
-  }
 
-  async function pushStateToCloud() {
-    if (!supabaseClient || !cloudUser || !navigator.onLine) return;
-    try {
-      const cleanState = { ...state, searchQuery: '' };
-      const { error } = await supabaseClient
+      // Отправляем актуальное локальное состояние в облако и проверяем возвращённую запись
+      const nextRev = Math.max(localRev, remoteRev) + 1;
+      state.rev = nextRev;
+      const cleanState = normalizeLoadedState({ ...state, rev: nextRev, searchQuery: '' });
+      const nowIso = new Date().toISOString();
+
+      const { data: savedRow, error: upsertError } = await supabaseClient
         .from('rosa_user_state')
         .upsert({
           user_id: cloudUser.id,
           state: cleanState,
-          updated_at: new Date().toISOString()
-        }, { onConflict: 'user_id' });
+          rev: nextRev,
+          updated_at: nowIso
+        }, { onConflict: 'user_id' })
+        .select('rev, updated_at')
+        .single();
 
-      if (!error) {
-        localStorage.removeItem(PENDING_SYNC_KEY);
-        updateSyncBadge();
+      if (upsertError || !savedRow) {
+        throw new Error(upsertError?.message || 'Облако не подтвердило сохранение');
       }
-    } catch (err) {
+
+      const confirmedRev = Number(savedRow.rev) || nextRev;
+      state.rev = confirmedRev;
+      syncMeta = { lastSyncedRev: confirmedRev, hasLocalEdits: false };
+      saveSyncMeta(syncMeta);
+      writeLocalOnly(false);
+      localStorage.removeItem(PENDING_SYNC_KEY);
+      syncErrorMessage = '';
       updateSyncBadge();
+      return { ok: true, rev: confirmedRev };
+    } catch (err) {
+      syncErrorMessage = err?.message || 'Ошибка синхронизации';
+      updateSyncBadge();
+      return { ok: false, reason: 'error', message: syncErrorMessage };
+    } finally {
+      isSyncingNow = false;
+      updateSyncBadge();
+      if (rerunSyncAfterCurrent) {
+        rerunSyncAfterCurrent = false;
+        runSyncCycle();
+      }
     }
   }
 
   function scheduleCloudSync() {
     if (!supabaseClient || !cloudUser) return;
     clearTimeout(cloudSyncTimer);
-    cloudSyncTimer = setTimeout(() => { pushStateToCloud(); }, 600);
+    cloudSyncTimer = setTimeout(() => {
+      runSyncCycle();
+    }, 500);
   }
 
   async function syncStateNow(pullFirst = false) {
     if (!supabaseClient || !cloudUser) {
-      showToast('Сначала войдите в аккаунт');
+      showToast('Сначала укажите настройки Supabase и войдите в аккаунт', false, true);
       return;
     }
-    if (pullFirst) await pullAndMergeCloudState();
-    await pushStateToCloud();
-    showToast('Синхронизировано ✓');
+    if (!navigator.onLine) {
+      showToast('Нет интернета — изменения в очереди и отправятся при подключении');
+      return;
+    }
+    const res = await runSyncCycle({ allowInitialPull: pullFirst });
+    if (res.ok) {
+      renderSettingsModalContent();
+      showToast('Синхронизировано и подтверждено облаком ✓');
+    } else if (res.reason === 'conflict') {
+      showToast('Обнаружен конфликт — выберите вариант в окне', false, true);
+    } else if (res.reason === 'error') {
+      showToast(`Ошибка синхронизации: ${res.message}`, false, true);
+    }
   }
 
   async function signInOrSignUpCloud(mode) {
@@ -1117,18 +1549,18 @@
     const password = document.getElementById('cloudPasswordInput').value;
 
     if (!url || !key) {
-      showToast('Сначала укажите Project URL и anon key из Supabase');
+      showToast('Укажите Project URL и anon public key из Supabase', false, true);
       return;
     }
     if (!email || !password) {
-      showToast('Введите email и пароль (или используйте вход по ссылке)');
+      showToast('Введите email и пароль (или используйте вход по ссылке)', false, true);
       return;
     }
 
     saveCloudConfig(url, key);
     await initSupabaseClient();
     if (!supabaseClient) {
-      showToast('Проверьте корректность URL и ключа Supabase');
+      showToast('Не удалось инициализировать клиент Supabase — проверьте URL и ключ', false, true);
       return;
     }
 
@@ -1137,14 +1569,21 @@
       : await supabaseClient.auth.signInWithPassword({ email, password });
 
     if (res.error) {
-      showToast(res.error.message || 'Ошибка авторизации');
+      syncErrorMessage = res.error.message;
+      updateSyncBadge();
+      showToast(res.error.message || 'Ошибка авторизации', false, true);
       return;
     }
+
     cloudUser = res.data?.user || res.data?.session?.user || null;
     if (cloudUser) {
-      await pullAndMergeCloudState();
+      const syncRes = await runSyncCycle({ allowInitialPull: true });
       renderSettingsModalContent();
-      showToast(mode === 'signup' ? 'Аккаунт создан и привязан ✓' : 'Вход выполнен ✓');
+      if (syncRes.ok || syncRes.reason === 'conflict') {
+        showToast(mode === 'signup' ? 'Аккаунт создан и привязан ✓' : 'Вход выполнен ✓');
+      } else {
+        showToast(`Вход выполнен, но синхронизация не прошла: ${syncRes.message || 'проверьте таблицу rosa_user_state'}`, false, true);
+      }
     } else {
       showToast('Проверьте почту для подтверждения аккаунта');
     }
@@ -1155,7 +1594,7 @@
     const key = document.getElementById('cloudKeyInput').value.trim();
     const email = document.getElementById('cloudEmailInput').value.trim();
     if (!url || !key || !email) {
-      showToast('Укажите Project URL, anon key и email');
+      showToast('Укажите Project URL, anon public key и email', false, true);
       return;
     }
     saveCloudConfig(url, key);
@@ -1165,16 +1604,77 @@
       email,
       options: { emailRedirectTo: window.location.href.split('#')[0] }
     });
-    if (error) showToast(error.message || 'Ошибка отправки ссылки');
-    else showToast('Ссылка для входа отправлена на почту');
+    if (error) {
+      showToast(error.message || 'Ошибка отправки ссылки', false, true);
+    } else {
+      showToast('Ссылка для входа отправлена на почту ✓');
+    }
   }
 
   async function signOutCloud() {
-    if (supabaseClient) await supabaseClient.auth.signOut();
+    if (supabaseClient) {
+      await supabaseClient.auth.signOut();
+    }
     cloudUser = null;
+    pendingConflictData = null;
+    syncErrorMessage = '';
     updateSyncBadge();
     renderSettingsModalContent();
-    showToast('Вы вышли из аккаунта');
+    showToast('Вы вышли из облачного аккаунта');
+  }
+
+  function exportRosaStateToJson() {
+    try {
+      const payload = {
+        schema: 'rosa-prod-backup',
+        version: 2,
+        exportedAt: new Date().toISOString(),
+        data: state
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `rosa-backup-${activeTodayISO}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('Резервная копия JSON сохранена ✓');
+    } catch (e) {
+      showToast('Не удалось сформировать файл резервной копии', false, true);
+    }
+  }
+
+  function triggerImportRosaJson() {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'application/json,.json';
+    input.onchange = event => {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(String(e.target?.result || ''));
+          const incoming = parsed && parsed.data && typeof parsed.data === 'object' ? parsed.data : parsed;
+          if (!incoming || !Array.isArray(incoming.tasks)) {
+            throw new Error('Файл не содержит корректный список задач');
+          }
+          saveUndoSnapshot();
+          const nextRev = Math.max(Number(state.rev) || 0, Number(incoming.rev) || 0) + 1;
+          state = normalizeLoadedState({ ...incoming, rev: nextRev });
+          persistState(false, true);
+          renderSettingsModalContent();
+          renderApp();
+          showToast(`Восстановлено записей: ${state.tasks.length} ✓`, true);
+        } catch (err) {
+          showToast(err.message || 'Ошибка чтения файла JSON', false, true);
+        }
+      };
+      reader.readAsText(file, 'utf-8');
+    };
+    input.click();
   }
 
   function resetSettingsOnly() {
@@ -1189,29 +1689,37 @@
     state.searchQuery = '';
     state.havenDirectionFilter = 'all';
     state.havenShowCompleted = false;
-    persistState();
+    persistState(false, true);
     renderSettingsModalContent();
     renderApp();
     showToast('Настройки и фильтры сброшены', true);
   }
 
-  function resetAllMvpData() {
+  function requestResetAllData() {
+    document.getElementById('resetConfirmBox').classList.remove('hidden');
+  }
+
+  function confirmResetAllData() {
     saveUndoSnapshot();
+    document.getElementById('resetConfirmBox').classList.add('hidden');
     const keptName = state.userName || '';
+    const nextRev = (Number(state.rev) || 0) + 1;
     state = JSON.parse(JSON.stringify(defaultState));
     state.userName = keptName;
     state.namePrompted = true;
-    persistState();
+    state.rev = nextRev;
+    persistState(false, true);
     renderSettingsModalContent();
     renderApp();
     closeSettingsModal();
-    showToast('Данные сброшены к исходным', true);
+    showToast('Все данные очищены', true);
   }
 
   /* ==================== РЕНДЕР ==================== */
   function switchTab(tab) {
+    checkMidnightRollover(false);
     state.activeTab = tab;
-    persistState(true);
+    writeLocalOnly(false);
     renderApp();
   }
 
@@ -1219,7 +1727,7 @@
     const hour = new Date().getHours();
     const baseGreeting = hour < 5 ? 'Доброй ночи' : hour < 12 ? 'Доброе утро' : hour < 18 ? 'Добрый день' : 'Добрый вечер';
     const cleanName = (state.userName || '').trim();
-    document.getElementById('headerDateLabel').textContent = formatFullRuDate(TODAY_ISO);
+    document.getElementById('headerDateLabel').textContent = formatFullRuDate(activeTodayISO);
     document.getElementById('headerGreeting').textContent = cleanName ? `${baseGreeting}, ${cleanName}` : baseGreeting;
     updateSyncBadge();
 
@@ -1280,9 +1788,34 @@
     `;
   }
 
+  function formatCustomRepeatLabel(cfg) {
+    const interval = Math.max(1, Number(cfg?.interval) || 1);
+    const unit = cfg?.unit || 'month';
+    if (unit === 'day') {
+      return interval === 1 ? 'Каждый день' : `Каждые ${interval} дн.`;
+    }
+    if (unit === 'week') {
+      const days = Array.isArray(cfg?.weekdays) && cfg.weekdays.length ? cfg.weekdays : [1];
+      const dayNames = days.map(id => WEEKDAY_SHORT_RU.find(w => w.id === id)?.label).filter(Boolean).join(', ');
+      const base = interval === 1 ? 'Каждую неделю' : `Каждые ${interval} нед.`;
+      return dayNames ? `${base} (${dayNames})` : base;
+    }
+    if (unit === 'month') {
+      const base = interval === 1 ? 'Каждый месяц' : `Каждые ${interval} мес.`;
+      const mDay = cfg?.monthDay && cfg.monthDay !== 'task_date' ? `${cfg.monthDay}-го числа` : 'в день задачи';
+      return `${base}, ${mDay}`;
+    }
+    return interval === 1 ? 'Каждый год' : `Каждые ${interval} г.`;
+  }
+
   function getRepeatText(task) {
     if (!task.repeat || task.repeat === 'none') return '';
-    if (task.repeat === 'custom') return task.customRepeat ? `↻ ${task.customRepeat}` : '↻ Свой повтор';
+    if (task.repeat === 'custom') {
+      if (task.customRepeatConfig && typeof task.customRepeatConfig === 'object') {
+        return `↻ ${formatCustomRepeatLabel(task.customRepeatConfig)}`;
+      }
+      return task.customRepeat ? `↻ ${task.customRepeat}` : '↻ Свой повтор';
+    }
     return `↻ ${REPEAT_LABELS[task.repeat] || task.repeat}`;
   }
 
@@ -1291,7 +1824,7 @@
     const cat = state.categories.find(c => c.id === task.categoryId);
     const dir = state.ideaDirections.find(d => d.id === task.directionId);
     const reschedCount = task.rescheduleCount || 0;
-    const nextIso = addDaysISO(task.dueDate || TODAY_ISO, 1);
+    const nextIso = addDaysISO(task.dueDate || activeTodayISO, 1);
     const repeatLabel = getRepeatText(task);
 
     const subtasksHtml = task.subtasks && task.subtasks.length > 0 ? `
@@ -1344,7 +1877,7 @@
 
   function renderTodayTab() {
     const mods = state.settings.modules;
-    const todayTasks = state.tasks.filter(t => t.bucket === 'tasks' && t.dueDate === TODAY_ISO);
+    const todayTasks = state.tasks.filter(t => t.bucket === 'tasks' && t.dueDate === activeTodayISO);
     const doneCount = todayTasks.filter(isTaskCompleted).length;
     const pct = todayTasks.length > 0 ? Math.round((doneCount / todayTasks.length) * 100) : 0;
 
@@ -1453,32 +1986,32 @@
     let list = todayTasks;
     if (state.dayMode === 'light') list = todayTasks.slice(0, 2);
     if (state.dayMode === 'productive') {
-      const rest = state.tasks.filter(t => t.bucket === 'tasks' && !isTaskCompleted(t) && t.dueDate !== TODAY_ISO).slice(0, 3);
+      const rest = state.tasks.filter(t => t.bucket === 'tasks' && !isTaskCompleted(t) && t.dueDate !== activeTodayISO).slice(0, 3);
       list = [...todayTasks, ...rest];
     }
     if (state.dayMode === 'haven') {
-      list = state.tasks.filter(t => t.bucket === 'haven' && (!isTaskCompleted(t) || t.completedAt === TODAY_ISO));
+      list = state.tasks.filter(t => t.bucket === 'haven' && (!isTaskCompleted(t) || t.completedAt === activeTodayISO));
     }
     if (state.dayMode === 'errand') {
       list = state.tasks.filter(t => t.bucket === 'tasks' && !isTaskCompleted(t) && t.isErrand);
     }
 
     const completedHavenToday = state.dayMode !== 'haven'
-      ? state.tasks.filter(t => t.bucket === 'haven' && isTaskCompleted(t) && t.completedAt === TODAY_ISO)
+      ? state.tasks.filter(t => t.bucket === 'haven' && isTaskCompleted(t) && t.completedAt === activeTodayISO)
       : [];
 
     const tasksHtml = `
       <section class="space-y-2.5">
         <div class="flex items-center justify-between">
           <h3 class="text-[11px] font-bold uppercase tracking-wider text-[#655B50]">Список (${list.length})</h3>
-          <button onclick="openCreateTaskModal('${state.dayMode === 'haven' ? '' : TODAY_ISO}', '${state.dayMode === 'haven' ? 'haven' : 'tasks'}')" class="text-[11px] font-semibold text-[#4F6B51]">+ Добавить</button>
+          <button onclick="openCreateTaskModal('${state.dayMode === 'haven' ? '' : activeTodayISO}', '${state.dayMode === 'haven' ? 'haven' : 'tasks'}')" class="text-[11px] font-semibold text-[#4F6B51]">+ Добавить</button>
         </div>
         ${list.length > 0 ? list.map(renderTaskCard).join('') : renderEmptyStateCard({
           icon: '🌿',
           title: 'Список пока пуст',
           subtitle: 'Создайте задачу или идею — она сразу сохранится.',
           actionLabel: '+ Создать запись',
-          onActionExpr: `openCreateTaskModal('${state.dayMode === 'haven' ? '' : TODAY_ISO}', '${state.dayMode === 'haven' ? 'haven' : 'tasks'}')`
+          onActionExpr: `openCreateTaskModal('${state.dayMode === 'haven' ? '' : activeTodayISO}', '${state.dayMode === 'haven' ? 'haven' : 'tasks'}')`
         })}
         ${completedHavenToday.length > 0 ? `
           <div class="pt-2 space-y-2">
@@ -1597,7 +2130,7 @@
             title: 'Задач не найдено',
             subtitle: 'Измените условия поиска или создайте новую задачу.',
             actionLabel: '+ Создать задачу',
-            onActionExpr: `openCreateTaskModal('${TODAY_ISO}', 'tasks')`
+            onActionExpr: `openCreateTaskModal('${activeTodayISO}', 'tasks')`
           })}</div>`}
         </div>
       </section>
@@ -1616,7 +2149,7 @@
   }
 
   function renderPlanTab() {
-    const start = parseISO(TODAY_ISO);
+    const start = parseISO(activeTodayISO);
     const diff = (start.getDay() + 6) % 7;
     const monday = new Date(start);
     monday.setDate(start.getDate() - diff + (state.weekOffset || 0) * 7);
@@ -1686,14 +2219,59 @@
     const idea = state.tasks.find(x => x.id === ideaId);
     if (!idea) return;
     idea.bucket = 'tasks';
-    idea.dueDate = TODAY_ISO;
+    idea.dueDate = activeTodayISO;
     idea.completedAt = '';
     idea.status = 'planned';
     idea.categoryId = state.categories[0]?.id || 'cat_personal';
-    persistState();
+    persistState(false, true);
     renderApp();
-    warnIfNormExceeded(TODAY_ISO);
+    warnIfNormExceeded(activeTodayISO);
     showToast('Перенесено в задачи на сегодня', true);
+  }
+
+  function spawnNextRecurringTaskIfNeeded(task) {
+    if (!task || task.bucket !== 'tasks' || task.spawnedNext) return null;
+    if (!task.repeat || task.repeat === 'none') return null;
+    const nextDate = computeNextRecurringDate(task, task.dueDate || activeTodayISO);
+    if (!nextDate) return null;
+
+    const alreadyExists = state.tasks.some(
+      other => other.id !== task.id && other.title === task.title && other.dueDate === nextDate && !isTaskCompleted(other)
+    );
+    task.spawnedNext = true;
+    if (alreadyExists) return null;
+
+    const clonedSubtasks = (task.subtasks || []).map((s, idx) => ({
+      id: `s_${Date.now()}_${idx}`,
+      title: s.title,
+      done: false
+    }));
+
+    const nextTask = {
+      id: 't_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+      title: task.title,
+      description: task.description || '',
+      bucket: 'tasks',
+      categoryId: task.categoryId || state.categories[0]?.id || 'cat_work',
+      directionId: '',
+      dueDate: nextDate,
+      dueTime: task.dueTime || '',
+      priority: task.priority || 'normal',
+      status: 'planned',
+      completedAt: '',
+      createdAt: activeTodayISO,
+      repeat: task.repeat,
+      customRepeat: task.customRepeat || '',
+      customRepeatConfig: task.customRepeatConfig ? { ...task.customRepeatConfig } : null,
+      spawnedNext: false,
+      isErrand: Boolean(task.isErrand),
+      subtaskOrder: task.subtaskOrder || 'any',
+      subtasks: clonedSubtasks,
+      rescheduleCount: 0,
+      lastRescheduleReason: ''
+    };
+    state.tasks.unshift(nextTask);
+    return nextTask;
   }
 
   function toggleTaskCompleted(id) {
@@ -1702,10 +2280,18 @@
     if (!t) return;
     const nowDone = !isTaskCompleted(t);
     t.status = nowDone ? 'completed' : 'planned';
-    t.completedAt = nowDone ? TODAY_ISO : '';
-    persistState();
+    t.completedAt = nowDone ? activeTodayISO : '';
+    let nextSpawned = null;
+    if (nowDone) {
+      nextSpawned = spawnNextRecurringTaskIfNeeded(t);
+    }
+    persistState(false, true);
     renderApp();
-    showToast(nowDone ? 'Отмечено как выполненное ✦' : 'Возвращено в работу', true);
+    if (nowDone && nextSpawned) {
+      showToast(`Выполнено ✦ Следующий повтор: ${formatShortRuDate(nextSpawned.dueDate)}`, true);
+    } else {
+      showToast(nowDone ? 'Отмечено как выполненное ✦' : 'Возвращено в работу', true);
+    }
   }
 
   function toggleSubtaskDone(taskId, subId) {
@@ -1714,7 +2300,7 @@
     const s = t?.subtasks?.find(x => x.id === subId);
     if (!s) return;
     s.done = !s.done;
-    persistState();
+    persistState(false, true);
     renderApp();
   }
 
@@ -1723,7 +2309,7 @@
     if (c.length === 0) return;
     const idx = c.findIndex(t => t.id === state.focusTaskId);
     state.focusTaskId = c[(idx + 1) % c.length].id;
-    persistState();
+    persistState(false, true);
     renderApp();
   }
 
@@ -1733,7 +2319,7 @@
     if (!h) return;
     h.doneToday = !h.doneToday;
     h.streak = h.doneToday ? (h.streak || 0) + 1 : Math.max(0, (h.streak || 0) - 1);
-    persistState();
+    persistState(false, true);
     renderApp();
   }
 
@@ -1743,7 +2329,7 @@
     if (!t) return;
     t.status = 'deferred';
     t.dueDate = '';
-    persistState();
+    persistState(false, true);
     renderApp();
     showToast('Задача отложена', true);
   }
@@ -1751,7 +2337,7 @@
   function quickDeleteTask(id) {
     saveUndoSnapshot();
     state.tasks = state.tasks.filter(x => x.id !== id);
-    persistState();
+    persistState(false, true);
     renderApp();
     showToast('Удалено', true);
   }
@@ -1768,7 +2354,7 @@
       task.dueDate = targetIso;
       task.status = 'planned';
       task.rescheduleCount = 1;
-      persistState();
+      persistState(false, true);
       renderApp();
       warnIfNormExceeded(targetIso);
       showToast(`Перенесено на ${formatShortRuDate(targetIso)}`, true);
@@ -1808,7 +2394,7 @@
     task.status = 'planned';
     task.rescheduleCount = (task.rescheduleCount || 0) + 1;
     task.lastRescheduleReason = reasonText;
-    persistState();
+    persistState(false, true);
     closeRescheduleModal();
     renderApp();
     warnIfNormExceeded(targetIso);
@@ -1822,9 +2408,46 @@
   function toggleCustomRepeatInput() {
     const val = document.getElementById('taskRepeatInput').value;
     document.getElementById('customRepeatBox').classList.toggle('hidden', val !== 'custom');
+    if (val === 'custom') updateCustomRepeatUI();
   }
 
-  function openCreateTaskModal(defaultDate = TODAY_ISO, defaultBucket = null) {
+  function toggleCustomRepeatWeekday(dayId) {
+    const arr = Array.isArray(modalCustomRepeat.weekdays) ? [...modalCustomRepeat.weekdays] : [];
+    const idx = arr.indexOf(dayId);
+    if (idx >= 0) {
+      if (arr.length > 1) arr.splice(idx, 1);
+    } else {
+      arr.push(dayId);
+    }
+    modalCustomRepeat.weekdays = arr;
+    updateCustomRepeatUI();
+  }
+
+  function updateCustomRepeatUI() {
+    const intervalInput = document.getElementById('customRepeatInterval');
+    const unitSelect = document.getElementById('customRepeatUnit');
+    const monthDaySelect = document.getElementById('customRepeatMonthDay');
+    if (!intervalInput || !unitSelect || !monthDaySelect) return;
+
+    modalCustomRepeat.interval = Math.max(1, parseInt(intervalInput.value, 10) || 1);
+    modalCustomRepeat.unit = unitSelect.value;
+    modalCustomRepeat.monthDay = monthDaySelect.value;
+
+    document.getElementById('customRepeatMonthDayBox').classList.toggle('hidden', modalCustomRepeat.unit !== 'month');
+    document.getElementById('customRepeatWeekdaysBox').classList.toggle('hidden', modalCustomRepeat.unit !== 'week');
+
+    const activeDays = Array.isArray(modalCustomRepeat.weekdays) && modalCustomRepeat.weekdays.length ? modalCustomRepeat.weekdays : [1];
+    document.getElementById('customRepeatWeekdaysPills').innerHTML = WEEKDAY_SHORT_RU.map(d => {
+      const active = activeDays.includes(d.id);
+      return `<button type="button" onclick="toggleCustomRepeatWeekday(${d.id})" class="px-2.5 py-1 rounded-xl text-xs font-semibold border ${active ? 'bg-[#4F6B51] text-white border-transparent' : 'bg-white text-[#4E4439] border-[#76624A]/20'}">${d.label}</button>`;
+    }).join('');
+
+    document.getElementById('customRepeatPreview').textContent = formatCustomRepeatLabel(modalCustomRepeat);
+  }
+
+  function openCreateTaskModal(defaultDate = activeTodayISO, defaultBucket = null) {
+    checkMidnightRollover(false);
+    const resolvedDate = defaultDate === activeTodayISO ? activeTodayISO : defaultDate;
     editingTaskId = null;
     modalBucket = defaultBucket || (state.activeTab === 'haven' ? 'haven' : 'tasks');
     modalSelectedTaxonomyId = modalBucket === 'haven'
@@ -1832,15 +2455,19 @@
       : (state.categories[0]?.id || '');
     modalSubtaskOrder = 'any';
     modalSubtasks = [];
+    modalCustomRepeat = { interval: 1, unit: 'month', monthDay: 'task_date', weekdays: [1] };
+
     document.getElementById('taskModalTitle').textContent = modalBucket === 'haven' ? 'Новая идея в гавань' : 'Новая задача';
     document.getElementById('taskTitleInput').value = '';
     document.getElementById('taskDescInput').value = '';
-    document.getElementById('taskDateInput').value = modalBucket === 'haven' ? '' : defaultDate;
+    document.getElementById('taskDateInput').value = modalBucket === 'haven' ? '' : resolvedDate;
     document.getElementById('taskTimeInput').value = '';
     document.getElementById('taskPriorityInput').value = modalBucket === 'haven' ? 'calm' : 'normal';
-    document.getElementById('taskStatusInput').value = defaultDate ? 'planned' : 'new';
+    document.getElementById('taskStatusInput').value = resolvedDate ? 'planned' : 'new';
     document.getElementById('taskRepeatInput').value = 'none';
-    document.getElementById('customRepeatInput').value = '';
+    document.getElementById('customRepeatInterval').value = '1';
+    document.getElementById('customRepeatUnit').value = 'month';
+    document.getElementById('customRepeatMonthDay').value = 'task_date';
     document.getElementById('customRepeatBox').classList.add('hidden');
     document.getElementById('errandToggle').classList.remove('active');
     document.getElementById('duplicateWarningBox').classList.add('hidden');
@@ -1857,6 +2484,15 @@
     modalSelectedTaxonomyId = modalBucket === 'haven' ? t.directionId : t.categoryId;
     modalSubtaskOrder = t.subtaskOrder || 'any';
     modalSubtasks = JSON.parse(JSON.stringify(t.subtasks || []));
+
+    const existingCfg = t.customRepeatConfig && typeof t.customRepeatConfig === 'object' ? t.customRepeatConfig : null;
+    modalCustomRepeat = {
+      interval: Math.max(1, parseInt(existingCfg?.interval, 10) || 1),
+      unit: existingCfg?.unit || 'month',
+      monthDay: existingCfg?.monthDay || 'task_date',
+      weekdays: Array.isArray(existingCfg?.weekdays) && existingCfg.weekdays.length ? [...existingCfg.weekdays] : [1]
+    };
+
     document.getElementById('taskModalTitle').textContent = 'Редактирование';
     document.getElementById('taskTitleInput').value = t.title;
     document.getElementById('taskDescInput').value = t.description || '';
@@ -1865,8 +2501,12 @@
     document.getElementById('taskPriorityInput').value = t.priority || 'normal';
     document.getElementById('taskStatusInput').value = t.status || 'new';
     document.getElementById('taskRepeatInput').value = t.repeat || 'none';
-    document.getElementById('customRepeatInput').value = t.customRepeat || '';
+    document.getElementById('customRepeatInterval').value = String(modalCustomRepeat.interval);
+    document.getElementById('customRepeatUnit').value = modalCustomRepeat.unit;
+    document.getElementById('customRepeatMonthDay').value = modalCustomRepeat.monthDay;
     document.getElementById('customRepeatBox').classList.toggle('hidden', (t.repeat || 'none') !== 'custom');
+    if ((t.repeat || 'none') === 'custom') updateCustomRepeatUI();
+
     document.getElementById('errandToggle').classList.toggle('active', !!t.isErrand);
     document.getElementById('deleteTaskBtn').classList.remove('hidden');
     checkDuplicateTasks(t.title);
@@ -1949,12 +2589,14 @@
   function saveTaskFromModal() {
     const title = document.getElementById('taskTitleInput').value.trim();
     if (!title) {
-      showToast('Введите название');
+      showToast('Введите название', false, true);
       return;
     }
     saveUndoSnapshot();
 
     const repeatVal = modalBucket === 'haven' ? 'none' : document.getElementById('taskRepeatInput').value;
+    if (repeatVal === 'custom') updateCustomRepeatUI();
+
     const statusVal = modalBucket === 'haven' ? 'new' : document.getElementById('taskStatusInput').value;
     const dueDateVal = modalBucket === 'haven' ? '' : document.getElementById('taskDateInput').value;
 
@@ -1968,9 +2610,11 @@
       dueTime: modalBucket === 'haven' ? '' : document.getElementById('taskTimeInput').value,
       priority: modalBucket === 'haven' ? 'calm' : document.getElementById('taskPriorityInput').value,
       status: statusVal,
-      completedAt: statusVal === 'completed' ? (editingTaskId ? (state.tasks.find(x => x.id === editingTaskId)?.completedAt || TODAY_ISO) : TODAY_ISO) : '',
+      completedAt: statusVal === 'completed' ? (editingTaskId ? (state.tasks.find(x => x.id === editingTaskId)?.completedAt || activeTodayISO) : activeTodayISO) : '',
       repeat: repeatVal,
-      customRepeat: repeatVal === 'custom' ? document.getElementById('customRepeatInput').value.trim() : '',
+      customRepeat: repeatVal === 'custom' ? formatCustomRepeatLabel(modalCustomRepeat) : '',
+      customRepeatConfig: repeatVal === 'custom' ? { ...modalCustomRepeat } : null,
+      spawnedNext: false,
       isErrand: document.getElementById('errandToggle').classList.contains('active'),
       subtaskOrder: modalSubtaskOrder,
       subtasks: modalSubtasks
@@ -1978,22 +2622,25 @@
 
     if (editingTaskId) {
       const idx = state.tasks.findIndex(x => x.id === editingTaskId);
-      if (idx !== -1) state.tasks[idx] = { ...state.tasks[idx], ...payload };
-      showToast('Сохранено', true);
+      if (idx !== -1) {
+        const prev = state.tasks[idx];
+        state.tasks[idx] = { ...prev, ...payload, spawnedNext: prev.repeat === payload.repeat ? Boolean(prev.spawnedNext) : false };
+      }
+      showToast('Сохранено ✓', true);
     } else {
       const newTask = {
         id: 't_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        createdAt: TODAY_ISO,
+        createdAt: activeTodayISO,
         rescheduleCount: 0,
         lastRescheduleReason: '',
         ...payload
       };
       state.tasks.unshift(newTask);
       if (!state.focusTaskId && newTask.bucket === 'tasks') state.focusTaskId = newTask.id;
-      showToast(modalBucket === 'haven' ? 'Добавлено в «Тихую гавань» 🌿' : 'Задача добавлена', true);
+      showToast(modalBucket === 'haven' ? 'Добавлено в «Тихую гавань» 🌿' : 'Задача добавлена ✓', true);
     }
 
-    persistState();
+    persistState(false, true);
     closeTaskModal();
     renderApp();
     if (payload.bucket === 'tasks' && payload.dueDate) {
@@ -2006,7 +2653,7 @@
     saveUndoSnapshot();
     state.tasks = state.tasks.filter(x => x.id !== editingTaskId);
     if (state.focusTaskId === editingTaskId) state.focusTaskId = null;
-    persistState();
+    persistState(false, true);
     closeTaskModal();
     renderApp();
     showToast('Удалено', true);
@@ -2014,6 +2661,7 @@
 
   function openSettingsModal(focusSec = null) {
     renderSettingsModalContent();
+    document.getElementById('resetConfirmBox').classList.add('hidden');
     document.getElementById('settingsModal').classList.add('open');
     if (focusSec === 'cloud') {
       setTimeout(() => document.getElementById('settingsCloudSection')?.scrollIntoView({ behavior: 'smooth' }), 120);
@@ -2038,10 +2686,13 @@
     document.getElementById('cloudKeyInput').value = cfg.anonKey;
 
     if (cloudUser) {
-      document.getElementById('cloudUserEmailBadge').textContent = 'Активно';
+      const statusInfo = getSyncStatusInfo();
+      document.getElementById('cloudUserEmailBadge').textContent = statusInfo.label;
       document.getElementById('cloudAuthLoggedOutBox').classList.add('hidden');
       document.getElementById('cloudAuthLoggedInBox').classList.remove('hidden');
-      document.getElementById('cloudConnectedInfo').textContent = `Аккаунт: ${cloudUser.email || cloudUser.id}`;
+      document.getElementById('cloudConnectedInfo').textContent = syncErrorMessage
+        ? `Аккаунт: ${cloudUser.email || cloudUser.id} · Ошибка: ${syncErrorMessage}`
+        : `Аккаунт: ${cloudUser.email || cloudUser.id} (rev ${state.rev || 0})`;
     } else {
       document.getElementById('cloudUserEmailBadge').textContent = 'Не подключено';
       document.getElementById('cloudAuthLoggedOutBox').classList.remove('hidden');
@@ -2054,13 +2705,14 @@
     if (key === 'haven' && !state.settings.modules.haven && state.activeTab === 'haven') {
       state.activeTab = 'today';
     }
-    persistState();
+    persistState(false, true);
     renderSettingsModalContent();
     renderApp();
   }
 
   function openEventModal() {
-    document.getElementById('eventDateInput').value = getUpcomingWeekdayISO(TODAY_ISO, 5);
+    checkMidnightRollover(false);
+    document.getElementById('eventDateInput').value = getUpcomingWeekdayISO(activeTodayISO, 5);
     document.getElementById('eventModal').classList.add('open');
   }
 
@@ -2076,14 +2728,15 @@
     saveUndoSnapshot();
     state.events.push({ id: 'ev_' + Date.now(), title, emoji, date });
     document.getElementById('eventTitleInput').value = '';
-    persistState();
+    persistState(false, true);
     closeEventModal();
     renderApp();
-    showToast('Событие добавлено', true);
+    showToast('Событие добавлено ✓', true);
   }
 
   function renderApp() {
     try {
+      checkMidnightRollover(false);
       if (state.activeTab === 'haven' && state.settings.modules.haven === false) {
         state.activeTab = 'today';
       }
@@ -2112,13 +2765,34 @@
 
   if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+      navigator.serviceWorker.register('./sw.js').then(reg => {
+        if (reg.waiting) {
+          showToast('Доступно обновление приложения — обновите страницу');
+        }
+      }).catch(() => {});
     });
   }
 
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) {
+      checkMidnightRollover(true);
+      if (cloudUser && navigator.onLine) {
+        runSyncCycle();
+      }
+    }
+  });
+
+  setInterval(() => {
+    checkMidnightRollover(true);
+  }, 60000);
+
   window.addEventListener('online', () => {
     updateSyncBadge();
-    pushStateToCloud();
+    if (cloudUser) {
+      runSyncCycle().then(res => {
+        if (res.ok) showToast('Соединение восстановлено, данные синхронизированы ✓');
+      });
+    }
   });
   window.addEventListener('offline', updateSyncBadge);
 
