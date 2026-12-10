@@ -3,2801 +3,731 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#F3ECE0" />
+  <meta name="theme-color" content="#FBF9F5" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="РОСА" />
-  <title>РОСА — Спокойный планировщик дня</title>
   <link rel="manifest" href="./manifest.json" />
-  <link rel="apple-touch-icon" href="./icon-180.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
+  <title>РОСА — планировщик задач и идей</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-sand: #F3ECE0;
-      --glass-card: rgba(255, 253, 249, 0.9);
-      --glass-card-hover: rgba(255, 254, 251, 0.98);
-      --glass-strong: rgba(255, 253, 250, 0.98);
-      --border-soft: rgba(118, 98, 74, 0.2);
-      --border-strong: rgba(118, 98, 74, 0.34);
-      --text-main: #241F1B;
-      --text-muted: #655B50;
-      --sage: #4F6B51;
-      --terracotta: #B86E4B;
-      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-      --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+      --bg-cream: #FBF9F5;
+      --ink-main: #241F1B;
+      --ink-muted: #655B50;
+      --sage-accent: #4F6B51;
+      --terracotta-accent: #9C4D2A;
     }
-
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
     body {
-      margin: 0;
-      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      background:
-        radial-gradient(circle at 12% 8%, #FCF8F2 0%, transparent 48%),
-        radial-gradient(circle at 88% 18%, #E9DEC9 0%, transparent 52%),
-        linear-gradient(165deg, #F5EFE6 0%, #EAE0D0 58%, #DFD1BC 100%);
-      color: var(--text-main);
-      min-height: 100vh;
+      background-color: var(--bg-cream);
+      color: var(--ink-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
-
-    .serif-title {
-      font-family: 'Cormorant Garamond', Georgia, serif;
-      letter-spacing: -0.02em;
-    }
-
-    .app-shell {
-      width: 100%;
-      max-width: 100%;
-      min-height: 100vh;
-      background: linear-gradient(180deg, rgba(250, 246, 239, 0.97) 0%, rgba(242, 234, 222, 0.99) 100%);
-      position: relative;
-      padding-top: env(safe-area-inset-top, 0px);
-      padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
-      overflow-x: hidden;
-    }
-
-    .content-container {
-      width: 100%;
-      max-width: 960px;
-      margin: 0 auto;
-    }
-
-    .field-control {
-      display: block;
-      width: 100%;
-      min-width: 0;
-      height: 40px;
-      padding: 8px 12px;
-      border-radius: 12px;
-      background: #FFFFFF;
-      border: 1px solid rgba(118, 98, 74, 0.25);
-      color: #241F1B;
-      font-size: 12px;
-      line-height: 1.2;
-      text-align: left;
-    }
-
-    input[type="date"].field-control,
-    input[type="time"].field-control {
-      -webkit-appearance: none;
-      appearance: none;
-    }
-
     .glass {
-      background: var(--glass-card);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid var(--border-soft);
-      box-shadow: 0 6px 20px rgba(68, 53, 37, 0.055);
-      transition: transform 0.22s var(--ease-smooth), background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.22s ease;
-    }
-
-    .glass-interactive:hover {
-      background: var(--glass-card-hover);
-      border-color: var(--border-strong);
-      transform: translateY(-1px);
-    }
-
-    .glass-interactive:active { transform: scale(0.99); }
-
-    .glass-strong {
-      background: var(--glass-strong);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1px solid var(--border-strong);
-      box-shadow: 0 14px 34px rgba(58, 45, 31, 0.11);
-    }
-
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-    @keyframes cardEnter {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .tab-enter > * { animation: cardEnter 0.24s var(--ease-smooth) both; }
-
-    .bloom-btn {
-      width: 32px;
-      height: 32px;
-      border-radius: 999px;
-      border: 1.75px solid rgba(101, 91, 80, 0.48);
-      background: rgba(255, 255, 255, 0.9);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: all 0.34s var(--ease-spring);
-      flex-shrink: 0;
-    }
-
-    .bloom-btn.completed {
-      background: linear-gradient(135deg, #5E7D60 0%, #456147 100%);
-      border-color: transparent;
-      box-shadow: 0 5px 14px rgba(69, 97, 71, 0.35);
-    }
-
-    .bloom-petal {
-      transform: scale(0) rotate(-40deg);
-      opacity: 0;
-      transition: all 0.4s var(--ease-spring);
-    }
-
-    .bloom-btn.completed .bloom-petal {
-      transform: scale(1) rotate(0deg);
-      opacity: 1;
-    }
-
-    .toggle-pill {
-      width: 48px;
-      height: 28px;
-      border-radius: 999px;
-      background: rgba(101, 91, 80, 0.28);
-      position: relative;
-      transition: background 0.24s ease;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-    .toggle-pill.active { background: var(--sage); }
-    .toggle-pill::after {
-      content: '';
-      position: absolute;
-      top: 3px;
-      left: 3px;
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: #FFFFFF;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
-      transition: transform 0.26s var(--ease-spring);
-    }
-    .toggle-pill.active::after { transform: translateX(20px); }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(34, 27, 20, 0.48);
-      backdrop-filter: blur(7px);
-      z-index: 60;
-      display: flex;
-      justify-content: center;
-      align-items: flex-end;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.24s ease;
-    }
-
-    @media (min-width: 540px) {
-      .modal-backdrop { align-items: center; padding: 20px; }
-    }
-
-    .modal-backdrop.open { opacity: 1; pointer-events: auto; }
-
-    .modal-sheet {
-      width: 100%;
-      max-width: 640px;
-      max-height: 90vh;
-      overflow-y: auto;
-      background: #FCF8F2;
-      border: 1px solid var(--border-soft);
-      border-radius: 30px 30px 0 0;
-      padding: 22px 20px calc(28px + env(safe-area-inset-bottom, 0px));
-      box-shadow: 0 -14px 44px rgba(34, 27, 20, 0.2);
-      transform: translateY(22px);
-      transition: transform 0.3s var(--ease-smooth);
-    }
-
-    @media (min-width: 540px) {
-      .modal-sheet { border-radius: 28px; }
-    }
-
-    .modal-backdrop.open .modal-sheet { transform: translateY(0); }
-
-    .bottom-nav {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      width: 100%;
-      z-index: 40;
-      background: rgba(252, 248, 242, 0.96);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border-top: 1px solid var(--border-soft);
-      padding: 6px 12px calc(10px + env(safe-area-inset-bottom, 0px));
-    }
-
-    .nav-item {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--text-muted);
-      padding: 6px 4px;
-      border-radius: 14px;
-      min-height: 44px;
-      cursor: pointer;
-    }
-    .nav-item.active {
-      color: var(--sage);
-      background: rgba(79, 107, 81, 0.1);
-    }
-
-    .fab-btn {
-      width: 50px;
-      height: 50px;
-      border-radius: 16px;
-      background: linear-gradient(135deg, #5F7E61 0%, #456147 100%);
-      color: #FFFDF9;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 8px 20px rgba(69, 97, 71, 0.3);
-      cursor: pointer;
-      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
     }
   </style>
 </head>
-<body>
-
-<div class="app-shell" id="appShell">
-  <div id="toastBanner" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-[600px] hidden">
-    <div class="glass-strong rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5 text-xs font-semibold text-[#241F1B]">
-        <span id="toastDot" class="w-2.5 h-2.5 rounded-full bg-[#4F6B51] shrink-0"></span>
-        <span id="toastText">Готово</span>
+<body class="min-h-screen antialiased selection:bg-[#4F6B51]/20">
+  <div id="app" class="max-w-3xl mx-auto px-4 py-6 space-y-6">
+    <header class="glass rounded-3xl p-4 border border-[#241F1B]/10 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <img src="./icon-192.png" alt="РОСА" class="w-10 h-10 rounded-2xl object-cover border border-[#4F6B51]/25" />
+        <div>
+          <h1 class="text-lg font-bold tracking-tight">РОСА</h1>
+          <p id="currentDateLabel" class="text-xs text-[#655B50]"></p>
+        </div>
       </div>
-      <button id="toastUndoBtn" onclick="undoLastAction()" class="hidden text-xs font-bold text-[#9C4D2A] px-2.5 py-1 rounded-lg bg-[#F7E5DC] shrink-0">
-        Вернуть
-      </button>
-    </div>
+
+      <div class="flex items-center gap-2">
+        <span id="syncStatusBadge" class="text-xs font-medium px-3 py-1.5 rounded-full bg-[#EFECE6] text-[#655B50]">
+          Локальный режим
+        </span>
+        <button type="button" id="openSettingsBtn" onclick="openSettingsModal()" class="px-3.5 py-1.5 rounded-full bg-[#4F6B51] text-white text-xs font-semibold hover:opacity-95 transition">
+          Настройки
+        </button>
+      </div>
+    </header>
+
+    <main id="mainWorkspace" class="glass rounded-3xl p-5 border border-[#241F1B]/10 space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="text-sm font-bold uppercase tracking-wider text-[#655B50]">Сегодняшние задачи</h2>
+        <span id="tasksCountLabel" class="text-xs text-[#655B50]">0 задач</span>
+      </div>
+
+      <form id="quickTaskForm" onsubmit="handleQuickTaskSubmit(event)" class="flex gap-2">
+        <input id="quickTaskInput" type="text" placeholder="Новая задача..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-white/90 border border-[#241F1B]/15 text-sm focus:outline-none focus:border-[#4F6B51]" />
+        <button type="submit" class="px-4 py-2.5 rounded-xl bg-[#4F6B51] text-white text-sm font-semibold hover:opacity-95 transition">
+          Добавить
+        </button>
+      </form>
+
+      <ul id="taskList" class="space-y-2"></ul>
+    </main>
   </div>
 
-  <header class="content-container px-5 pt-5 pb-3 flex items-center justify-between gap-3">
-    <div class="min-w-0">
-      <div class="flex items-center gap-2 flex-wrap">
-        <p id="headerDateLabel" class="text-[11px] uppercase tracking-[0.14em] text-[#655B50] font-bold truncate"></p>
-        <span id="syncBadge" onclick="openSettingsModal('cloud')" title="Состояние синхронизации" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EFE7DB] text-[#4E4439] cursor-pointer shrink-0">Локально</span>
-      </div>
-      <button type="button" onclick="openNameModal()" title="Указать или изменить имя" class="text-left max-w-full group">
-        <h1 id="headerGreeting" class="serif-title text-[28px] md:text-[34px] font-bold text-[#241F1B] leading-tight mt-0.5 truncate group-hover:text-[#4F6B51] transition">Добрый день</h1>
-      </button>
-    </div>
-    <div id="headerActions" class="flex items-center gap-2 shrink-0"></div>
-  </header>
-
-  <main id="mainContent" class="content-container px-5 space-y-5 tab-enter"></main>
-
-  <nav class="bottom-nav">
-    <div id="bottomNavGrid" class="content-container grid grid-cols-5 items-center gap-1"></div>
-  </nav>
-</div>
-
-<!-- Модалка разрешения конфликта синхронизации -->
-<div id="conflictModal" class="modal-backdrop" onclick="if(event.target===this) closeConflictModal()">
-  <div class="modal-sheet">
-    <div class="w-10 h-1 rounded-full bg-[#655B50]/30 mx-auto mb-4"></div>
-    <div class="flex items-center justify-between mb-2">
-      <span class="text-[10.5px] font-bold uppercase tracking-wider text-[#9C4D2A]">Конфликт синхронизации</span>
-      <button type="button" onclick="closeConflictModal()" class="w-8 h-8 rounded-full bg-[#EFE7DB] text-[#655B50] flex items-center justify-center text-sm font-bold">✕</button>
-    </div>
-    <h2 class="serif-title text-2xl font-bold text-[#241F1B]">Изменения есть и локально, и в облаке</h2>
-    <p id="conflictDetailsText" class="text-xs text-[#655B50] mt-1.5 mb-4 leading-relaxed"></p>
-    <div class="space-y-2">
-      <button type="button" onclick="resolveSyncConflict('merge')" class="w-full py-3 px-4 rounded-2xl bg-[#4F6B51] text-white font-semibold text-xs text-left">
-        Объединить: сохранить задачи из обоих источников и отправить в облако
-      </button>
-      <button type="button" onclick="resolveSyncConflict('cloud')" class="w-full py-3 px-4 rounded-2xl bg-white border border-[#76624A]/25 text-[#241F1B] font-semibold text-xs text-left">
-        Взять облачную версию (заменить локальные несинхронизированные правки)
-      </button>
-      <button type="button" onclick="resolveSyncConflict('local')" class="w-full py-3 px-4 rounded-2xl bg-[#F7E5DC] text-[#9C4D2A] font-semibold text-xs text-left">
-        Оставить локальную версию и перезаписать облако
-      </button>
-    </div>
-  </div>
-</div>
-
-<!-- Модалка имени пользователя -->
-<div id="nameModal" class="modal-backdrop" onclick="if(event.target===this) closeNameModal()">
-  <div class="modal-sheet">
-    <div class="w-10 h-1 rounded-full bg-[#655B50]/30 mx-auto mb-4"></div>
-    <div class="flex items-center justify-between mb-3">
-      <h2 class="serif-title text-2xl font-bold text-[#241F1B]">Как к вам обращаться?</h2>
-      <button type="button" onclick="closeNameModal()" class="w-8 h-8 rounded-full bg-[#EFE7DB] text-[#655B50] flex items-center justify-center text-sm font-bold">✕</button>
-    </div>
-    <p class="text-xs text-[#655B50] mb-3">Имя сохранится в вашем профиле. Можно оставить поле пустым для нейтрального приветствия.</p>
-    <div class="space-y-3">
-      <input id="userNameInput" type="text" maxlength="40" onkeydown="if(event.key==='Enter'){event.preventDefault();saveUserName();}" placeholder="Введите ваше имя..." class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-[#76624A]/25 text-sm text-[#241F1B]" />
-      <div class="grid grid-cols-2 gap-2">
-        <button type="button" onclick="saveUserName()" class="py-3 rounded-2xl bg-[#4F6B51] text-white font-semibold text-sm">Сохранить</button>
-        <button type="button" onclick="clearUserName()" class="py-3 rounded-2xl bg-[#EFE7DB] text-[#4E4439] font-semibold text-xs">Без имени</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- Модалка управления категориями / направлениями -->
-<div id="taxonomyModal" class="modal-backdrop" onclick="if(event.target===this) closeTaxonomyModal()">
-  <div class="modal-sheet">
-    <div class="w-10 h-1 rounded-full bg-[#655B50]/30 mx-auto mb-4"></div>
-    <div class="flex items-center justify-between mb-3">
-      <h2 id="taxonomyModalTitle" class="serif-title text-2xl font-bold text-[#241F1B]">Категории</h2>
-      <button type="button" onclick="closeTaxonomyModal()" class="w-8 h-8 rounded-full bg-[#EFE7DB] text-[#655B50] flex items-center justify-center text-sm font-bold">✕</button>
-    </div>
-    <div class="glass rounded-2xl p-3 mb-3 space-y-2">
-      <p id="taxonomyFormHeading" class="text-[11px] font-bold uppercase tracking-wider text-[#655B50]">Добавить новую</p>
-      <div class="flex gap-2 min-w-0">
-        <input id="taxEmojiInput" type="text" maxlength="2" value="📌" class="w-14 px-2 py-2 rounded-xl bg-white border border-[#76624A]/25 text-center text-base shrink-0" />
-        <input id="taxNameInput" type="text" maxlength="32" placeholder="Название..." class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white border border-[#76624A]/25 text-xs text-[#241F1B]" />
-        <button type="button" onclick="saveTaxonomyItem()" class="px-3.5 py-2 rounded-xl bg-[#4F6B51] text-white text-xs font-semibold shrink-0">Сохранить</button>
-      </div>
-      <button id="taxCancelEditBtn" type="button" onclick="resetTaxonomyForm()" class="hidden text-[11px] font-semibold text-[#655B50]">Отменить редактирование</button>
-    </div>
-    <div id="taxonomyItemsList" class="space-y-2"></div>
-  </div>
-</div>
-
-<!-- Модалка задачи / идеи -->
-<div id="taskModal" class="modal-backdrop" onclick="if(event.target===this) closeTaskModal()">
-  <div class="modal-sheet">
-    <div class="w-10 h-1 rounded-full bg-[#655B50]/30 mx-auto mb-4"></div>
-    <div class="flex items-center justify-between mb-4">
-      <h2 id="taskModalTitle" class="serif-title text-2xl font-bold text-[#241F1B]">Новая задача</h2>
-      <button onclick="closeTaskModal()" class="w-9 h-9 rounded-full bg-[#EFE7DB] text-[#655B50] flex items-center justify-center text-sm font-bold">✕</button>
-    </div>
-
-    <div class="space-y-3.5">
-      <div>
-        <label class="block text-[11px] font-bold uppercase tracking-wider text-[#655B50] mb-1">Название</label>
-        <input id="taskTitleInput" type="text" oninput="checkDuplicateTasks(this.value)" placeholder="Например: Подготовить отчёт или идея поездки" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-[#76624A]/25 text-sm text-[#241F1B]" />
-        <div id="duplicateWarningBox" class="hidden mt-2 rounded-2xl p-3 bg-[#E2ECF0] border border-[#4D7282]/35">
-          <p class="text-[11px] font-bold text-[#2C4B59] mb-1.5">🔍 Найдена похожая запись:</p>
-          <div id="duplicateList" class="space-y-1.5"></div>
-        </div>
+  <!-- Модальное окно настроек и облачного сохранения -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden bg-black/40 items-center justify-center p-4">
+    <div class="glass w-full max-w-md rounded-3xl p-5 border border-[#241F1B]/15 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-bold">Настройки РОСА</h2>
+        <button type="button" onclick="closeSettingsModal()" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-[#EFECE6] text-[#241F1B]">
+          Закрыть
+        </button>
       </div>
 
-      <div>
-        <label class="block text-[11px] font-bold uppercase tracking-wider text-[#655B50] mb-1">Описание</label>
-        <textarea id="taskDescInput" rows="2" placeholder="Контекст, ссылки, заметки..." class="w-full px-3.5 py-2 rounded-2xl bg-white border border-[#76624A]/25 text-xs text-[#241F1B]"></textarea>
-      </div>
-
-      <div>
-        <label class="block text-[11px] font-bold uppercase tracking-wider text-[#655B50] mb-1">Раздел</label>
-        <div class="grid grid-cols-2 gap-2">
-          <button type="button" id="bucketTasksBtn" onclick="setFormBucket('tasks')" class="py-2.5 px-3 rounded-xl text-xs font-semibold border transition">📋 В задачи / План</button>
-          <button type="button" id="bucketHavenBtn" onclick="setFormBucket('haven')" class="py-2.5 px-3 rounded-xl text-xs font-semibold border transition">🌿 В «Тихую гавань»</button>
-        </div>
-      </div>
-
-      <div>
-        <div class="flex items-center justify-between mb-1">
-          <label class="block text-[11px] font-bold uppercase tracking-wider text-[#655B50]" id="taxonomyLabel">Категория</label>
-          <button type="button" onclick="openTaxonomyModal(modalBucket === 'haven' ? 'direction' : 'category')" class="text-[11px] font-bold text-[#4F6B51]">✎ Управлять</button>
-        </div>
-        <div id="taxonomyPills" class="flex flex-wrap gap-1.5"></div>
-      </div>
-
-      <div id="scheduleFieldsBlock" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-        <div class="min-w-0">
-          <label class="block text-[11px] font-bold uppercase tracking-wider text-[#655B50] mb-1">Дата</label>
-          <input id="taskDateInput" type="date" class="field-control" />
-        </div>
-        <div class="min-w-0">
-          <label class="block text-[11px] font-bold uppercase tracking-wider text-[#655B50] mb-1">Время</label>
-          <input id="taskTimeInput" type="time" class="field-control" />
-        </div>
-      </div>
-
-      <div id="priorityStatusBlock" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-        <div class="min-w-0">
-          <label class="block text-[11px] font-bold uppercase tracking-wider text-[#655B50] mb-1">Приоритет</label>
-          <select id="taskPriorityInput" class="field-control">
-            <option value="high">Высокий</option>
-            <option value="normal">Обычный</option>
-            <option value="calm">Спокойный</option>
-          </select>
-        </div>
-        <div class="min-w-0">
-          <label class="block text-[11px] font-bold uppercase tracking-wider text-[#655B50] mb-1">Статус</label>
-          <select id="taskStatusInput" class="field-control">
-            <option value="new">Новая</option>
-            <option value="planned">Запланирована</option>
-            <option value="in_progress">В работе</option>
-            <option value="deferred">Отложена</option>
-            <option value="completed">Завершена</option>
-          </select>
-        </div>
-      </div>
-
-      <div id="repeatErrandBlock" class="space-y-2.5">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <div class="min-w-0">
-            <label class="block text-[11px] font-bold uppercase tracking-wider text-[#655B50] mb-1">Повторяемость</label>
-            <select id="taskRepeatInput" onchange="toggleCustomRepeatInput()" class="field-control">
-              <option value="none">Без повтора</option>
-              <option value="daily">Ежедневно</option>
-              <option value="weekly">Еженедельно</option>
-              <option value="monthly">Ежемесячно</option>
-              <option value="custom">Свой вариант...</option>
-            </select>
-          </div>
-          <div class="flex items-end min-w-0">
-            <div class="w-full h-[40px] flex items-center justify-between glass rounded-xl px-3">
-              <span class="text-xs font-semibold text-[#241F1B]">📍 По пути</span>
-              <div id="errandToggle" onclick="this.classList.toggle('active')" class="toggle-pill"></div>
-            </div>
-          </div>
-        </div>
-
-        <div id="customRepeatBox" class="hidden glass rounded-2xl p-3 space-y-2.5">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-[#655B50]">Настройка повтора</span>
-            <span id="customRepeatPreview" class="text-[11px] font-bold text-[#3B573D]"></span>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2">
-            <div class="min-w-0">
-              <label class="block text-[10.5px] font-semibold text-[#655B50] mb-1">Каждые (число)</label>
-              <input id="customRepeatInterval" type="number" min="1" max="365" value="1" oninput="updateCustomRepeatUI()" class="field-control" />
-            </div>
-            <div class="min-w-0">
-              <label class="block text-[10.5px] font-semibold text-[#655B50] mb-1">Период</label>
-              <select id="customRepeatUnit" onchange="updateCustomRepeatUI()" class="field-control">
-                <option value="day">День</option>
-                <option value="week">Неделя</option>
-                <option value="month">Месяц</option>
-                <option value="year">Год</option>
-              </select>
-            </div>
-          </div>
-
-          <div id="customRepeatMonthDayBox" class="hidden min-w-0">
-            <label class="block text-[10.5px] font-semibold text-[#655B50] mb-1">День месяца</label>
-            <select id="customRepeatMonthDay" onchange="updateCustomRepeatUI()" class="field-control">
-              <option value="task_date">Как в дате задачи</option>
-              <script>
-                for (let md = 1; md <= 31; md++) {
-                  document.write(`<option value="${md}">${md}-е число</option>`);
-                }
-              </script>
-            </select>
-          </div>
-
-          <div id="customRepeatWeekdaysBox" class="hidden space-y-1">
-            <label class="block text-[10.5px] font-semibold text-[#655B50]">Дни недели</label>
-            <div id="customRepeatWeekdaysPills" class="flex flex-wrap gap-1.5"></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="glass rounded-2xl p-3.5 space-y-2.5">
-        <div class="flex items-center justify-between">
-          <span class="text-[11px] font-bold uppercase tracking-wider text-[#655B50]">Подзадачи</span>
-          <div class="flex rounded-xl bg-[#EFE7DB] p-0.5 text-[10.5px] font-semibold">
-            <button type="button" id="subOrderAnyBtn" onclick="setSubtaskOrder('any')" class="px-2 py-1 rounded-lg">Свободно</button>
-            <button type="button" id="subOrderSeqBtn" onclick="setSubtaskOrder('sequential')" class="px-2 py-1 rounded-lg">По порядку</button>
-          </div>
-        </div>
-        <div id="modalSubtasksList" class="space-y-1.5"></div>
-        <div class="flex gap-2">
-          <input id="newSubtaskInput" type="text" onkeydown="if(event.key==='Enter'){event.preventDefault();addSubtaskInModal();}" placeholder="Добавить шаг..." class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white border border-[#76624A]/25 text-xs" />
-          <button type="button" onclick="addSubtaskInModal()" class="px-3 py-2 rounded-xl bg-[#4F6B51] text-white text-xs font-semibold shrink-0">+ Шаг</button>
-        </div>
-      </div>
-
-      <div class="pt-2 flex flex-col gap-2">
-        <button type="button" onclick="saveTaskFromModal()" class="w-full py-3 rounded-2xl bg-[#4F6B51] text-white font-semibold text-sm shadow-md">Сохранить</button>
-        <button id="deleteTaskBtn" type="button" onclick="deleteEditingTask()" class="hidden w-full py-2.5 rounded-2xl bg-[#F7E5DC] text-[#9C4D2A] font-semibold text-xs">Удалить</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- Модалка повторного переноса -->
-<div id="rescheduleModal" class="modal-backdrop" onclick="if(event.target===this) closeRescheduleModal()">
-  <div class="modal-sheet">
-    <div class="w-10 h-1 rounded-full bg-[#655B50]/30 mx-auto mb-4"></div>
-    <div class="flex items-center justify-between mb-2">
-      <span class="text-[10.5px] font-bold uppercase tracking-wider text-[#9C4D2A]">Повторный перенос</span>
-      <button onclick="closeRescheduleModal()" class="w-8 h-8 rounded-full bg-[#EFE7DB] text-[#655B50] flex items-center justify-center text-sm font-bold">✕</button>
-    </div>
-    <h2 id="rescheduleTaskTitle" class="serif-title text-2xl font-bold text-[#241F1B] leading-snug">Задача</h2>
-    <p id="rescheduleMetaInfo" class="text-xs text-[#655B50] mt-1 mb-4"></p>
-    <div class="space-y-3">
-      <div id="rescheduleReasonsGrid" class="grid grid-cols-1 gap-2"></div>
-      <div id="customRescheduleReasonBox" class="hidden">
-        <input id="customRescheduleReasonInput" type="text" placeholder="Укажите причину переноса..." class="w-full px-3.5 py-2 rounded-xl bg-white border border-[#76624A]/25 text-xs" />
-      </div>
-      <div>
-        <label class="block text-[11px] font-bold uppercase tracking-wider text-[#655B50] mb-1">Новая дата</label>
-        <input id="rescheduleDateInput" type="date" class="field-control" />
-      </div>
-      <button type="button" onclick="confirmRepeatReschedule()" class="w-full py-3 rounded-2xl bg-[#4F6B51] text-white font-semibold text-sm">Сохранить перенос</button>
-    </div>
-  </div>
-</div>
-
-<!-- Модалка настроек и синхронизации -->
-<div id="settingsModal" class="modal-backdrop" onclick="if(event.target===this) closeSettingsModal()">
-  <div class="modal-sheet">
-    <div class="w-10 h-1 rounded-full bg-[#655B50]/30 mx-auto mb-4"></div>
-    <div class="flex items-center justify-between mb-4">
-      <h2 class="serif-title text-2xl font-bold text-[#241F1B]">Настройки и аккаунт</h2>
-      <button onclick="closeSettingsModal()" class="w-8 h-8 rounded-full bg-[#EFE7DB] text-[#655B50] flex items-center justify-center text-sm font-bold">✕</button>
-    </div>
-
-    <div class="space-y-4">
-      <section class="glass rounded-2xl p-4 flex items-center justify-between gap-3">
-        <div class="min-w-0">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-[#655B50]">Имя пользователя</h3>
-          <p id="settingsProfileNameText" class="text-xs font-semibold text-[#241F1B] mt-1 truncate">Не указано</p>
-        </div>
-        <button type="button" onclick="closeSettingsModal(); openNameModal();" class="px-3 py-2 rounded-xl bg-[#4F6B51] text-white text-xs font-semibold shrink-0">Изменить</button>
-      </section>
-
-      <section class="glass rounded-2xl p-4 space-y-2.5">
-        <h3 class="text-xs font-bold uppercase tracking-wider text-[#655B50]">Категории и направления</h3>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          <button type="button" onclick="closeSettingsModal(); openTaxonomyModal('category');" class="py-2.5 px-3 rounded-xl bg-white border border-[#76624A]/25 text-[#241F1B] text-xs font-semibold text-left">🏷 Категории задач</button>
-          <button type="button" onclick="closeSettingsModal(); openTaxonomyModal('direction');" class="py-2.5 px-3 rounded-xl bg-white border border-[#76624A]/25 text-[#241F1B] text-xs font-semibold text-left">🌿 Направления гавани</button>
-        </div>
-      </section>
-
-      <section id="settingsCloudSection" class="glass rounded-2xl p-4 space-y-2.5 border border-[#4F6B51]/30">
+      <section id="settingsCloudSection" class="rounded-2xl p-4 space-y-3 bg-white/75 border border-[#4F6B51]/30">
         <div class="flex items-center justify-between gap-2">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-[#4F6B51]">☁️ Аккаунт и облако (Supabase)</h3>
-          <span id="cloudUserEmailBadge" class="text-[10.5px] font-semibold text-[#655B50]">Не подключено</span>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-[#4F6B51]">☁️ Облачное сохранение</h3>
+          <span id="cloudUserEmailBadge" class="text-[11px] font-semibold text-[#655B50]">Не подключено</span>
         </div>
-        <p class="text-[11px] text-[#655B50] leading-relaxed">
-          Укажите <strong>Project URL</strong> и <strong>anon public key</strong> из проекта Supabase, затем войдите или создайте аккаунт (пароль от 6 символов). При входе с нового устройства облачные данные подтягиваются автоматически.
+
+        <p class="text-xs text-[#655B50] leading-relaxed">
+          Войдите через Яндекс ID, чтобы задачи и настройки автоматически сохранялись в облаке и открывались на ваших устройствах.
         </p>
+
         <div id="cloudAuthLoggedOutBox" class="space-y-2">
-          <input id="cloudUrlInput" type="url" placeholder="Project URL: https://xxxx.supabase.co" class="w-full px-3 py-2 rounded-xl bg-white border border-[#76624A]/25 text-xs" />
-          <input id="cloudKeyInput" type="text" placeholder="Supabase anon / publishable key" class="w-full px-3 py-2 rounded-xl bg-white border border-[#76624A]/25 text-xs" />
-          <input id="cloudEmailInput" type="email" placeholder="Ваш email для входа" class="w-full px-3 py-2 rounded-xl bg-white border border-[#76624A]/25 text-xs" />
-          <input id="cloudPasswordInput" type="password" placeholder="Пароль (или оставьте пустым для ссылки на почту)" class="w-full px-3 py-2 rounded-xl bg-white border border-[#76624A]/25 text-xs" />
-          <div class="grid grid-cols-2 gap-2 pt-1">
-            <button type="button" onclick="signInOrSignUpCloud('login')" class="py-2.5 rounded-xl bg-[#4F6B51] text-white text-xs font-semibold">Войти</button>
-            <button type="button" onclick="signInOrSignUpCloud('signup')" class="py-2.5 rounded-xl bg-[#EFE7DB] text-[#241F1B] text-xs font-semibold">Создать аккаунт</button>
-          </div>
-          <button type="button" onclick="sendCloudMagicLink()" class="w-full py-2 rounded-xl bg-white border border-[#76624A]/25 text-[#241F1B] text-xs font-semibold">Отправить ссылку входа на почту</button>
+          <button type="button" onclick="signInWithYandex()" class="w-full py-2.5 px-4 rounded-xl bg-[#4F6B51] text-white text-xs font-semibold hover:opacity-95 transition">
+            Войти через Яндекс
+          </button>
         </div>
-        <div id="cloudAuthLoggedInBox" class="hidden space-y-2">
-          <p id="cloudConnectedInfo" class="text-xs text-[#241F1B] font-medium"></p>
+
+        <div id="cloudAuthLoggedInBox" class="hidden space-y-2.5">
+          <p id="cloudConnectedInfo" class="text-xs text-[#241F1B] font-medium break-all"></p>
+          <p id="cloudLastSyncInfo" class="text-[11px] text-[#655B50]"></p>
           <div class="grid grid-cols-2 gap-2">
-            <button type="button" onclick="syncStateNow(true)" class="py-2 rounded-xl bg-[#4F6B51] text-white text-xs font-semibold">Синхронизировать</button>
-            <button type="button" onclick="signOutCloud()" class="py-2 rounded-xl bg-[#F7E5DC] text-[#9C4D2A] text-xs font-semibold">Выйти</button>
+            <button type="button" onclick="syncStateNow()" class="py-2 px-3 rounded-xl bg-[#4F6B51] text-white text-xs font-semibold hover:opacity-95 transition">
+              Синхронизировать
+            </button>
+            <button type="button" onclick="signOutCloud()" class="py-2 px-3 rounded-xl bg-[#F7E5DC] text-[#9C4D2A] text-xs font-semibold hover:opacity-95 transition">
+              Выйти
+            </button>
           </div>
         </div>
-      </section>
 
-      <section class="glass rounded-2xl p-4 space-y-2.5">
-        <h3 class="text-xs font-bold uppercase tracking-wider text-[#655B50]">Модули «Сегодня»</h3>
-        <div class="divide-y divide-[#76624A]/15 text-xs">
-          <div class="py-2 flex items-center justify-between"><span>🎯 Фокус дня</span><div id="modFocusToggle" onclick="toggleModule('focus')" class="toggle-pill active"></div></div>
-          <div class="py-2 flex items-center justify-between"><span>⏳ Важные события</span><div id="modEventsToggle" onclick="toggleModule('events')" class="toggle-pill active"></div></div>
-          <div class="py-2 flex items-center justify-between"><span>💧 Привычки</span><div id="modHabitsToggle" onclick="toggleModule('habits')" class="toggle-pill active"></div></div>
-          <div class="py-2 flex items-center justify-between"><span>🌿 «Тихая гавань»</span><div id="modHavenToggle" onclick="toggleModule('haven')" class="toggle-pill active"></div></div>
-        </div>
-      </section>
-
-      <section class="glass rounded-2xl p-4 space-y-2.5 border border-[#9C4D2A]/25">
-        <h3 class="text-xs font-bold uppercase tracking-wider text-[#9C4D2A]">Резервная копия и сброс</h3>
-        <div class="grid grid-cols-2 gap-2">
-          <button type="button" onclick="exportRosaStateToJson()" class="py-2.5 px-3 rounded-xl bg-white border border-[#76624A]/25 text-[#241F1B] text-xs font-semibold">⬇ Экспорт JSON</button>
-          <button type="button" onclick="triggerImportRosaJson()" class="py-2.5 px-3 rounded-xl bg-white border border-[#76624A]/25 text-[#241F1B] text-xs font-semibold">⬆ Импорт JSON</button>
-        </div>
-        <button type="button" onclick="resetSettingsOnly()" class="w-full py-2.5 px-3 rounded-xl bg-[#EFE7DB] text-[#241F1B] text-xs font-semibold text-left">↺ Сбросить настройки и фильтры</button>
-        <button type="button" onclick="requestResetAllData()" class="w-full py-2.5 px-3 rounded-xl bg-[#F7E5DC] text-[#9C4D2A] text-xs font-semibold text-left">🗑 Сбросить все данные...</button>
-        <div id="resetConfirmBox" class="hidden rounded-xl p-3 bg-[#F7E5DC] border border-[#9C4D2A]/35 space-y-2">
-          <p class="text-[11px] font-bold text-[#9C4D2A]">Удалить все задачи, привычки, события и настройки?</p>
-          <div class="flex gap-2">
-            <button type="button" onclick="confirmResetAllData()" class="px-3 py-1.5 rounded-lg bg-[#9C4D2A] text-white text-xs font-bold">Да, удалить всё</button>
-            <button type="button" onclick="document.getElementById('resetConfirmBox').classList.add('hidden')" class="px-3 py-1.5 rounded-lg bg-white text-[#241F1B] text-xs font-semibold">Отмена</button>
+        <div id="cloudConflictBox" class="hidden rounded-xl p-3 bg-[#FFF4EE] border border-[#9C4D2A]/35 space-y-2">
+          <p class="text-xs font-semibold text-[#9C4D2A]">Обнаружен конфликт между устройством и облаком</p>
+          <p id="cloudConflictDetails" class="text-[11px] text-[#655B50]"></p>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" onclick="resolveConflictChoice('merge')" class="py-1.5 px-2 rounded-lg bg-[#4F6B51] text-white text-[11px] font-semibold">
+              Объединить
+            </button>
+            <button type="button" onclick="resolveConflictChoice('cloud')" class="py-1.5 px-2 rounded-lg bg-[#EFECE6] text-[#241F1B] text-[11px] font-semibold">
+              Взять облако
+            </button>
+            <button type="button" onclick="resolveConflictChoice('local')" class="py-1.5 px-2 rounded-lg bg-[#F7E5DC] text-[#9C4D2A] text-[11px] font-semibold">
+              Оставить локально
+            </button>
           </div>
         </div>
       </section>
     </div>
   </div>
-</div>
 
-<!-- Модалка события -->
-<div id="eventModal" class="modal-backdrop" onclick="if(event.target===this) closeEventModal()">
-  <div class="modal-sheet">
-    <div class="w-10 h-1 rounded-full bg-[#655B50]/30 mx-auto mb-4"></div>
-    <h2 class="serif-title text-2xl font-bold text-[#241F1B] mb-3">Важное событие</h2>
-    <div class="space-y-3">
-      <input id="eventTitleInput" type="text" placeholder="Название события" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-[#76624A]/25 text-sm" />
-      <div class="grid grid-cols-3 gap-2">
-        <input id="eventEmojiInput" type="text" maxlength="2" value="🏔" class="px-3 py-2 rounded-xl bg-white border border-[#76624A]/25 text-center text-base" />
-        <input id="eventDateInput" type="date" class="col-span-2 field-control" />
-      </div>
-      <button type="button" onclick="saveNewEvent()" class="w-full py-3 rounded-2xl bg-[#4F6B51] text-white font-semibold text-sm">Добавить</button>
-    </div>
-  </div>
-</div>
+  <!-- Тост-уведомления -->
+  <div id="toastBanner" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-2xl text-xs font-semibold shadow-lg transition"></div>
 
-<script>
-  const ROSA_CLOUD_CONFIG = {
-    url: '',
-    anonKey: ''
-  };
-
-  const DEFAULT_DAILY_LIMIT = 5;
-  const STORAGE_KEY = 'rosa_prod_state_v1';
-  const CLOUD_CFG_KEY = 'rosa_supabase_cfg_v1';
-  const PENDING_SYNC_KEY = 'rosa_pending_cloud_sync_v1';
-  const SYNC_META_KEY = 'rosa_sync_meta_v1';
-
-  function getCurrentTodayISO() {
-    const now = new Date();
-    const y = now.getFullYear();
-    const m = String(now.getMonth() + 1).padStart(2, '0');
-    const d = String(now.getDate()).padStart(2, '0');
-    return `${y}-${m}-${d}`;
-  }
-
-  let activeTodayISO = getCurrentTodayISO();
-
-  const STATUS_LABELS = {
-    new: 'Новая',
-    planned: 'Запланирована',
-    in_progress: 'В работе',
-    deferred: 'Отложена',
-    completed: 'Завершена'
-  };
-
-  const PRIORITY_LABELS = {
-    high: 'Высокий',
-    normal: 'Обычный',
-    calm: 'Спокойный'
-  };
-
-  const REPEAT_LABELS = {
-    none: 'Без повтора',
-    daily: 'Ежедневно',
-    weekly: 'Еженедельно',
-    monthly: 'Ежемесячно'
-  };
-
-  const WEEKDAY_SHORT_RU = [
-    { id: 1, label: 'Пн' },
-    { id: 2, label: 'Вт' },
-    { id: 3, label: 'Ср' },
-    { id: 4, label: 'Чт' },
-    { id: 5, label: 'Пт' },
-    { id: 6, label: 'Сб' },
-    { id: 0, label: 'Вс' }
-  ];
-
-  const RESCHEDULE_REASONS = [
-    { id: 'no_time', label: 'Не хватило времени' },
-    { id: 'priority_shift', label: 'Изменился приоритет' },
-    { id: 'external_factors', label: 'Внешние обстоятельства' },
-    { id: 'custom', label: 'Свой вариант' }
-  ];
-
-  const defaultState = {
-    userName: '',
-    namePrompted: false,
-    rev: 0,
-    updatedAt: new Date().toISOString(),
-    activeTab: 'today',
-    dayMode: 'normal',
-    selectedDate: activeTodayISO,
-    searchQuery: '',
-    backlogCategoryFilter: 'all',
-    backlogStatusFilter: 'active',
-    havenDirectionFilter: 'all',
-    havenShowCompleted: false,
-    weekOffset: 0,
-    settings: {
-      modules: { focus: true, events: true, habits: true, haven: true }
-    },
-    categories: [
-      { id: 'cat_work', name: 'Работа', emoji: '💼' },
-      { id: 'cat_health', name: 'Здоровье', emoji: '🌿' },
-      { id: 'cat_finance', name: 'Финансы', emoji: '🪙' },
-      { id: 'cat_personal', name: 'Личное', emoji: '✨' },
-      { id: 'cat_home', name: 'Дом', emoji: '🏡' }
-    ],
-    ideaDirections: [
-      { id: 'dir_travel', name: 'Путешествия', emoji: '🧭' },
-      { id: 'dir_craft', name: 'Творчество', emoji: '🎨' },
-      { id: 'dir_books', name: 'Книги и отдых', emoji: '📚' }
-    ],
-    events: [],
-    habits: [
-      { id: 'hab_1', name: 'Вода', emoji: '💧', streak: 0, doneToday: false },
-      { id: 'hab_2', name: 'Чтение', emoji: '📖', streak: 0, doneToday: false },
-      { id: 'hab_3', name: 'Прогулка', emoji: '🌲', streak: 0, doneToday: false }
-    ],
-    focusTaskId: null,
-    tasks: []
-  };
-
-  function computeStateDigest(st) {
-    const canonical = {
-      userName: st.userName || '',
-      settings: st.settings || {},
-      categories: st.categories || [],
-      ideaDirections: st.ideaDirections || [],
-      events: st.events || [],
-      habits: st.habits || [],
-      focusTaskId: st.focusTaskId || null,
-      tasks: st.tasks || []
+  <script>
+    const ROSA_CLOUD_CONFIG = {
+      url: 'https://zaaanorvzqqtinjltucw.supabase.co',
+      anonKey: 'sb_publishable_qlcsMcywMC4Xsh8DXzAaRw_YWgOFaRB',
+      oauthProvider: 'custom:yandex'
     };
-    const json = JSON.stringify(canonical);
-    let hash = 2166136261;
-    for (let i = 0; i < json.length; i++) {
-      hash ^= json.charCodeAt(i);
-      hash = Math.imul(hash, 16777619);
+
+    const LOCAL_STATE_KEY = 'rosa_local_state_v1';
+    const PENDING_SYNC_KEY = 'rosa_pending_cloud_sync_v1';
+    const CONFLICT_STORAGE_KEY = 'rosa_sync_conflict_v1';
+    const LAST_SYNCED_REV_KEY = 'rosa_last_synced_rev_v1';
+
+    let supabaseClient = null;
+    let cloudUser = null;
+    let syncErrorMessage = '';
+    let lastConfirmedSyncAt = '';
+    let syncInFlightPromise = null;
+    let queuedResyncAfterPush = false;
+    let activePushDigest = null;
+    let autoPushTimer = null;
+
+    function createDefaultState() {
+      return {
+        rev: 0,
+        userName: '',
+        tasks: [],
+        events: [],
+        habits: [],
+        categories: [],
+        ideaDirections: [],
+        settings: {}
+      };
     }
-    return `${json.length}:${(hash >>> 0).toString(16)}`;
-  }
 
-  function normalizeLoadedState(parsed) {
-    const base = JSON.parse(JSON.stringify(defaultState));
-    const src = parsed && typeof parsed === 'object' ? parsed : {};
-    const validTabs = ['today', 'tasks', 'haven', 'plan'];
-    const rawTab = src.activeTab === 'calendar' ? 'today' : src.activeTab;
-    const activeTab = validTabs.includes(rawTab) ? rawTab : 'today';
-    const rawName = typeof src.userName === 'string' ? src.userName.trim() : '';
+    function normalizeLoadedState(raw) {
+      const base = createDefaultState();
+      if (!raw || typeof raw !== 'object') return base;
+      return {
+        ...base,
+        ...raw,
+        rev: Number(raw.rev) || 0,
+        userName: typeof raw.userName === 'string' ? raw.userName : '',
+        tasks: Array.isArray(raw.tasks) ? raw.tasks : [],
+        events: Array.isArray(raw.events) ? raw.events : [],
+        habits: Array.isArray(raw.habits) ? raw.habits : [],
+        categories: Array.isArray(raw.categories) ? raw.categories : [],
+        ideaDirections: Array.isArray(raw.ideaDirections) ? raw.ideaDirections : [],
+        settings: raw.settings && typeof raw.settings === 'object' ? raw.settings : {}
+      };
+    }
 
-    return {
-      ...base,
-      ...src,
-      userName: rawName === 'Анна' && !src.namePrompted ? '' : rawName,
-      namePrompted: Boolean(src.namePrompted || (rawName && rawName !== 'Анна')),
-      rev: Number.isFinite(Number(src.rev)) ? Number(src.rev) : 0,
-      activeTab,
-      dayMode: typeof src.dayMode === 'string' ? src.dayMode : 'normal',
-      searchQuery: typeof src.searchQuery === 'string' ? src.searchQuery : '',
-      backlogCategoryFilter: src.backlogCategoryFilter || 'all',
-      backlogStatusFilter: src.backlogStatusFilter || 'active',
-      havenDirectionFilter: src.havenDirectionFilter || 'all',
-      havenShowCompleted: Boolean(src.havenShowCompleted),
-      weekOffset: Number.isFinite(Number(src.weekOffset)) ? Number(src.weekOffset) : 0,
-      settings: {
-        ...base.settings,
-        ...(src.settings && typeof src.settings === 'object' ? src.settings : {}),
-        modules: {
-          ...base.settings.modules,
-          ...(src.settings && src.settings.modules && typeof src.settings.modules === 'object' ? src.settings.modules : {})
-        }
-      },
-      categories: Array.isArray(src.categories) && src.categories.length ? src.categories : base.categories,
-      ideaDirections: Array.isArray(src.ideaDirections) && src.ideaDirections.length ? src.ideaDirections : base.ideaDirections,
-      events: Array.isArray(src.events) ? src.events : [],
-      habits: Array.isArray(src.habits) && src.habits.length ? src.habits : base.habits,
-      tasks: Array.isArray(src.tasks) ? src.tasks.filter(t => t && typeof t.title === 'string' && t.title.trim()) : []
-    };
-  }
+    function isInitialOrEmptyLocalState(localSt) {
+      if (!localSt || typeof localSt !== 'object') return true;
+      const rev = Number(localSt.rev) || 0;
+      const hasTasks = Array.isArray(localSt.tasks) && localSt.tasks.length > 0;
+      const hasEvents = Array.isArray(localSt.events) && localSt.events.length > 0;
+      const hasCustomName = Boolean((localSt.userName || '').trim());
+      const hasHabitsProgress = Array.isArray(localSt.habits) && localSt.habits.some(h => h && (h.doneToday || (Number(h.streak) || 0) > 0));
+      return rev === 0 && !hasTasks && !hasEvents && !hasCustomName && !hasHabitsProgress;
+    }
 
-  function loadSyncMeta() {
-    try {
-      const raw = localStorage.getItem(SYNC_META_KEY);
-      if (raw) {
-        const m = JSON.parse(raw);
-        return {
-          lastSyncedRev: Number(m.lastSyncedRev) || 0,
-          hasLocalEdits: Boolean(m.hasLocalEdits)
-        };
+    function getStateDigest(st) {
+      const normalized = normalizeLoadedState(st);
+      const payload = JSON.stringify({
+        userName: normalized.userName,
+        tasks: normalized.tasks,
+        events: normalized.events,
+        habits: normalized.habits,
+        categories: normalized.categories,
+        ideaDirections: normalized.ideaDirections,
+        settings: normalized.settings
+      });
+      let hash = 2166136261;
+      for (let i = 0; i < payload.length; i++) {
+        hash ^= payload.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
       }
-    } catch (e) {}
-    return { lastSyncedRev: 0, hasLocalEdits: false };
-  }
-
-  function saveSyncMeta(meta) {
-    try {
-      localStorage.setItem(SYNC_META_KEY, JSON.stringify({
-        lastSyncedRev: Number(meta.lastSyncedRev) || 0,
-        hasLocalEdits: Boolean(meta.hasLocalEdits)
-      }));
-    } catch (e) {}
-  }
-
-  let hasStoredLocalState = false;
-  function loadLocalState() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        hasStoredLocalState = true;
-        return normalizeLoadedState(JSON.parse(raw));
-      }
-    } catch (e) {}
-    hasStoredLocalState = false;
-    return JSON.parse(JSON.stringify(defaultState));
-  }
-
-  let state = loadLocalState();
-  let syncMeta = loadSyncMeta();
-  let undoSnapshot = null;
-  let editingTaskId = null;
-  let modalBucket = 'tasks';
-  let modalSelectedTaxonomyId = 'cat_work';
-  let modalSubtaskOrder = 'any';
-  let modalSubtasks = [];
-  let modalCustomRepeat = { interval: 1, unit: 'month', monthDay: 'task_date', weekdays: [1] };
-  let taxonomyMode = 'category';
-  let editingTaxonomyId = null;
-  let pendingRescheduleTaskId = null;
-  let pendingRescheduleTargetDate = null;
-  let selectedRescheduleReasonId = 'no_time';
-  let supabaseClient = null;
-  let cloudUser = null;
-  let cloudSyncTimer = null;
-  let isSyncingNow = false;
-  let rerunSyncAfterCurrent = false;
-  let syncErrorMessage = '';
-  let pendingConflictData = null;
-
-  function writeLocalOnly(markAsUserEdit = false) {
-    if (markAsUserEdit) {
-      state.rev = (Number(state.rev) || 0) + 1;
-      syncMeta.hasLocalEdits = true;
-      saveSyncMeta(syncMeta);
+      return `${payload.length}:${(hash >>> 0).toString(16)}`;
     }
-    state.updatedAt = new Date().toISOString();
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      hasStoredLocalState = true;
-      return true;
-    } catch (e) {
-      showToast('Ошибка сохранения в браузере (возможно, закончилась память)', false, true);
-      return false;
-    }
-  }
 
-  function persistState(skipCloudQueue = false, markAsUserEdit = true) {
-    const ok = writeLocalOnly(markAsUserEdit);
-    if (!ok) return;
-    if (!skipCloudQueue) {
+    function loadLocalState() {
       try {
-        localStorage.setItem(PENDING_SYNC_KEY, '1');
-      } catch (e) {}
-      scheduleCloudSync();
-    }
-    updateSyncBadge();
-  }
-
-  /* ==================== ДАТЫ И ПОЛНОЧЬ ==================== */
-  function checkMidnightRollover(forceRender = false) {
-    const nowIso = getCurrentTodayISO();
-    if (nowIso !== activeTodayISO) {
-      activeTodayISO = nowIso;
-      if (state.selectedDate) state.selectedDate = nowIso;
-      if (forceRender) renderApp();
-    }
-  }
-
-  function parseISO(iso) {
-    const parts = String(iso || activeTodayISO).split('-').map(Number);
-    if (parts.length !== 3 || parts.some(n => !Number.isFinite(n))) return new Date();
-    return new Date(parts[0], parts[1] - 1, parts[2]);
-  }
-
-  function toISO(dateObj) {
-    return `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, '0')}-${String(dateObj.getDate()).padStart(2, '0')}`;
-  }
-
-  function addDaysISO(iso, days) {
-    const d = parseISO(iso);
-    d.setDate(d.getDate() + days);
-    return toISO(d);
-  }
-
-  function getUpcomingWeekdayISO(baseIso, targetDayOfWeek) {
-    const d = parseISO(baseIso);
-    const diff = (targetDayOfWeek - d.getDay() + 7) % 7 || 7;
-    d.setDate(d.getDate() + diff);
-    return toISO(d);
-  }
-
-  function computeNextRecurringDate(task, baseIso) {
-    const startIso = baseIso || activeTodayISO;
-    const d = parseISO(startIso);
-    const repeat = task.repeat || 'none';
-
-    if (repeat === 'daily') {
-      return addDaysISO(startIso, 1);
-    }
-    if (repeat === 'weekly') {
-      return addDaysISO(startIso, 7);
-    }
-    if (repeat === 'monthly') {
-      const targetDay = d.getDate();
-      const next = new Date(d.getFullYear(), d.getMonth() + 1, 1);
-      const maxDays = new Date(next.getFullYear(), next.getMonth() + 1, 0).getDate();
-      next.setDate(Math.min(targetDay, maxDays));
-      return toISO(next);
-    }
-    if (repeat === 'custom') {
-      const cfg = task.customRepeatConfig && typeof task.customRepeatConfig === 'object'
-        ? task.customRepeatConfig
-        : { interval: 1, unit: 'day', monthDay: 'task_date', weekdays: [1] };
-      const interval = Math.max(1, parseInt(cfg.interval, 10) || 1);
-      const unit = cfg.unit || 'day';
-
-      if (unit === 'day') {
-        return addDaysISO(startIso, interval);
+        const raw = localStorage.getItem(LOCAL_STATE_KEY);
+        if (!raw) return createDefaultState();
+        return normalizeLoadedState(JSON.parse(raw));
+      } catch (_) {
+        return createDefaultState();
       }
-      if (unit === 'week') {
-        const chosen = Array.isArray(cfg.weekdays) && cfg.weekdays.length ? cfg.weekdays : [d.getDay()];
-        for (let step = 1; step <= 14; step++) {
-          const cand = addDaysISO(startIso, step);
-          const wDay = parseISO(cand).getDay();
-          const weekDiff = Math.floor(step / 7);
-          if (chosen.includes(wDay) && (weekDiff % interval === 0 || step < 7)) {
-            return cand;
+    }
+
+    let state = loadLocalState();
+
+    function writeLocalOnly(markPending = true) {
+      state = normalizeLoadedState(state);
+      localStorage.setItem(LOCAL_STATE_KEY, JSON.stringify(state));
+      if (markPending && cloudUser) {
+        localStorage.setItem(PENDING_SYNC_KEY, '1');
+        if (syncInFlightPromise) {
+          queuedResyncAfterPush = true;
+        }
+      }
+      renderWorkspace();
+      updateSyncBadge();
+    }
+
+    function saveState(options = { scheduleCloud: true }) {
+      const prevDigest = getStateDigest(state);
+      writeLocalOnly(true);
+      const nextDigest = getStateDigest(state);
+
+      if (cloudUser && options.scheduleCloud !== false && prevDigest !== nextDigest) {
+        clearTimeout(autoPushTimer);
+        autoPushTimer = setTimeout(() => {
+          pushStateToCloud().then((res) => {
+            if (res && res.ok) {
+              syncErrorMessage = '';
+              lastConfirmedSyncAt = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+            } else if (res && res.reason !== 'offline') {
+              syncErrorMessage = res.message || 'Ошибка сохранения в облако';
+            }
+            updateSyncBadge();
+          });
+        }, 350);
+      }
+    }
+
+    function mergeTwoStates(localSt, cloudSt) {
+      const merged = normalizeLoadedState(cloudSt);
+      const localNorm = normalizeLoadedState(localSt);
+      const taskMap = new Map();
+
+      for (const task of merged.tasks) {
+        if (task && task.id) taskMap.set(task.id, task);
+      }
+      for (const task of localNorm.tasks) {
+        if (!task || !task.id) continue;
+        if (!taskMap.has(task.id)) {
+          taskMap.set(task.id, task);
+        } else {
+          const existing = taskMap.get(task.id);
+          if (task.done && !existing.done) {
+            taskMap.set(task.id, task);
           }
         }
-        return addDaysISO(startIso, 7 * interval);
       }
-      if (unit === 'month') {
-        const next = new Date(d.getFullYear(), d.getMonth() + interval, 1);
-        const rawMonthDay = cfg.monthDay && cfg.monthDay !== 'task_date'
-          ? Math.max(1, Math.min(31, parseInt(cfg.monthDay, 10) || d.getDate()))
-          : d.getDate();
-        const maxDays = new Date(next.getFullYear(), next.getMonth() + 1, 0).getDate();
-        next.setDate(Math.min(rawMonthDay, maxDays));
-        return toISO(next);
+
+      merged.tasks = Array.from(taskMap.values());
+      merged.userName = merged.userName || localNorm.userName;
+      merged.rev = Math.max(Number(localNorm.rev) || 0, Number(merged.rev) || 0) + 1;
+      return merged;
+    }
+
+    async function initSupabaseClient() {
+      if (supabaseClient) return supabaseClient;
+      const url = (ROSA_CLOUD_CONFIG.url || '').trim();
+      const anonKey = (ROSA_CLOUD_CONFIG.anonKey || '').trim();
+      if (!url || !anonKey || !window.supabase || typeof window.supabase.createClient !== 'function') {
+        return null;
       }
-      if (unit === 'year') {
-        const next = new Date(d.getFullYear() + interval, d.getMonth(), 1);
-        const maxDays = new Date(next.getFullYear(), next.getMonth() + 1, 0).getDate();
-        next.setDate(Math.min(d.getDate(), maxDays));
-        return toISO(next);
-      }
-    }
-    return '';
-  }
 
-  function formatShortRuDate(iso) {
-    if (!iso) return 'Без даты';
-    if (iso === activeTodayISO) return 'Сегодня';
-    if (iso === addDaysISO(activeTodayISO, 1)) return 'Завтра';
-    const d = parseISO(iso);
-    const months = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
-    return `${d.getDate()} ${months[d.getMonth()]}`;
-  }
-
-  function formatFullRuDate(iso) {
-    const d = parseISO(iso);
-    const weekdays = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
-    const months = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
-    return `${weekdays[d.getDay()]}, ${d.getDate()} ${months[d.getMonth()]}`;
-  }
-
-  function daysUntil(targetIso) {
-    return Math.max(0, Math.ceil((parseISO(targetIso) - parseISO(activeTodayISO)) / 86400000));
-  }
-
-  function pluralDays(n) {
-    const m10 = n % 10;
-    const m100 = n % 100;
-    if (m10 === 1 && m100 !== 11) return 'день';
-    if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return 'дня';
-    return 'дней';
-  }
-
-  function normalizeText(str) {
-    return (str || '').toLowerCase().replace(/ё/g, 'е').replace(/[^a-zа-я0-9\s]/gi, ' ').replace(/\s+/g, ' ').trim();
-  }
-
-  function isTaskCompleted(t) {
-    return Boolean(t && (t.status === 'completed' || t.completedAt));
-  }
-
-  function getMonthlyTaskNorm() {
-    const windowStartIso = addDaysISO(activeTodayISO, -30);
-    const completedLast30 = state.tasks.filter(t => {
-      if (t.bucket !== 'tasks' || !isTaskCompleted(t)) return false;
-      const refDate = t.completedAt || t.dueDate || t.createdAt;
-      return refDate && refDate >= windowStartIso && refDate <= activeTodayISO;
-    });
-
-    if (completedLast30.length === 0) {
-      return {
-        dailyNorm: DEFAULT_DAILY_LIMIT,
-        weeklyNorm: DEFAULT_DAILY_LIMIT * 7,
-        basedOnStats: false,
-        completedCount: 0
-      };
-    }
-
-    const activeDays = new Set(
-      completedLast30.map(t => t.completedAt || t.dueDate || t.createdAt).filter(Boolean)
-    );
-    const denom = Math.max(1, activeDays.size);
-    const dailyNorm = Math.max(1, Math.min(20, Math.round(completedLast30.length / denom)));
-
-    return {
-      dailyNorm,
-      weeklyNorm: dailyNorm * 7,
-      basedOnStats: true,
-      completedCount: completedLast30.length
-    };
-  }
-
-  function warnIfNormExceeded(targetIso) {
-    const norm = getMonthlyTaskNorm();
-    if (!targetIso) return;
-    const dayCount = state.tasks.filter(t => t.bucket === 'tasks' && t.dueDate === targetIso).length;
-    if (dayCount > norm.dailyNorm) {
-      showToast(`Внимание: на ${formatShortRuDate(targetIso)} уже ${dayCount} задач при норме ${norm.dailyNorm}/день`);
-    }
-  }
-
-  function showToast(text, allowUndo = false, isError = false) {
-    const banner = document.getElementById('toastBanner');
-    const dot = document.getElementById('toastDot');
-    document.getElementById('toastText').textContent = text;
-    dot.className = `w-2.5 h-2.5 rounded-full shrink-0 ${isError ? 'bg-[#9C4D2A]' : 'bg-[#4F6B51]'}`;
-    document.getElementById('toastUndoBtn').classList.toggle('hidden', !allowUndo);
-    banner.classList.remove('hidden');
-    clearTimeout(window._toastTimer);
-    window._toastTimer = setTimeout(() => banner.classList.add('hidden'), allowUndo ? 4500 : 3200);
-  }
-
-  function saveUndoSnapshot() {
-    undoSnapshot = JSON.stringify({ state, syncMeta });
-  }
-
-  function undoLastAction() {
-    if (!undoSnapshot) return;
-    try {
-      const parsed = JSON.parse(undoSnapshot);
-      state = normalizeLoadedState(parsed.state || parsed);
-      if (parsed.syncMeta) {
-        syncMeta = {
-          lastSyncedRev: Number(parsed.syncMeta.lastSyncedRev) || 0,
-          hasLocalEdits: true
-        };
-        saveSyncMeta(syncMeta);
-      }
-      undoSnapshot = null;
-      document.getElementById('toastBanner').classList.add('hidden');
-      persistState(false, true);
-      renderApp();
-      showToast('Изменения отменены');
-    } catch (e) {}
-  }
-
-  /* ==================== ИМЯ ПОЛЬЗОВАТЕЛЯ ==================== */
-  function openNameModal() {
-    const inp = document.getElementById('userNameInput');
-    inp.value = state.userName || '';
-    document.getElementById('nameModal').classList.add('open');
-    setTimeout(() => inp.focus(), 100);
-  }
-
-  function closeNameModal() {
-    state.namePrompted = true;
-    writeLocalOnly(false);
-    document.getElementById('nameModal').classList.remove('open');
-  }
-
-  function saveUserName() {
-    saveUndoSnapshot();
-    const val = document.getElementById('userNameInput').value.trim();
-    state.userName = val;
-    state.namePrompted = true;
-    persistState(false, true);
-    document.getElementById('nameModal').classList.remove('open');
-    renderApp();
-    showToast(val ? `Сохранено: ${val}` : 'Имя убрано', true);
-  }
-
-  function clearUserName() {
-    saveUndoSnapshot();
-    state.userName = '';
-    state.namePrompted = true;
-    persistState(false, true);
-    document.getElementById('nameModal').classList.remove('open');
-    renderApp();
-    showToast('Приветствие без имени', true);
-  }
-
-  /* ==================== КАТЕГОРИИ И НАПРАВЛЕНИЯ ==================== */
-  function openTaxonomyModal(mode) {
-    taxonomyMode = mode === 'direction' ? 'direction' : 'category';
-    document.getElementById('taxonomyModalTitle').textContent = taxonomyMode === 'direction' ? 'Направления «Тихой гавани»' : 'Категории задач';
-    resetTaxonomyForm();
-    renderTaxonomyModalList();
-    document.getElementById('taxonomyModal').classList.add('open');
-  }
-
-  function closeTaxonomyModal() {
-    editingTaxonomyId = null;
-    document.getElementById('taxonomyModal').classList.remove('open');
-    if (document.getElementById('taskModal').classList.contains('open')) {
-      syncTaskModalUI();
-    }
-    renderApp();
-  }
-
-  function resetTaxonomyForm() {
-    editingTaxonomyId = null;
-    document.getElementById('taxonomyFormHeading').textContent = taxonomyMode === 'direction' ? 'Добавить направление' : 'Добавить категорию';
-    document.getElementById('taxEmojiInput').value = taxonomyMode === 'direction' ? '🌱' : '📌';
-    document.getElementById('taxNameInput').value = '';
-    document.getElementById('taxCancelEditBtn').classList.add('hidden');
-  }
-
-  function startEditTaxonomyItem(id) {
-    const list = taxonomyMode === 'direction' ? state.ideaDirections : state.categories;
-    const item = list.find(x => x.id === id);
-    if (!item) return;
-    editingTaxonomyId = item.id;
-    document.getElementById('taxonomyFormHeading').textContent = 'Изменить элемент';
-    document.getElementById('taxEmojiInput').value = item.emoji || '📌';
-    document.getElementById('taxNameInput').value = item.name || '';
-    document.getElementById('taxCancelEditBtn').classList.remove('hidden');
-  }
-
-  function saveTaxonomyItem() {
-    const name = document.getElementById('taxNameInput').value.trim();
-    const emoji = document.getElementById('taxEmojiInput').value.trim() || (taxonomyMode === 'direction' ? '🌱' : '📌');
-    if (!name) {
-      showToast('Введите название');
-      return;
-    }
-    saveUndoSnapshot();
-    const list = taxonomyMode === 'direction' ? state.ideaDirections : state.categories;
-
-    if (editingTaxonomyId) {
-      const idx = list.findIndex(x => x.id === editingTaxonomyId);
-      if (idx !== -1) list[idx] = { ...list[idx], name, emoji };
-      showToast('Обновлено', true);
-    } else {
-      const prefix = taxonomyMode === 'direction' ? 'dir_' : 'cat_';
-      const newItem = { id: prefix + Date.now(), name, emoji };
-      list.push(newItem);
-      modalSelectedTaxonomyId = newItem.id;
-      showToast('Добавлено', true);
-    }
-
-    persistState(false, true);
-    resetTaxonomyForm();
-    renderTaxonomyModalList();
-  }
-
-  function deleteTaxonomyItem(id) {
-    const list = taxonomyMode === 'direction' ? state.ideaDirections : state.categories;
-    if (list.length <= 1) {
-      showToast('Должен остаться хотя бы один вариант');
-      return;
-    }
-    saveUndoSnapshot();
-    if (taxonomyMode === 'direction') {
-      state.ideaDirections = state.ideaDirections.filter(x => x.id !== id);
-      const fallback = state.ideaDirections[0]?.id || '';
-      state.tasks.forEach(t => { if (t.directionId === id) t.directionId = fallback; });
-      if (state.havenDirectionFilter === id) state.havenDirectionFilter = 'all';
-      if (modalSelectedTaxonomyId === id) modalSelectedTaxonomyId = fallback;
-    } else {
-      state.categories = state.categories.filter(x => x.id !== id);
-      const fallback = state.categories[0]?.id || '';
-      state.tasks.forEach(t => { if (t.categoryId === id) t.categoryId = fallback; });
-      if (state.backlogCategoryFilter === id) state.backlogCategoryFilter = 'all';
-      if (modalSelectedTaxonomyId === id) modalSelectedTaxonomyId = fallback;
-    }
-    persistState(false, true);
-    renderTaxonomyModalList();
-    showToast('Удалено', true);
-  }
-
-  function renderTaxonomyModalList() {
-    const list = taxonomyMode === 'direction' ? state.ideaDirections : state.categories;
-    document.getElementById('taxonomyItemsList').innerHTML = list.map(item => `
-      <div class="glass rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <span class="text-lg shrink-0">${item.emoji}</span>
-          <span class="text-xs font-bold text-[#241F1B] truncate">${item.name}</span>
-        </div>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button type="button" onclick="startEditTaxonomyItem('${item.id}')" class="px-2.5 py-1 rounded-lg bg-[#EFE7DB] text-[#241F1B] text-[11px] font-semibold">Изменить</button>
-          <button type="button" onclick="deleteTaxonomyItem('${item.id}')" class="px-2.5 py-1 rounded-lg bg-[#F7E5DC] text-[#9C4D2A] text-[11px] font-semibold">Удалить</button>
-        </div>
-      </div>
-    `).join('');
-  }
-
-  /* ==================== СИНХРОНИЗАЦИЯ SUPABASE И КОНФЛИКТЫ ==================== */
-  function getCloudConfig() {
-    try {
-      const saved = JSON.parse(localStorage.getItem(CLOUD_CFG_KEY) || '{}');
-      return {
-        url: (saved.url || ROSA_CLOUD_CONFIG.url || '').trim(),
-        anonKey: (saved.anonKey || ROSA_CLOUD_CONFIG.anonKey || '').trim()
-      };
-    } catch (e) {
-      return { url: ROSA_CLOUD_CONFIG.url, anonKey: ROSA_CLOUD_CONFIG.anonKey };
-    }
-  }
-
-  function saveCloudConfig(url, anonKey) {
-    try {
-      localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify({ url: url.trim(), anonKey: anonKey.trim() }));
-    } catch (e) {}
-  }
-
-  function getSyncStatusInfo() {
-    if (pendingConflictData) {
-      return { label: 'Конфликт', cls: 'bg-[#F7E5DC] text-[#9C4D2A]' };
-    }
-    if (!cloudUser) {
-      if (getCloudConfig().url) {
-        return { label: 'Войти', cls: 'bg-[#F8EED8] text-[#6E4B16]' };
-      }
-      return { label: 'Локально', cls: 'bg-[#EFE7DB] text-[#4E4439]' };
-    }
-    if (!navigator.onLine) {
-      return { label: 'Офлайн', cls: 'bg-[#EFE7DB] text-[#4E4439]' };
-    }
-    if (isSyncingNow) {
-      return { label: 'Синхронизируется...', cls: 'bg-[#E2ECF0] text-[#2C4B59]' };
-    }
-    if (syncErrorMessage) {
-      return { label: 'Ошибка', cls: 'bg-[#F7E5DC] text-[#9C4D2A]' };
-    }
-    const pending = localStorage.getItem(PENDING_SYNC_KEY) === '1' || syncMeta.hasLocalEdits;
-    if (pending) {
-      return { label: 'Ожидает отправки', cls: 'bg-[#F8EED8] text-[#6E4B16]' };
-    }
-    return { label: 'Синхронизировано ✓', cls: 'bg-[#E2ECE2] text-[#3B573D]' };
-  }
-
-  function updateSyncBadge() {
-    const badge = document.getElementById('syncBadge');
-    if (!badge) return;
-    const info = getSyncStatusInfo();
-    badge.textContent = info.label;
-    badge.className = `text-[10px] font-bold px-2 py-0.5 rounded-full cursor-pointer shrink-0 ${info.cls}`;
-    badge.title = syncErrorMessage ? `Ошибка синхронизации: ${syncErrorMessage}` : 'Состояние синхронизации';
-  }
-
-  async function initSupabaseClient() {
-    const cfg = getCloudConfig();
-    if (!cfg.url || !cfg.anonKey || !window.supabase || typeof window.supabase.createClient !== 'function') {
-      supabaseClient = null;
-      cloudUser = null;
-      updateSyncBadge();
-      return;
-    }
-    try {
-      supabaseClient = window.supabase.createClient(cfg.url, cfg.anonKey, {
-        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+      supabaseClient = window.supabase.createClient(url, anonKey, {
+        auth: {
+          persistSession: true,
+          autoRefreshToken: true,
+          detectSessionInUrl: true
+        }
       });
-      const { data, error } = await supabaseClient.auth.getSession();
-      if (error) {
-        syncErrorMessage = error.message || 'Ошибка сессии';
-      }
-      cloudUser = data?.session?.user || null;
 
-      supabaseClient.auth.onAuthStateChange((_event, session) => {
-        cloudUser = session?.user || null;
+      supabaseClient.auth.onAuthStateChange(async (event, session) => {
+        cloudUser = session && session.user ? session.user : null;
         updateSyncBadge();
-        if (cloudUser) {
-          runSyncCycle({ allowInitialPull: true });
+
+        if (cloudUser && (event === 'SIGNED_IN' || event === 'INITIAL_SESSION' || event === 'TOKEN_REFRESHED')) {
+          const pullRes = await pullAndMergeCloudState();
+          if (pullRes.ok && localStorage.getItem(PENDING_SYNC_KEY) === '1') {
+            await pushStateToCloud();
+          }
+          updateSyncBadge();
         }
       });
 
-      if (cloudUser) {
-        await runSyncCycle({ allowInitialPull: true });
+      const { data, error } = await supabaseClient.auth.getSession();
+      if (!error && data && data.session && data.session.user) {
+        cloudUser = data.session.user;
       }
-    } catch (e) {
-      syncErrorMessage = e?.message || 'Ошибка инициализации Supabase';
+      return supabaseClient;
     }
-    updateSyncBadge();
-  }
 
-  function mergeStatesById(localSt, cloudSt) {
-    const merged = normalizeLoadedState(cloudSt);
-    const localTasks = Array.isArray(localSt.tasks) ? localSt.tasks : [];
-    const cloudTasks = Array.isArray(cloudSt.tasks) ? cloudSt.tasks : [];
-    const byId = new Map();
-    cloudTasks.forEach(t => byId.set(t.id, t));
-    localTasks.forEach(t => {
-      if (!byId.has(t.id)) {
-        byId.set(t.id, t);
-      } else {
-        const c = byId.get(t.id);
-        if (isTaskCompleted(t) && !isTaskCompleted(c)) {
-          byId.set(t.id, t);
-        }
+    async function signInWithYandex() {
+      const client = await initSupabaseClient();
+      if (!client) {
+        showToast('Не удалось инициализировать клиент авторизации', true);
+        return;
       }
-    });
-    merged.tasks = Array.from(byId.values());
-    if (localSt.userName && !merged.userName) merged.userName = localSt.userName;
-    merged.rev = Math.max(Number(localSt.rev) || 0, Number(cloudSt.rev) || 0) + 1;
-    return merged;
-  }
 
-  function openConflictModal(cloudRecord) {
-    pendingConflictData = cloudRecord;
-    const localTasksCount = (state.tasks || []).length;
-    const cloudTasksCount = Array.isArray(cloudRecord.state?.tasks) ? cloudRecord.state.tasks.length : 0;
-    document.getElementById('conflictDetailsText').textContent =
-      `Локально: версия rev=${state.rev || 0}, задач: ${localTasksCount}. В облаке: версия rev=${cloudRecord.rev || 0}, задач: ${cloudTasksCount}.`;
-    document.getElementById('conflictModal').classList.add('open');
-    updateSyncBadge();
-  }
+      const provider = (ROSA_CLOUD_CONFIG.oauthProvider || 'custom:yandex').trim();
+      const redirectTo = `${window.location.origin}${window.location.pathname}`;
 
-  function closeConflictModal() {
-    document.getElementById('conflictModal').classList.remove('open');
-  }
+      const { error } = await client.auth.signInWithOAuth({
+        provider,
+        options: { redirectTo }
+      });
 
-  async function resolveSyncConflict(choice) {
-    if (!pendingConflictData) return;
-    const cloudRec = pendingConflictData;
-    pendingConflictData = null;
-    closeConflictModal();
+      if (error) {
+        syncErrorMessage = error.message || 'Ошибка входа через Яндекс';
+        updateSyncBadge();
+        showToast(`Ошибка входа через Яндекс: ${syncErrorMessage}`, true);
+      }
+    }
 
-    if (choice === 'cloud') {
-      state = normalizeLoadedState(cloudRec.state);
-      syncMeta = { lastSyncedRev: Number(cloudRec.rev) || Number(state.rev) || 0, hasLocalEdits: false };
-      saveSyncMeta(syncMeta);
-      writeLocalOnly(false);
-      localStorage.removeItem(PENDING_SYNC_KEY);
+    async function signOutCloud() {
+      if (!supabaseClient) return;
+      const { error } = await supabaseClient.auth.signOut();
+      if (error) {
+        showToast(`Не удалось выйти: ${error.message}`, true);
+        return;
+      }
+      cloudUser = null;
+      lastConfirmedSyncAt = '';
       syncErrorMessage = '';
-      renderApp();
-      showToast('Применена версия из облака ✓');
-      return;
-    }
-
-    if (choice === 'merge') {
-      state = mergeStatesById(state, cloudRec.state || {});
-      syncMeta.hasLocalEdits = true;
-      saveSyncMeta(syncMeta);
-      writeLocalOnly(false);
-      localStorage.setItem(PENDING_SYNC_KEY, '1');
-      renderApp();
-      await runSyncCycle({ forcePush: true });
-      return;
-    }
-
-    state.rev = Math.max(Number(state.rev) || 0, Number(cloudRec.rev) || 0) + 1;
-    syncMeta.hasLocalEdits = true;
-    saveSyncMeta(syncMeta);
-    writeLocalOnly(false);
-    localStorage.setItem(PENDING_SYNC_KEY, '1');
-    renderApp();
-    await runSyncCycle({ forcePush: true });
-  }
-
-  async function runSyncCycle(options = {}) {
-    if (!supabaseClient || !cloudUser) {
       updateSyncBadge();
-      return { ok: false, reason: 'no_auth' };
-    }
-    if (isSyncingNow) {
-      rerunSyncAfterCurrent = true;
-      return { ok: false, reason: 'busy' };
-    }
-    if (!navigator.onLine) {
-      updateSyncBadge();
-      return { ok: false, reason: 'offline' };
+      showToast('Вы вышли из облачного аккаунта', false);
     }
 
-    isSyncingNow = true;
-    updateSyncBadge();
+    async function pullAndMergeCloudState(options = {}) {
+      if (!supabaseClient || !cloudUser) {
+        return { ok: false, reason: 'unauthenticated', message: 'Пользователь не авторизован' };
+      }
+      if (!navigator.onLine) {
+        return { ok: false, reason: 'offline', message: 'Нет подключения к сети' };
+      }
 
-    try {
-      const { data: remoteRow, error: fetchError } = await supabaseClient
+      const { data: row, error } = await supabaseClient
         .from('rosa_user_state')
         .select('state, rev, updated_at')
         .eq('user_id', cloudUser.id)
         .maybeSingle();
 
-      if (fetchError) {
-        throw new Error(fetchError.message || 'Ошибка чтения из облака');
+      if (error) {
+        return { ok: false, reason: 'db_error', message: error.message || 'Ошибка чтения из облака' };
       }
 
-      const remoteRev = Number(remoteRow?.rev) || 0;
-      const localRev = Number(state.rev) || 0;
-      const hasPending = localStorage.getItem(PENDING_SYNC_KEY) === '1' || syncMeta.hasLocalEdits;
-
-      if (remoteRow && remoteRow.state) {
-        const cloudNorm = normalizeLoadedState(remoteRow.state);
-        const cloudDigest = computeStateDigest(cloudNorm);
-        const localDigest = computeStateDigest(state);
-
-        // Первый вход на новое устройство или отсутствие локальных данных: облако имеет приоритет
-        if (!hasStoredLocalState || (!syncMeta.hasLocalEdits && !hasPending && localRev === 0)) {
-          state = cloudNorm;
-          state.rev = Math.max(remoteRev, Number(cloudNorm.rev) || 0);
-          syncMeta = { lastSyncedRev: state.rev, hasLocalEdits: false };
-          saveSyncMeta(syncMeta);
-          writeLocalOnly(false);
-          localStorage.removeItem(PENDING_SYNC_KEY);
-          syncErrorMessage = '';
-          renderApp();
-          showToast('Данные загружены из облака ✓');
-          return { ok: true };
-        }
-
-        // Облако опережает локальную базу без локальных правок
-        if (!options.forcePush && remoteRev > (syncMeta.lastSyncedRev || 0) && !hasPending) {
-          state = cloudNorm;
-          state.rev = Math.max(remoteRev, Number(cloudNorm.rev) || 0);
-          syncMeta = { lastSyncedRev: state.rev, hasLocalEdits: false };
-          saveSyncMeta(syncMeta);
-          writeLocalOnly(false);
-          syncErrorMessage = '';
-          renderApp();
-          showToast('Обновлено из облака ✓');
-          return { ok: true };
-        }
-
-        // Обнаружен конфликт: и локально есть правки, и в облаке появилась более новая ревизия
-        if (!options.forcePush && hasPending && remoteRev > (syncMeta.lastSyncedRev || 0) && cloudDigest !== localDigest) {
-          syncErrorMessage = '';
-          openConflictModal({ ...remoteRow, rev: remoteRev, state: cloudNorm });
-          return { ok: false, reason: 'conflict' };
-        }
+      if (!row || !row.state) {
+        return { ok: true, emptyRemote: true, applied: false };
       }
 
-      // Отправляем актуальное локальное состояние в облако и проверяем возвращённую запись
-      const nextRev = Math.max(localRev, remoteRev) + 1;
-      state.rev = nextRev;
-      const cleanState = normalizeLoadedState({ ...state, rev: nextRev, searchQuery: '' });
-      const nowIso = new Date().toISOString();
+      const cloudState = normalizeLoadedState(row.state);
+      const remoteRev = Math.max(Number(row.rev) || 0, Number(cloudState.rev) || 0);
+      const lastSyncedRev = Number(localStorage.getItem(LAST_SYNCED_REV_KEY) || 0);
+      const hasPendingLocal = localStorage.getItem(PENDING_SYNC_KEY) === '1';
+      const localInitial = isInitialOrEmptyLocalState(state) || options.forceInitialPull === true;
 
-      const { data: savedRow, error: upsertError } = await supabaseClient
-        .from('rosa_user_state')
-        .upsert({
-          user_id: cloudUser.id,
-          state: cleanState,
-          rev: nextRev,
-          updated_at: nowIso
-        }, { onConflict: 'user_id' })
-        .select('rev, updated_at')
-        .single();
-
-      if (upsertError || !savedRow) {
-        throw new Error(upsertError?.message || 'Облако не подтвердило сохранение');
+      if (localInitial) {
+        state = normalizeLoadedState({ ...cloudState, rev: remoteRev });
+        localStorage.setItem(LAST_SYNCED_REV_KEY, String(remoteRev));
+        localStorage.removeItem(PENDING_SYNC_KEY);
+        localStorage.removeItem(CONFLICT_STORAGE_KEY);
+        writeLocalOnly(false);
+        return { ok: true, applied: true, source: 'cloud_initial', rev: remoteRev };
       }
 
-      const confirmedRev = Number(savedRow.rev) || nextRev;
-      state.rev = confirmedRev;
-      syncMeta = { lastSyncedRev: confirmedRev, hasLocalEdits: false };
-      saveSyncMeta(syncMeta);
-      writeLocalOnly(false);
-      localStorage.removeItem(PENDING_SYNC_KEY);
-      syncErrorMessage = '';
-      updateSyncBadge();
-      return { ok: true, rev: confirmedRev };
-    } catch (err) {
-      syncErrorMessage = err?.message || 'Ошибка синхронизации';
-      updateSyncBadge();
-      return { ok: false, reason: 'error', message: syncErrorMessage };
-    } finally {
-      isSyncingNow = false;
-      updateSyncBadge();
-      if (rerunSyncAfterCurrent) {
-        rerunSyncAfterCurrent = false;
-        runSyncCycle();
+      const localDigest = getStateDigest(state);
+      const cloudDigest = getStateDigest(cloudState);
+
+      if (remoteRev > lastSyncedRev && hasPendingLocal && localDigest !== cloudDigest) {
+        const conflictData = {
+          detectedAt: new Date().toISOString(),
+          localState: JSON.parse(JSON.stringify(state)),
+          cloudState: JSON.parse(JSON.stringify(cloudState)),
+          remoteRev
+        };
+        localStorage.setItem(CONFLICT_STORAGE_KEY, JSON.stringify(conflictData));
+        renderConflictBox(conflictData);
+        return { ok: false, reason: 'conflict', message: 'Обнаружены изменения и на устройстве, и в облаке', conflict: conflictData };
       }
-    }
-  }
 
-  function scheduleCloudSync() {
-    if (!supabaseClient || !cloudUser) return;
-    clearTimeout(cloudSyncTimer);
-    cloudSyncTimer = setTimeout(() => {
-      runSyncCycle();
-    }, 500);
-  }
-
-  async function syncStateNow(pullFirst = false) {
-    if (!supabaseClient || !cloudUser) {
-      showToast('Сначала укажите настройки Supabase и войдите в аккаунт', false, true);
-      return;
-    }
-    if (!navigator.onLine) {
-      showToast('Нет интернета — изменения в очереди и отправятся при подключении');
-      return;
-    }
-    const res = await runSyncCycle({ allowInitialPull: pullFirst });
-    if (res.ok) {
-      renderSettingsModalContent();
-      showToast('Синхронизировано и подтверждено облаком ✓');
-    } else if (res.reason === 'conflict') {
-      showToast('Обнаружен конфликт — выберите вариант в окне', false, true);
-    } else if (res.reason === 'error') {
-      showToast(`Ошибка синхронизации: ${res.message}`, false, true);
-    }
-  }
-
-  async function signInOrSignUpCloud(mode) {
-    const url = document.getElementById('cloudUrlInput').value.trim();
-    const key = document.getElementById('cloudKeyInput').value.trim();
-    const email = document.getElementById('cloudEmailInput').value.trim();
-    const password = document.getElementById('cloudPasswordInput').value;
-
-    if (!url || !key) {
-      showToast('Укажите Project URL и anon public key из Supabase', false, true);
-      return;
-    }
-    if (!email || !password) {
-      showToast('Введите email и пароль (или используйте вход по ссылке)', false, true);
-      return;
-    }
-
-    saveCloudConfig(url, key);
-    await initSupabaseClient();
-    if (!supabaseClient) {
-      showToast('Не удалось инициализировать клиент Supabase — проверьте URL и ключ', false, true);
-      return;
-    }
-
-    const res = mode === 'signup'
-      ? await supabaseClient.auth.signUp({ email, password })
-      : await supabaseClient.auth.signInWithPassword({ email, password });
-
-    if (res.error) {
-      syncErrorMessage = res.error.message;
-      updateSyncBadge();
-      showToast(res.error.message || 'Ошибка авторизации', false, true);
-      return;
-    }
-
-    cloudUser = res.data?.user || res.data?.session?.user || null;
-    if (cloudUser) {
-      const syncRes = await runSyncCycle({ allowInitialPull: true });
-      renderSettingsModalContent();
-      if (syncRes.ok || syncRes.reason === 'conflict') {
-        showToast(mode === 'signup' ? 'Аккаунт создан и привязан ✓' : 'Вход выполнен ✓');
-      } else {
-        showToast(`Вход выполнен, но синхронизация не прошла: ${syncRes.message || 'проверьте таблицу rosa_user_state'}`, false, true);
+      if (remoteRev > lastSyncedRev && !hasPendingLocal) {
+        state = normalizeLoadedState({ ...cloudState, rev: remoteRev });
+        localStorage.setItem(LAST_SYNCED_REV_KEY, String(remoteRev));
+        writeLocalOnly(false);
+        return { ok: true, applied: true, source: 'cloud_newer', rev: remoteRev };
       }
-    } else {
-      showToast('Проверьте почту для подтверждения аккаунта');
-    }
-  }
 
-  async function sendCloudMagicLink() {
-    const url = document.getElementById('cloudUrlInput').value.trim();
-    const key = document.getElementById('cloudKeyInput').value.trim();
-    const email = document.getElementById('cloudEmailInput').value.trim();
-    if (!url || !key || !email) {
-      showToast('Укажите Project URL, anon public key и email', false, true);
-      return;
+      return { ok: true, applied: false, rev: remoteRev };
     }
-    saveCloudConfig(url, key);
-    await initSupabaseClient();
-    if (!supabaseClient) return;
-    const { error } = await supabaseClient.auth.signInWithOtp({
-      email,
-      options: { emailRedirectTo: window.location.href.split('#')[0] }
-    });
-    if (error) {
-      showToast(error.message || 'Ошибка отправки ссылки', false, true);
-    } else {
-      showToast('Ссылка для входа отправлена на почту ✓');
-    }
-  }
 
-  async function signOutCloud() {
-    if (supabaseClient) {
-      await supabaseClient.auth.signOut();
-    }
-    cloudUser = null;
-    pendingConflictData = null;
-    syncErrorMessage = '';
-    updateSyncBadge();
-    renderSettingsModalContent();
-    showToast('Вы вышли из облачного аккаунта');
-  }
+    async function pushStateToCloud() {
+      if (!supabaseClient || !cloudUser) {
+        return { ok: false, reason: 'unauthenticated', message: 'Требуется вход через Яндекс ID' };
+      }
+      if (!navigator.onLine) {
+        localStorage.setItem(PENDING_SYNC_KEY, '1');
+        return { ok: false, reason: 'offline', message: 'Нет сети: изменения сохранены в очереди' };
+      }
 
-  function exportRosaStateToJson() {
-    try {
-      const payload = {
-        schema: 'rosa-prod-backup',
-        version: 2,
-        exportedAt: new Date().toISOString(),
-        data: state
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `rosa-backup-${activeTodayISO}.json`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      showToast('Резервная копия JSON сохранена ✓');
-    } catch (e) {
-      showToast('Не удалось сформировать файл резервной копии', false, true);
-    }
-  }
+      if (syncInFlightPromise) {
+        queuedResyncAfterPush = true;
+        return await syncInFlightPromise;
+      }
 
-  function triggerImportRosaJson() {
-    const input = document.createElement('input');
-    input.type = 'file';
-    input.accept = 'application/json,.json';
-    input.onchange = event => {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = e => {
+      localStorage.setItem(PENDING_SYNC_KEY, '1');
+
+      syncInFlightPromise = (async () => {
         try {
-          const parsed = JSON.parse(String(e.target?.result || ''));
-          const incoming = parsed && parsed.data && typeof parsed.data === 'object' ? parsed.data : parsed;
-          if (!incoming || !Array.isArray(incoming.tasks)) {
-            throw new Error('Файл не содержит корректный список задач');
+          const snapshotToPush = normalizeLoadedState(state);
+          const pushedDigest = getStateDigest(snapshotToPush);
+          const nextRev = Math.max(Number(localStorage.getItem(LAST_SYNCED_REV_KEY) || 0), Number(snapshotToPush.rev) || 0) + 1;
+          snapshotToPush.rev = nextRev;
+          const nowIso = new Date().toISOString();
+
+          const { data, error } = await supabaseClient
+            .from('rosa_user_state')
+            .upsert({
+              user_id: cloudUser.id,
+              state: snapshotToPush,
+              rev: nextRev,
+              updated_at: nowIso
+            }, { onConflict: 'user_id' })
+            .select('rev, updated_at')
+            .single();
+
+          if (error || !data) {
+            return { ok: false, reason: 'db_error', message: error?.message || 'Сервер не подтвердил сохранение' };
           }
-          saveUndoSnapshot();
-          const nextRev = Math.max(Number(state.rev) || 0, Number(incoming.rev) || 0) + 1;
-          state = normalizeLoadedState({ ...incoming, rev: nextRev });
-          persistState(false, true);
-          renderSettingsModalContent();
-          renderApp();
-          showToast(`Восстановлено записей: ${state.tasks.length} ✓`, true);
+
+          const confirmedRev = Number(data.rev) || nextRev;
+          state.rev = confirmedRev;
+          localStorage.setItem(LOCAL_STATE_KEY, JSON.stringify(state));
+          localStorage.setItem(LAST_SYNCED_REV_KEY, String(confirmedRev));
+          lastConfirmedSyncAt = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+
+          const stateChangedDuringPush = queuedResyncAfterPush || getStateDigest(state) !== pushedDigest;
+          if (stateChangedDuringPush) {
+            queuedResyncAfterPush = false;
+            localStorage.setItem(PENDING_SYNC_KEY, '1');
+            syncInFlightPromise = null;
+            return await pushStateToCloud();
+          }
+
+          localStorage.removeItem(PENDING_SYNC_KEY);
+          return { ok: true, rev: confirmedRev, updatedAt: data.updated_at };
         } catch (err) {
-          showToast(err.message || 'Ошибка чтения файла JSON', false, true);
+          return { ok: false, reason: 'network_error', message: err?.message || 'Сбой сети при отправке в облако' };
+        } finally {
+          activePushDigest = null;
+          syncInFlightPromise = null;
         }
-      };
-      reader.readAsText(file, 'utf-8');
-    };
-    input.click();
-  }
+      })();
 
-  function resetSettingsOnly() {
-    saveUndoSnapshot();
-    const copy = JSON.parse(JSON.stringify(defaultState));
-    state.settings = copy.settings;
-    state.categories = copy.categories;
-    state.ideaDirections = copy.ideaDirections;
-    state.dayMode = copy.dayMode;
-    state.backlogCategoryFilter = 'all';
-    state.backlogStatusFilter = 'active';
-    state.searchQuery = '';
-    state.havenDirectionFilter = 'all';
-    state.havenShowCompleted = false;
-    persistState(false, true);
-    renderSettingsModalContent();
-    renderApp();
-    showToast('Настройки и фильтры сброшены', true);
-  }
+      return await syncInFlightPromise;
+    }
 
-  function requestResetAllData() {
-    document.getElementById('resetConfirmBox').classList.remove('hidden');
-  }
-
-  function confirmResetAllData() {
-    saveUndoSnapshot();
-    document.getElementById('resetConfirmBox').classList.add('hidden');
-    const keptName = state.userName || '';
-    const nextRev = (Number(state.rev) || 0) + 1;
-    state = JSON.parse(JSON.stringify(defaultState));
-    state.userName = keptName;
-    state.namePrompted = true;
-    state.rev = nextRev;
-    persistState(false, true);
-    renderSettingsModalContent();
-    renderApp();
-    closeSettingsModal();
-    showToast('Все данные очищены', true);
-  }
-
-  /* ==================== РЕНДЕР ==================== */
-  function switchTab(tab) {
-    checkMidnightRollover(false);
-    state.activeTab = tab;
-    writeLocalOnly(false);
-    renderApp();
-  }
-
-  function renderHeader() {
-    const hour = new Date().getHours();
-    const baseGreeting = hour < 5 ? 'Доброй ночи' : hour < 12 ? 'Доброе утро' : hour < 18 ? 'Добрый день' : 'Добрый вечер';
-    const cleanName = (state.userName || '').trim();
-    document.getElementById('headerDateLabel').textContent = formatFullRuDate(activeTodayISO);
-    document.getElementById('headerGreeting').textContent = cleanName ? `${baseGreeting}, ${cleanName}` : baseGreeting;
-    updateSyncBadge();
-
-    document.getElementById('headerActions').innerHTML = `
-      <button onclick="openCreateTaskModal()" title="Новая запись" class="h-10 px-3.5 rounded-2xl bg-[#4F6B51] text-white flex items-center justify-center gap-1.5 text-xs font-bold shadow-sm">
-        <span>+</span>
-        <span>Добавить</span>
-      </button>
-      <button onclick="openSettingsModal()" title="Настройки" class="w-10 h-10 rounded-2xl glass glass-interactive flex items-center justify-center text-[#241F1B]">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
-          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-        </svg>
-      </button>
-    `;
-  }
-
-  function renderBottomNav() {
-    const havenEnabled = state.settings.modules.haven !== false;
-    const items = [
-      { id: 'today', label: 'Сегодня', icon: '☀️' },
-      { id: 'tasks', label: 'Задачи', icon: '📋' },
-      { id: 'add', isFab: true },
-      ...(havenEnabled ? [{ id: 'haven', label: 'Тихая гавань', icon: '🌿' }] : []),
-      { id: 'plan', label: 'План', icon: '🗂' }
-    ];
-
-    document.getElementById('bottomNavGrid').style.gridTemplateColumns = `repeat(${items.length}, minmax(0, 1fr))`;
-    document.getElementById('bottomNavGrid').innerHTML = items.map(item => {
-      if (item.isFab) {
-        return `<div class="flex justify-center"><button onclick="openCreateTaskModal()" class="fab-btn" aria-label="Создать запись"><span class="text-2xl leading-none">+</span></button></div>`;
+    async function syncStateNow(options = {}) {
+      if (!cloudUser) {
+        await initSupabaseClient();
       }
-      const active = state.activeTab === item.id;
-      return `<button onclick="switchTab('${item.id}')" class="nav-item ${active ? 'active' : ''}"><span class="text-base leading-none">${item.icon}</span><span class="truncate max-w-full">${item.label}</span></button>`;
-    }).join('');
-  }
-
-  function renderBloomCheckbox(done, onClickExpr) {
-    return `
-      <button type="button" onclick="event.stopPropagation(); ${onClickExpr}" class="bloom-btn ${done ? 'completed' : ''}" aria-label="Отметить выполнение">
-        <svg class="bloom-petal w-4 h-4 text-white" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 2C13.8 5.2 15.2 7.5 12 11C8.8 7.5 10.2 5.2 12 2ZM22 12C18.8 13.8 16.5 15.2 13 12C16.5 8.8 18.8 10.2 22 12ZM12 22C10.2 18.8 8.8 16.5 12 13C15.2 16.5 13.8 18.8 12 22ZM2 12C5.2 10.2 7.5 8.8 11 12C7.5 15.2 5.2 13.8 2 12Z"/>
-        </svg>
-      </button>
-    `;
-  }
-
-  function renderEmptyStateCard({ icon, title, subtitle, actionLabel, onActionExpr }) {
-    return `
-      <div class="glass rounded-[24px] p-6 text-center space-y-3">
-        <div class="w-11 h-11 rounded-2xl bg-[#EFE7DB] text-[#4F6B51] flex items-center justify-center text-xl mx-auto">${icon}</div>
-        <div class="space-y-1">
-          <h3 class="text-sm font-bold text-[#241F1B]">${title}</h3>
-          <p class="text-xs text-[#655B50] leading-relaxed">${subtitle}</p>
-        </div>
-        ${actionLabel ? `<button type="button" onclick="${onActionExpr}" class="px-4 py-2 rounded-xl bg-[#4F6B51] text-white text-xs font-semibold shadow-sm">${actionLabel}</button>` : ''}
-      </div>
-    `;
-  }
-
-  function formatCustomRepeatLabel(cfg) {
-    const interval = Math.max(1, Number(cfg?.interval) || 1);
-    const unit = cfg?.unit || 'month';
-    if (unit === 'day') {
-      return interval === 1 ? 'Каждый день' : `Каждые ${interval} дн.`;
-    }
-    if (unit === 'week') {
-      const days = Array.isArray(cfg?.weekdays) && cfg.weekdays.length ? cfg.weekdays : [1];
-      const dayNames = days.map(id => WEEKDAY_SHORT_RU.find(w => w.id === id)?.label).filter(Boolean).join(', ');
-      const base = interval === 1 ? 'Каждую неделю' : `Каждые ${interval} нед.`;
-      return dayNames ? `${base} (${dayNames})` : base;
-    }
-    if (unit === 'month') {
-      const base = interval === 1 ? 'Каждый месяц' : `Каждые ${interval} мес.`;
-      const mDay = cfg?.monthDay && cfg.monthDay !== 'task_date' ? `${cfg.monthDay}-го числа` : 'в день задачи';
-      return `${base}, ${mDay}`;
-    }
-    return interval === 1 ? 'Каждый год' : `Каждые ${interval} г.`;
-  }
-
-  function getRepeatText(task) {
-    if (!task.repeat || task.repeat === 'none') return '';
-    if (task.repeat === 'custom') {
-      if (task.customRepeatConfig && typeof task.customRepeatConfig === 'object') {
-        return `↻ ${formatCustomRepeatLabel(task.customRepeatConfig)}`;
+      if (!cloudUser) {
+        showToast('Сначала войдите через Яндекс ID', true);
+        return { ok: false, reason: 'unauthenticated' };
       }
-      return task.customRepeat ? `↻ ${task.customRepeat}` : '↻ Свой повтор';
+
+      const pullResult = await pullAndMergeCloudState(options);
+      if (!pullResult.ok && pullResult.reason === 'conflict') {
+        syncErrorMessage = pullResult.message;
+        updateSyncBadge();
+        showToast('Конфликт версий: выберите вариант в настройках', true);
+        return pullResult;
+      }
+
+      const pushResult = await pushStateToCloud();
+      if (!pushResult.ok) {
+        syncErrorMessage = pushResult.message || 'Запись не подтверждена сервером';
+        updateSyncBadge();
+        showToast(`Не синхронизировано: ${syncErrorMessage}`, true);
+        return pushResult;
+      }
+
+      syncErrorMessage = '';
+      localStorage.removeItem(CONFLICT_STORAGE_KEY);
+      renderConflictBox(null);
+      updateSyncBadge();
+      showToast(`Синхронизировано с облаком (rev ${pushResult.rev}) ✓`, false);
+      return pushResult;
     }
-    return `↻ ${REPEAT_LABELS[task.repeat] || task.repeat}`;
-  }
 
-  function renderTaskCard(task) {
-    const done = isTaskCompleted(task);
-    const cat = state.categories.find(c => c.id === task.categoryId);
-    const dir = state.ideaDirections.find(d => d.id === task.directionId);
-    const reschedCount = task.rescheduleCount || 0;
-    const nextIso = addDaysISO(task.dueDate || activeTodayISO, 1);
-    const repeatLabel = getRepeatText(task);
+    async function resolveConflictChoice(choice) {
+      const rawConflict = localStorage.getItem(CONFLICT_STORAGE_KEY);
+      if (!rawConflict) return;
+      const conflict = JSON.parse(rawConflict);
 
-    const subtasksHtml = task.subtasks && task.subtasks.length > 0 ? `
-      <div class="mt-2.5 pt-2 border-t border-[#76624A]/15 space-y-1.5" onclick="event.stopPropagation()">
-        ${task.subtasks.map((sub, idx) => {
-          const prevIncomplete = task.subtaskOrder === 'sequential' && task.subtasks.slice(0, idx).some(s => !s.done);
-          return `
-            <div onclick="${prevIncomplete ? `showToast('Сначала выполните предыдущий шаг')` : `toggleSubtaskDone('${task.id}', '${sub.id}')`}"
-                 class="flex items-center gap-2 text-xs py-0.5 ${prevIncomplete ? 'opacity-45 cursor-not-allowed' : 'cursor-pointer'}">
-              <span class="w-4 h-4 rounded-full border flex items-center justify-center text-[9px] shrink-0 ${sub.done ? 'bg-[#4F6B51] border-[#4F6B51] text-white' : 'border-[#655B50]/45 bg-white'}">${sub.done ? '✦' : ''}</span>
-              <span class="${sub.done ? 'line-through text-[#655B50]' : 'text-[#241F1B]'}">${sub.title}</span>
-            </div>
-          `;
-        }).join('')}
-      </div>
-    ` : '';
+      if (choice === 'cloud') {
+        state = normalizeLoadedState({ ...conflict.cloudState, rev: conflict.remoteRev });
+        localStorage.setItem(LAST_SYNCED_REV_KEY, String(conflict.remoteRev));
+        localStorage.removeItem(PENDING_SYNC_KEY);
+      } else if (choice === 'local') {
+        state = normalizeLoadedState({ ...conflict.localState, rev: conflict.remoteRev });
+        localStorage.setItem(PENDING_SYNC_KEY, '1');
+      } else {
+        state = mergeTwoStates(conflict.localState, conflict.cloudState);
+        localStorage.setItem(PENDING_SYNC_KEY, '1');
+      }
 
-    return `
-      <div onclick="openEditTaskModal('${task.id}')" class="glass glass-interactive rounded-[22px] p-3.5 cursor-pointer ${done ? 'opacity-75' : ''}">
-        <div class="flex items-start gap-3">
-          <div class="pt-0.5">${renderBloomCheckbox(done, `toggleTaskCompleted('${task.id}')`)}</div>
-          <div class="flex-1 min-w-0">
-            <div class="flex items-start justify-between gap-2">
-              <h4 class="text-sm font-bold leading-snug ${done ? 'line-through text-[#655B50]' : 'text-[#241F1B]'}">${task.title}</h4>
-              ${task.bucket === 'tasks' ? `<span class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full ${task.priority === 'high' ? 'bg-[#F7E5DC] text-[#9C4D2A]' : 'bg-[#EFE7DB] text-[#4E4439]'}">${PRIORITY_LABELS[task.priority] || 'Обычный'}</span>` : ''}
-            </div>
-            ${task.description ? `<p class="text-xs text-[#655B50] mt-1">${task.description}</p>` : ''}
-            <div class="flex flex-wrap items-center gap-1.5 mt-2">
-              <span class="text-[10.5px] font-semibold px-2 py-0.5 rounded-lg bg-[#EFE7DB] text-[#4E4439]">${done ? 'Завершена' : (STATUS_LABELS[task.status] || 'Новая')}</span>
-              ${cat ? `<span class="text-[10.5px] px-2 py-0.5 rounded-lg bg-white border border-[#76624A]/18">${cat.emoji} ${cat.name}</span>` : ''}
-              ${dir ? `<span class="text-[10.5px] px-2 py-0.5 rounded-lg bg-[#F7E5DC] text-[#9C4D2A]">${dir.emoji} ${dir.name}</span>` : ''}
-              ${task.dueDate ? `<span class="text-[10.5px] px-2 py-0.5 rounded-lg bg-white border border-[#76624A]/18">📅 ${formatShortRuDate(task.dueDate)}${task.dueTime ? ` · ${task.dueTime}` : ''}</span>` : ''}
-              ${repeatLabel ? `<span class="text-[10.5px] px-2 py-0.5 rounded-lg bg-[#E2ECE2] text-[#3B573D]">${repeatLabel}</span>` : ''}
-              ${reschedCount > 0 ? `<span class="text-[10.5px] px-2 py-0.5 rounded-lg bg-[#F8EED8] text-[#6E4B16]">↻ ${reschedCount}</span>` : ''}
-              ${task.isErrand ? `<span class="text-[10.5px] px-2 py-0.5 rounded-lg bg-[#F8EED8] text-[#6E4B16]">📍 По пути</span>` : ''}
-            </div>
-            ${subtasksHtml}
-            ${task.bucket === 'tasks' && !done ? `
-              <div class="mt-2.5 pt-2 border-t border-[#76624A]/15 flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold text-[#655B50]" onclick="event.stopPropagation()">
-                <button onclick="requestTaskReschedule('${task.id}', '${nextIso}')" class="px-2.5 py-1 rounded-lg bg-[#EFE7DB] text-[#241F1B]">→ На ${formatShortRuDate(nextIso)}</button>
-                <button onclick="quickDeferTask('${task.id}')" class="px-2.5 py-1 rounded-lg hover:bg-[#EFE7DB]">Отложить</button>
-                <button onclick="quickDeleteTask('${task.id}')" class="px-2.5 py-1 rounded-lg text-[#9C4D2A] hover:bg-[#F7E5DC]">Удалить</button>
-              </div>
-            ` : ''}
-          </div>
-        </div>
-      </div>
-    `;
-  }
+      localStorage.removeItem(CONFLICT_STORAGE_KEY);
+      renderConflictBox(null);
+      writeLocalOnly(false);
 
-  function renderTodayTab() {
-    const mods = state.settings.modules;
-    const todayTasks = state.tasks.filter(t => t.bucket === 'tasks' && t.dueDate === activeTodayISO);
-    const doneCount = todayTasks.filter(isTaskCompleted).length;
-    const pct = todayTasks.length > 0 ? Math.round((doneCount / todayTasks.length) * 100) : 0;
-
-    const nameBannerHtml = !state.userName && !state.namePrompted ? `
-      <section class="glass rounded-[22px] p-3.5 flex items-center justify-between gap-3 border border-[#4F6B51]/25">
-        <div class="min-w-0">
-          <p class="text-xs font-bold text-[#241F1B]">Как к вам обращаться?</p>
-          <p class="text-[11px] text-[#655B50]">Укажите имя для персонального приветствия</p>
-        </div>
-        <button type="button" onclick="openNameModal()" class="px-3 py-1.5 rounded-xl bg-[#4F6B51] text-white text-xs font-semibold shrink-0">Указать</button>
-      </section>
-    ` : '';
-
-    const progressHtml = `
-      <section class="glass rounded-[24px] p-4">
-        <div class="flex items-center justify-between mb-2">
-          <span class="text-[11px] font-bold uppercase tracking-wider text-[#655B50]">Прогресс дня</span>
-          <span class="text-xs font-bold text-[#4F6B51]">${doneCount} из ${todayTasks.length} (${pct}%)</span>
-        </div>
-        <div class="w-full h-2.5 rounded-full bg-[#EFE7DB] overflow-hidden">
-          <div class="h-full rounded-full bg-[#4F6B51] transition-all duration-300" style="width:${pct}%"></div>
-        </div>
-      </section>
-    `;
-
-    const modes = [
-      { id: 'normal', label: '☀️ Обычный' },
-      { id: 'light', label: '🍃 Лёгкий' },
-      { id: 'productive', label: '⚡ Продуктивный' },
-      ...(mods.haven ? [{ id: 'haven', label: '🌿 Тихая гавань' }] : []),
-      { id: 'errand', label: '📍 По пути' }
-    ];
-
-    const modeHtml = `
-      <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
-        ${modes.map(m => `<button onclick="state.dayMode='${m.id}'; renderApp();" class="shrink-0 px-3.5 py-2 rounded-2xl text-xs font-semibold ${state.dayMode === m.id ? 'bg-[#4F6B51] text-white' : 'glass text-[#4E4439]'}">${m.label}</button>`).join('')}
-      </div>
-    `;
-
-    let focusHtml = '';
-    if (mods.focus) {
-      const candidates = state.tasks.filter(t => t.bucket === 'tasks');
-      const fTask = state.tasks.find(t => t.id === state.focusTaskId && t.bucket === 'tasks')
-        || candidates.find(t => !isTaskCompleted(t))
-        || candidates[0];
-      if (fTask) {
-        const fDone = isTaskCompleted(fTask);
-        focusHtml = `
-          <section class="rounded-[24px] p-4 bg-gradient-to-br from-[#EDE2D0] to-[#DECAA9] border border-[#76624A]/25">
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-[10.5px] font-bold uppercase tracking-wider text-[#3B573D]">🎯 Фокус дня</span>
-              <button onclick="cycleFocusTask()" class="text-[11px] font-semibold px-2.5 py-1 rounded-xl bg-white/85 text-[#241F1B]">Сменить ↻</button>
-            </div>
-            <div class="flex items-start gap-3">
-              ${renderBloomCheckbox(fDone, `toggleTaskCompleted('${fTask.id}')`)}
-              <div onclick="openEditTaskModal('${fTask.id}')" class="flex-1 cursor-pointer min-w-0">
-                <h3 class="serif-title text-2xl font-bold leading-snug ${fDone ? 'line-through text-[#655B50]' : 'text-[#241F1B]'}">${fTask.title}</h3>
-                <p class="text-[11px] font-semibold text-[#3B573D] mt-1">${fDone ? 'Выполнено ✦ — можно вернуть или сменить фокус' : 'Главная задача на сегодня'}</p>
-              </div>
-            </div>
-          </section>
-        `;
+      if (choice === 'local' || choice === 'merge') {
+        await syncStateNow();
+      } else {
+        updateSyncBadge();
+        showToast('Применена версия из облака', false);
       }
     }
 
-    let eventsHtml = '';
-    if (mods.events) {
-      eventsHtml = `
-        <section class="space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-[#655B50]">Важные события</span>
-            <button onclick="openEventModal()" class="text-[11px] font-semibold text-[#4F6B51]">+ Событие</button>
-          </div>
-          ${state.events.length > 0 ? `
-            <div class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1">
-              ${state.events.map(ev => {
-                const left = daysUntil(ev.date);
-                return `<div class="glass shrink-0 w-[148px] rounded-2xl p-3"><div class="text-lg">${ev.emoji}</div><div class="serif-title text-2xl font-bold text-[#241F1B] mt-1">${left} <span class="font-sans text-xs font-semibold text-[#655B50]">${pluralDays(left)}</span></div><p class="text-xs font-semibold text-[#4E4439] truncate">${ev.title}</p></div>`;
-              }).join('')}
-            </div>
-          ` : `<p class="text-xs text-[#655B50]">Событий пока нет. Нажмите «+ Событие», чтобы добавить отсчёт.</p>`}
-        </section>
-      `;
-    }
+    function renderConflictBox(conflictData) {
+      const box = document.getElementById('cloudConflictBox');
+      const details = document.getElementById('cloudConflictDetails');
+      if (!box || !details) return;
 
-    let habitsHtml = '';
-    if (mods.habits && state.habits.length > 0) {
-      habitsHtml = `
-        <section class="space-y-2">
-          <span class="text-[11px] font-bold uppercase tracking-wider text-[#655B50]">Привычки</span>
-          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
-            ${state.habits.map(h => `
-              <div onclick="toggleHabitToday('${h.id}')" class="glass glass-interactive rounded-2xl p-3 flex items-center gap-2.5 cursor-pointer ${h.doneToday ? 'bg-[#E2ECE2]/90 border-[#4F6B51]/40' : ''}">
-                <div class="w-9 h-9 rounded-full flex items-center justify-center text-base shrink-0 ${h.doneToday ? 'bg-[#4F6B51] text-white' : 'bg-white border border-dashed border-[#76624A]/40'}">${h.doneToday ? '✦' : h.emoji}</div>
-                <div class="min-w-0">
-                  <p class="text-xs font-bold text-[#241F1B] truncate">${h.name}</p>
-                  <p class="text-[10.5px] text-[#655B50]">Серия: ${h.streak || 0} дн.</p>
-                </div>
-              </div>
-            `).join('')}
-          </div>
-        </section>
-      `;
-    }
-
-    let list = todayTasks;
-    if (state.dayMode === 'light') list = todayTasks.slice(0, 2);
-    if (state.dayMode === 'productive') {
-      const rest = state.tasks.filter(t => t.bucket === 'tasks' && !isTaskCompleted(t) && t.dueDate !== activeTodayISO).slice(0, 3);
-      list = [...todayTasks, ...rest];
-    }
-    if (state.dayMode === 'haven') {
-      list = state.tasks.filter(t => t.bucket === 'haven' && (!isTaskCompleted(t) || t.completedAt === activeTodayISO));
-    }
-    if (state.dayMode === 'errand') {
-      list = state.tasks.filter(t => t.bucket === 'tasks' && !isTaskCompleted(t) && t.isErrand);
-    }
-
-    const completedHavenToday = state.dayMode !== 'haven'
-      ? state.tasks.filter(t => t.bucket === 'haven' && isTaskCompleted(t) && t.completedAt === activeTodayISO)
-      : [];
-
-    const tasksHtml = `
-      <section class="space-y-2.5">
-        <div class="flex items-center justify-between">
-          <h3 class="text-[11px] font-bold uppercase tracking-wider text-[#655B50]">Список (${list.length})</h3>
-          <button onclick="openCreateTaskModal('${state.dayMode === 'haven' ? '' : activeTodayISO}', '${state.dayMode === 'haven' ? 'haven' : 'tasks'}')" class="text-[11px] font-semibold text-[#4F6B51]">+ Добавить</button>
-        </div>
-        ${list.length > 0 ? list.map(renderTaskCard).join('') : renderEmptyStateCard({
-          icon: '🌿',
-          title: 'Список пока пуст',
-          subtitle: 'Создайте задачу или идею — она сразу сохранится.',
-          actionLabel: '+ Создать запись',
-          onActionExpr: `openCreateTaskModal('${state.dayMode === 'haven' ? '' : activeTodayISO}', '${state.dayMode === 'haven' ? 'haven' : 'tasks'}')`
-        })}
-        ${completedHavenToday.length > 0 ? `
-          <div class="pt-2 space-y-2">
-            <h4 class="text-[11px] font-bold uppercase tracking-wider text-[#3B573D]">Выполнено из «Тихой гавани» сегодня (${completedHavenToday.length})</h4>
-            ${completedHavenToday.map(renderTaskCard).join('')}
-          </div>
-        ` : ''}
-      </section>
-    `;
-
-    return nameBannerHtml + progressHtml + modeHtml + focusHtml + eventsHtml + habitsHtml + tasksHtml;
-  }
-
-  function renderQuietHavenTab() {
-    const allHaven = state.tasks.filter(t => t.bucket === 'haven');
-    const activeIdeas = allHaven.filter(t => !isTaskCompleted(t));
-    const completedIdeas = allHaven.filter(t => isTaskCompleted(t));
-    const sourceList = state.havenShowCompleted ? completedIdeas : activeIdeas;
-    const filtered = sourceList.filter(i => state.havenDirectionFilter === 'all' || i.directionId === state.havenDirectionFilter);
-
-    return `
-      <section class="space-y-3.5">
-        <div class="rounded-[24px] p-4 bg-gradient-to-br from-[#E2ECE2] to-[#EFE8DC] border border-[#76624A]/25">
-          <div class="flex items-center justify-between gap-2 flex-wrap">
-            <div>
-              <span class="text-[10.5px] font-bold uppercase tracking-wider text-[#3B573D]">Без дедлайна</span>
-              <h2 class="serif-title text-[26px] font-bold text-[#241F1B] leading-tight">Тихая гавань</h2>
-            </div>
-            <div class="flex items-center gap-2">
-              <button onclick="openTaxonomyModal('direction')" class="px-3 py-1.5 rounded-xl bg-white/85 border border-[#76624A]/20 text-[#241F1B] text-xs font-semibold">✎ Направления</button>
-              <button onclick="openCreateTaskModal('', 'haven')" class="px-3 py-1.5 rounded-xl bg-[#4F6B51] text-white text-xs font-semibold shadow-sm">+ Идея</button>
-            </div>
-          </div>
-          <p class="text-xs text-[#4E4439] mt-1">Задачи и идеи без жёстких сроков. Выполненные записи сохраняются в истории гавани и в «Сегодня».</p>
-        </div>
-
-        <div class="flex items-center justify-between gap-2 flex-wrap">
-          <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
-            <button onclick="state.havenDirectionFilter='all'; renderApp();" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold ${state.havenDirectionFilter === 'all' ? 'bg-[#4F6B51] text-white' : 'glass text-[#4E4439]'}">Все (${sourceList.length})</button>
-            ${state.ideaDirections.map(dir => {
-              const cnt = sourceList.filter(i => i.directionId === dir.id).length;
-              return `<button onclick="state.havenDirectionFilter='${dir.id}'; renderApp();" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold ${state.havenDirectionFilter === dir.id ? 'bg-[#B86E4B] text-white' : 'glass text-[#4E4439]'}">${dir.emoji} ${dir.name} (${cnt})</button>`;
-            }).join('')}
-          </div>
-          <div class="flex rounded-xl bg-[#EFE7DB] p-0.5 text-xs font-semibold shrink-0">
-            <button onclick="state.havenShowCompleted=false; renderApp();" class="px-2.5 py-1 rounded-lg ${!state.havenShowCompleted ? 'bg-white text-[#241F1B] font-bold shadow-sm' : 'text-[#655B50]'}">Активные (${activeIdeas.length})</button>
-            <button onclick="state.havenShowCompleted=true; renderApp();" class="px-2.5 py-1 rounded-lg ${state.havenShowCompleted ? 'bg-white text-[#241F1B] font-bold shadow-sm' : 'text-[#655B50]'}">Выполненные (${completedIdeas.length})</button>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-          ${filtered.length > 0 ? filtered.map(idea => {
-            const dir = state.ideaDirections.find(d => d.id === idea.directionId);
-            const done = isTaskCompleted(idea);
-            return `
-              <div onclick="openEditTaskModal('${idea.id}')" class="glass glass-interactive rounded-[22px] p-4 space-y-2.5 cursor-pointer flex flex-col justify-between ${done ? 'opacity-80' : ''}">
-                <div>
-                  <div class="flex items-center justify-between gap-2 mb-1.5">
-                    ${dir ? `<span class="inline-block text-[10.5px] font-semibold px-2.5 py-0.5 rounded-lg bg-[#F7E5DC] text-[#9C4D2A]">${dir.emoji} ${dir.name}</span>` : '<span></span>'}
-                    ${done ? `<span class="text-[10.5px] font-bold px-2 py-0.5 rounded-lg bg-[#E2ECE2] text-[#3B573D]">Выполнено</span>` : ''}
-                  </div>
-                  <h3 class="text-sm font-bold ${done ? 'line-through text-[#655B50]' : 'text-[#241F1B]'}">${idea.title}</h3>
-                  ${idea.description ? `<p class="text-xs text-[#655B50] mt-1">${idea.description}</p>` : ''}
-                </div>
-                <div class="flex items-center justify-between pt-2 border-t border-[#76624A]/15" onclick="event.stopPropagation()">
-                  ${!done ? `<button onclick="moveHavenIdeaToToday('${idea.id}')" class="text-xs font-semibold text-[#3B573D] px-3 py-1.5 rounded-xl bg-[#E2ECE2]">☀️ Взять на сегодня</button>` : `<span></span>`}
-                  <button onclick="toggleTaskCompleted('${idea.id}')" class="text-[11px] font-semibold text-[#4E4439] px-2.5 py-1 rounded-lg bg-[#EFE7DB]">${done ? 'Вернуть в активные' : 'Завершить ✦'}</button>
-                </div>
-              </div>
-            `;
-          }).join('') : `<div class="md:col-span-2">${renderEmptyStateCard({
-            icon: '🌿',
-            title: state.havenShowCompleted ? 'Выполненных записей пока нет' : 'В «Тихой гавани» пока пусто',
-            subtitle: state.havenShowCompleted ? 'Отмеченные идеи появятся здесь и в разделе «Сегодня».' : 'Сохраните сюда идею или задачу без срока, чтобы вернуться к ней позже.',
-            actionLabel: state.havenShowCompleted ? '' : '+ Добавить идею',
-            onActionExpr: "openCreateTaskModal('', 'haven')"
-          })}</div>`}
-        </div>
-      </section>
-    `;
-  }
-
-  function renderTasksTab() {
-    const allTasks = state.tasks.filter(t => t.bucket === 'tasks');
-    const q = normalizeText(state.searchQuery);
-    const filtered = allTasks.filter(t => {
-      const catOk = state.backlogCategoryFilter === 'all' || t.categoryId === state.backlogCategoryFilter;
-      const statusOk = state.backlogStatusFilter === 'all'
-        ? true
-        : state.backlogStatusFilter === 'completed'
-          ? isTaskCompleted(t)
-          : !isTaskCompleted(t);
-      const searchOk = !q || normalizeText(t.title).includes(q) || normalizeText(t.description || '').includes(q);
-      return catOk && statusOk && searchOk;
-    });
-
-    return `
-      <section class="space-y-3">
-        <div class="flex items-center justify-between gap-2">
-          <h2 class="serif-title text-2xl font-bold text-[#241F1B]">Все задачи</h2>
-          <button onclick="openTaxonomyModal('category')" class="text-xs font-bold text-[#4F6B51]">✎ Категории</button>
-        </div>
-        <input id="backlogSearchInput" type="text" value="${state.searchQuery.replace(/"/g, '&quot;')}" oninput="handleSearchInput(this)" placeholder="Поиск по задачам..." class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-[#76624A]/25 text-xs text-[#241F1B]" />
-        <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
-          <button onclick="state.backlogCategoryFilter='all'; renderApp();" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold ${state.backlogCategoryFilter === 'all' ? 'bg-[#241F1B] text-white' : 'glass text-[#4E4439]'}">Все (${allTasks.length})</button>
-          ${state.categories.map(c => `<button onclick="state.backlogCategoryFilter='${c.id}'; renderApp();" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold ${state.backlogCategoryFilter === c.id ? 'bg-[#4F6B51] text-white' : 'glass text-[#4E4439]'}">${c.emoji} ${c.name}</button>`).join('')}
-        </div>
-        <div class="flex gap-1.5 text-xs font-semibold">
-          <button onclick="state.backlogStatusFilter='active'; renderApp();" class="px-2.5 py-1 rounded-lg ${state.backlogStatusFilter === 'active' ? 'bg-[#EFE7DB] text-[#241F1B] font-bold' : 'text-[#655B50]'}">Активные</button>
-          <button onclick="state.backlogStatusFilter='completed'; renderApp();" class="px-2.5 py-1 rounded-lg ${state.backlogStatusFilter === 'completed' ? 'bg-[#EFE7DB] text-[#241F1B] font-bold' : 'text-[#655B50]'}">Завершённые</button>
-          <button onclick="state.backlogStatusFilter='all'; renderApp();" class="px-2.5 py-1 rounded-lg ${state.backlogStatusFilter === 'all' ? 'bg-[#EFE7DB] text-[#241F1B] font-bold' : 'text-[#655B50]'}">Все</button>
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-          ${filtered.length > 0 ? filtered.map(renderTaskCard).join('') : `<div class="md:col-span-2">${renderEmptyStateCard({
-            icon: '🔎',
-            title: 'Задач не найдено',
-            subtitle: 'Измените условия поиска или создайте новую задачу.',
-            actionLabel: '+ Создать задачу',
-            onActionExpr: `openCreateTaskModal('${activeTodayISO}', 'tasks')`
-          })}</div>`}
-        </div>
-      </section>
-    `;
-  }
-
-  function handleSearchInput(inputEl) {
-    const caret = inputEl.selectionStart;
-    state.searchQuery = inputEl.value;
-    renderApp();
-    const nextEl = document.getElementById('backlogSearchInput');
-    if (nextEl) {
-      nextEl.focus();
-      if (typeof caret === 'number') nextEl.setSelectionRange(caret, caret);
-    }
-  }
-
-  function renderPlanTab() {
-    const start = parseISO(activeTodayISO);
-    const diff = (start.getDay() + 6) % 7;
-    const monday = new Date(start);
-    monday.setDate(start.getDate() - diff + (state.weekOffset || 0) * 7);
-    const names = ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота', 'Воскресенье'];
-
-    const norm = getMonthlyTaskNorm();
-    const weekDays = Array.from({ length: 7 }, (_, i) => {
-      const d = new Date(monday);
-      d.setDate(monday.getDate() + i);
-      const iso = toISO(d);
-      const list = state.tasks.filter(t => t.bucket === 'tasks' && t.dueDate === iso);
-      return { iso, dayName: names[i], list };
-    });
-
-    const weekTotalCount = weekDays.reduce((acc, item) => acc + item.list.length, 0);
-    const weekOverNorm = weekTotalCount > norm.weeklyNorm;
-
-    const normCardHtml = `
-      <section class="glass rounded-[24px] p-4 space-y-2 border ${weekOverNorm ? 'border-[#B86E4B]/50' : 'border-[#76624A]/20'}">
-        <div class="flex items-center justify-between gap-2 flex-wrap">
-          <span class="text-[11px] font-bold uppercase tracking-wider text-[#655B50]">Норма задач по статистике</span>
-          <span class="text-xs font-bold ${weekOverNorm ? 'text-[#9C4D2A]' : 'text-[#3B573D]'}">На неделе: ${weekTotalCount} / ${norm.weeklyNorm}</span>
-        </div>
-        <div class="flex items-center justify-between gap-3 flex-wrap text-xs">
-          <span class="font-semibold text-[#241F1B]">Норма на день: <strong>${norm.dailyNorm}</strong> · Норма на неделю: <strong>${norm.weeklyNorm}</strong></span>
-          <span class="text-[11px] text-[#655B50]">${norm.basedOnStats ? `Расчёт за 30 дн. (выполнено: ${norm.completedCount})` : 'Базовый лимит: 5 задач/день (нет статистики)'}</span>
-        </div>
-        ${weekOverNorm ? `<p class="text-[11px] font-semibold text-[#9C4D2A]">Превышена недельная норма (${weekTotalCount} из ${norm.weeklyNorm}). Добавление не ограничено.</p>` : ''}
-      </section>
-    `;
-
-    const daysHtml = weekDays.map(({ iso, dayName, list }) => {
-      const overDay = list.length > norm.dailyNorm;
-      return `
-        <div class="glass rounded-2xl p-3.5 space-y-2 border ${overDay ? 'border-[#B86E4B]/45' : 'border-[#76624A]/20'}">
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2 flex-wrap">
-              <span class="text-xs font-bold text-[#241F1B]">${dayName}, ${formatShortRuDate(iso)}</span>
-              <span class="text-[10.5px] font-bold px-2 py-0.5 rounded-full ${overDay ? 'bg-[#F7E5DC] text-[#9C4D2A]' : 'bg-[#EFE7DB] text-[#4E4439]'}">${list.length} / ${norm.dailyNorm}</span>
-            </div>
-            <button onclick="openCreateTaskModal('${iso}', 'tasks')" class="text-[11px] font-semibold text-[#4F6B51]">+ Задача</button>
-          </div>
-          ${overDay ? `<p class="text-[10.5px] font-semibold text-[#9C4D2A]">Превышена дневная норма (${list.length} из ${norm.dailyNorm})</p>` : ''}
-          ${list.length > 0 ? list.map(t => `
-            <div onclick="openEditTaskModal('${t.id}')" class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white border border-[#76624A]/15 cursor-pointer">
-              <span class="text-xs font-medium truncate ${isTaskCompleted(t) ? 'line-through text-[#655B50]' : 'text-[#241F1B]'}">${t.title}</span>
-              <span class="text-[10px] font-semibold text-[#655B50] shrink-0">${t.dueTime || PRIORITY_LABELS[t.priority] || ''}</span>
-            </div>
-          `).join('') : `<p class="text-[11px] text-[#655B50]">Свободно</p>`}
-        </div>
-      `;
-    }).join('');
-
-    return `
-      <section class="glass rounded-[24px] p-4 flex items-center justify-between">
-        <button onclick="state.weekOffset=(state.weekOffset||0)-1; renderApp();" class="px-3 py-1.5 rounded-xl bg-white border border-[#76624A]/20 text-xs font-semibold">← Неделя</button>
-        <h2 class="serif-title text-xl font-bold text-[#241F1B]">Недельный план</h2>
-        <button onclick="state.weekOffset=(state.weekOffset||0)+1; renderApp();" class="px-3 py-1.5 rounded-xl bg-white border border-[#76624A]/20 text-xs font-semibold">Неделя →</button>
-      </section>
-      ${normCardHtml}
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">${daysHtml}</div>
-    `;
-  }
-
-  function moveHavenIdeaToToday(ideaId) {
-    saveUndoSnapshot();
-    const idea = state.tasks.find(x => x.id === ideaId);
-    if (!idea) return;
-    idea.bucket = 'tasks';
-    idea.dueDate = activeTodayISO;
-    idea.completedAt = '';
-    idea.status = 'planned';
-    idea.categoryId = state.categories[0]?.id || 'cat_personal';
-    persistState(false, true);
-    renderApp();
-    warnIfNormExceeded(activeTodayISO);
-    showToast('Перенесено в задачи на сегодня', true);
-  }
-
-  function spawnNextRecurringTaskIfNeeded(task) {
-    if (!task || task.bucket !== 'tasks' || task.spawnedNext) return null;
-    if (!task.repeat || task.repeat === 'none') return null;
-    const nextDate = computeNextRecurringDate(task, task.dueDate || activeTodayISO);
-    if (!nextDate) return null;
-
-    const alreadyExists = state.tasks.some(
-      other => other.id !== task.id && other.title === task.title && other.dueDate === nextDate && !isTaskCompleted(other)
-    );
-    task.spawnedNext = true;
-    if (alreadyExists) return null;
-
-    const clonedSubtasks = (task.subtasks || []).map((s, idx) => ({
-      id: `s_${Date.now()}_${idx}`,
-      title: s.title,
-      done: false
-    }));
-
-    const nextTask = {
-      id: 't_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-      title: task.title,
-      description: task.description || '',
-      bucket: 'tasks',
-      categoryId: task.categoryId || state.categories[0]?.id || 'cat_work',
-      directionId: '',
-      dueDate: nextDate,
-      dueTime: task.dueTime || '',
-      priority: task.priority || 'normal',
-      status: 'planned',
-      completedAt: '',
-      createdAt: activeTodayISO,
-      repeat: task.repeat,
-      customRepeat: task.customRepeat || '',
-      customRepeatConfig: task.customRepeatConfig ? { ...task.customRepeatConfig } : null,
-      spawnedNext: false,
-      isErrand: Boolean(task.isErrand),
-      subtaskOrder: task.subtaskOrder || 'any',
-      subtasks: clonedSubtasks,
-      rescheduleCount: 0,
-      lastRescheduleReason: ''
-    };
-    state.tasks.unshift(nextTask);
-    return nextTask;
-  }
-
-  function toggleTaskCompleted(id) {
-    saveUndoSnapshot();
-    const t = state.tasks.find(x => x.id === id);
-    if (!t) return;
-    const nowDone = !isTaskCompleted(t);
-    t.status = nowDone ? 'completed' : 'planned';
-    t.completedAt = nowDone ? activeTodayISO : '';
-    let nextSpawned = null;
-    if (nowDone) {
-      nextSpawned = spawnNextRecurringTaskIfNeeded(t);
-    }
-    persistState(false, true);
-    renderApp();
-    if (nowDone && nextSpawned) {
-      showToast(`Выполнено ✦ Следующий повтор: ${formatShortRuDate(nextSpawned.dueDate)}`, true);
-    } else {
-      showToast(nowDone ? 'Отмечено как выполненное ✦' : 'Возвращено в работу', true);
-    }
-  }
-
-  function toggleSubtaskDone(taskId, subId) {
-    saveUndoSnapshot();
-    const t = state.tasks.find(x => x.id === taskId);
-    const s = t?.subtasks?.find(x => x.id === subId);
-    if (!s) return;
-    s.done = !s.done;
-    persistState(false, true);
-    renderApp();
-  }
-
-  function cycleFocusTask() {
-    const c = state.tasks.filter(t => t.bucket === 'tasks');
-    if (c.length === 0) return;
-    const idx = c.findIndex(t => t.id === state.focusTaskId);
-    state.focusTaskId = c[(idx + 1) % c.length].id;
-    persistState(false, true);
-    renderApp();
-  }
-
-  function toggleHabitToday(id) {
-    saveUndoSnapshot();
-    const h = state.habits.find(x => x.id === id);
-    if (!h) return;
-    h.doneToday = !h.doneToday;
-    h.streak = h.doneToday ? (h.streak || 0) + 1 : Math.max(0, (h.streak || 0) - 1);
-    persistState(false, true);
-    renderApp();
-  }
-
-  function quickDeferTask(id) {
-    saveUndoSnapshot();
-    const t = state.tasks.find(x => x.id === id);
-    if (!t) return;
-    t.status = 'deferred';
-    t.dueDate = '';
-    persistState(false, true);
-    renderApp();
-    showToast('Задача отложена', true);
-  }
-
-  function quickDeleteTask(id) {
-    saveUndoSnapshot();
-    state.tasks = state.tasks.filter(x => x.id !== id);
-    persistState(false, true);
-    renderApp();
-    showToast('Удалено', true);
-  }
-
-  function requestTaskReschedule(taskId, targetIso) {
-    const task = state.tasks.find(t => t.id === taskId);
-    if (!task) return;
-    if (!targetIso || task.dueDate === targetIso) {
-      showToast('Задача уже назначена на эту дату');
-      return;
-    }
-    if ((task.rescheduleCount || 0) === 0) {
-      saveUndoSnapshot();
-      task.dueDate = targetIso;
-      task.status = 'planned';
-      task.rescheduleCount = 1;
-      persistState(false, true);
-      renderApp();
-      warnIfNormExceeded(targetIso);
-      showToast(`Перенесено на ${formatShortRuDate(targetIso)}`, true);
-    } else {
-      pendingRescheduleTaskId = task.id;
-      pendingRescheduleTargetDate = targetIso;
-      selectedRescheduleReasonId = 'no_time';
-      document.getElementById('rescheduleTaskTitle').textContent = task.title;
-      document.getElementById('rescheduleMetaInfo').textContent = `Повторный перенос (текущая дата: ${formatShortRuDate(task.dueDate)})`;
-      document.getElementById('rescheduleDateInput').value = targetIso;
-      document.getElementById('customRescheduleReasonInput').value = '';
-      document.getElementById('customRescheduleReasonBox').classList.add('hidden');
-      renderRescheduleReasons();
-      document.getElementById('rescheduleModal').classList.add('open');
-    }
-  }
-
-  function renderRescheduleReasons() {
-    document.getElementById('rescheduleReasonsGrid').innerHTML = RESCHEDULE_REASONS.map(r => `
-      <button type="button" onclick="selectedRescheduleReasonId='${r.id}'; document.getElementById('customRescheduleReasonBox').classList.toggle('hidden', '${r.id}'!=='custom'); renderRescheduleReasons();"
-              class="w-full px-3.5 py-2.5 rounded-xl text-xs font-semibold border text-left ${selectedRescheduleReasonId === r.id ? 'bg-[#4F6B51] text-white border-transparent' : 'bg-white text-[#241F1B] border-[#76624A]/20'}">${r.label}</button>
-    `).join('');
-  }
-
-  function confirmRepeatReschedule() {
-    const task = state.tasks.find(t => t.id === pendingRescheduleTaskId);
-    const targetIso = document.getElementById('rescheduleDateInput').value;
-    if (!task || !targetIso || task.dueDate === targetIso) {
-      showToast('Выберите другую дату');
-      return;
-    }
-    const reasonText = selectedRescheduleReasonId === 'custom'
-      ? (document.getElementById('customRescheduleReasonInput').value.trim() || 'Свой вариант')
-      : (RESCHEDULE_REASONS.find(r => r.id === selectedRescheduleReasonId)?.label || 'Не хватило времени');
-    saveUndoSnapshot();
-    task.dueDate = targetIso;
-    task.status = 'planned';
-    task.rescheduleCount = (task.rescheduleCount || 0) + 1;
-    task.lastRescheduleReason = reasonText;
-    persistState(false, true);
-    closeRescheduleModal();
-    renderApp();
-    warnIfNormExceeded(targetIso);
-    showToast(`Перенесено на ${formatShortRuDate(targetIso)} · ${reasonText}`, true);
-  }
-
-  function closeRescheduleModal() {
-    document.getElementById('rescheduleModal').classList.remove('open');
-  }
-
-  function toggleCustomRepeatInput() {
-    const val = document.getElementById('taskRepeatInput').value;
-    document.getElementById('customRepeatBox').classList.toggle('hidden', val !== 'custom');
-    if (val === 'custom') updateCustomRepeatUI();
-  }
-
-  function toggleCustomRepeatWeekday(dayId) {
-    const arr = Array.isArray(modalCustomRepeat.weekdays) ? [...modalCustomRepeat.weekdays] : [];
-    const idx = arr.indexOf(dayId);
-    if (idx >= 0) {
-      if (arr.length > 1) arr.splice(idx, 1);
-    } else {
-      arr.push(dayId);
-    }
-    modalCustomRepeat.weekdays = arr;
-    updateCustomRepeatUI();
-  }
-
-  function updateCustomRepeatUI() {
-    const intervalInput = document.getElementById('customRepeatInterval');
-    const unitSelect = document.getElementById('customRepeatUnit');
-    const monthDaySelect = document.getElementById('customRepeatMonthDay');
-    if (!intervalInput || !unitSelect || !monthDaySelect) return;
-
-    modalCustomRepeat.interval = Math.max(1, parseInt(intervalInput.value, 10) || 1);
-    modalCustomRepeat.unit = unitSelect.value;
-    modalCustomRepeat.monthDay = monthDaySelect.value;
-
-    document.getElementById('customRepeatMonthDayBox').classList.toggle('hidden', modalCustomRepeat.unit !== 'month');
-    document.getElementById('customRepeatWeekdaysBox').classList.toggle('hidden', modalCustomRepeat.unit !== 'week');
-
-    const activeDays = Array.isArray(modalCustomRepeat.weekdays) && modalCustomRepeat.weekdays.length ? modalCustomRepeat.weekdays : [1];
-    document.getElementById('customRepeatWeekdaysPills').innerHTML = WEEKDAY_SHORT_RU.map(d => {
-      const active = activeDays.includes(d.id);
-      return `<button type="button" onclick="toggleCustomRepeatWeekday(${d.id})" class="px-2.5 py-1 rounded-xl text-xs font-semibold border ${active ? 'bg-[#4F6B51] text-white border-transparent' : 'bg-white text-[#4E4439] border-[#76624A]/20'}">${d.label}</button>`;
-    }).join('');
-
-    document.getElementById('customRepeatPreview').textContent = formatCustomRepeatLabel(modalCustomRepeat);
-  }
-
-  function openCreateTaskModal(defaultDate = activeTodayISO, defaultBucket = null) {
-    checkMidnightRollover(false);
-    const resolvedDate = defaultDate === activeTodayISO ? activeTodayISO : defaultDate;
-    editingTaskId = null;
-    modalBucket = defaultBucket || (state.activeTab === 'haven' ? 'haven' : 'tasks');
-    modalSelectedTaxonomyId = modalBucket === 'haven'
-      ? (state.ideaDirections[0]?.id || '')
-      : (state.categories[0]?.id || '');
-    modalSubtaskOrder = 'any';
-    modalSubtasks = [];
-    modalCustomRepeat = { interval: 1, unit: 'month', monthDay: 'task_date', weekdays: [1] };
-
-    document.getElementById('taskModalTitle').textContent = modalBucket === 'haven' ? 'Новая идея в гавань' : 'Новая задача';
-    document.getElementById('taskTitleInput').value = '';
-    document.getElementById('taskDescInput').value = '';
-    document.getElementById('taskDateInput').value = modalBucket === 'haven' ? '' : resolvedDate;
-    document.getElementById('taskTimeInput').value = '';
-    document.getElementById('taskPriorityInput').value = modalBucket === 'haven' ? 'calm' : 'normal';
-    document.getElementById('taskStatusInput').value = resolvedDate ? 'planned' : 'new';
-    document.getElementById('taskRepeatInput').value = 'none';
-    document.getElementById('customRepeatInterval').value = '1';
-    document.getElementById('customRepeatUnit').value = 'month';
-    document.getElementById('customRepeatMonthDay').value = 'task_date';
-    document.getElementById('customRepeatBox').classList.add('hidden');
-    document.getElementById('errandToggle').classList.remove('active');
-    document.getElementById('duplicateWarningBox').classList.add('hidden');
-    document.getElementById('deleteTaskBtn').classList.add('hidden');
-    syncTaskModalUI();
-    document.getElementById('taskModal').classList.add('open');
-  }
-
-  function openEditTaskModal(id) {
-    const t = state.tasks.find(x => x.id === id);
-    if (!t) return;
-    editingTaskId = t.id;
-    modalBucket = t.bucket || 'tasks';
-    modalSelectedTaxonomyId = modalBucket === 'haven' ? t.directionId : t.categoryId;
-    modalSubtaskOrder = t.subtaskOrder || 'any';
-    modalSubtasks = JSON.parse(JSON.stringify(t.subtasks || []));
-
-    const existingCfg = t.customRepeatConfig && typeof t.customRepeatConfig === 'object' ? t.customRepeatConfig : null;
-    modalCustomRepeat = {
-      interval: Math.max(1, parseInt(existingCfg?.interval, 10) || 1),
-      unit: existingCfg?.unit || 'month',
-      monthDay: existingCfg?.monthDay || 'task_date',
-      weekdays: Array.isArray(existingCfg?.weekdays) && existingCfg.weekdays.length ? [...existingCfg.weekdays] : [1]
-    };
-
-    document.getElementById('taskModalTitle').textContent = 'Редактирование';
-    document.getElementById('taskTitleInput').value = t.title;
-    document.getElementById('taskDescInput').value = t.description || '';
-    document.getElementById('taskDateInput').value = t.dueDate || '';
-    document.getElementById('taskTimeInput').value = t.dueTime || '';
-    document.getElementById('taskPriorityInput').value = t.priority || 'normal';
-    document.getElementById('taskStatusInput').value = t.status || 'new';
-    document.getElementById('taskRepeatInput').value = t.repeat || 'none';
-    document.getElementById('customRepeatInterval').value = String(modalCustomRepeat.interval);
-    document.getElementById('customRepeatUnit').value = modalCustomRepeat.unit;
-    document.getElementById('customRepeatMonthDay').value = modalCustomRepeat.monthDay;
-    document.getElementById('customRepeatBox').classList.toggle('hidden', (t.repeat || 'none') !== 'custom');
-    if ((t.repeat || 'none') === 'custom') updateCustomRepeatUI();
-
-    document.getElementById('errandToggle').classList.toggle('active', !!t.isErrand);
-    document.getElementById('deleteTaskBtn').classList.remove('hidden');
-    checkDuplicateTasks(t.title);
-    syncTaskModalUI();
-    document.getElementById('taskModal').classList.add('open');
-  }
-
-  function closeTaskModal() {
-    document.getElementById('taskModal').classList.remove('open');
-  }
-
-  function setFormBucket(bucket) {
-    modalBucket = bucket;
-    modalSelectedTaxonomyId = bucket === 'haven' ? (state.ideaDirections[0]?.id || '') : (state.categories[0]?.id || '');
-    syncTaskModalUI();
-  }
-
-  function setSubtaskOrder(ord) {
-    modalSubtaskOrder = ord;
-    syncTaskModalUI();
-  }
-
-  function addSubtaskInModal() {
-    const inp = document.getElementById('newSubtaskInput');
-    const title = inp.value.trim();
-    if (!title) return;
-    modalSubtasks.push({ id: 's_' + Date.now(), title, done: false });
-    inp.value = '';
-    syncTaskModalUI();
-  }
-
-  function syncTaskModalUI() {
-    const isHaven = modalBucket === 'haven';
-    document.getElementById('bucketTasksBtn').className = `py-2.5 px-3 rounded-xl text-xs font-semibold border ${!isHaven ? 'bg-[#4F6B51] text-white border-transparent' : 'bg-white text-[#4E4439] border-[#76624A]/25'}`;
-    document.getElementById('bucketHavenBtn').className = `py-2.5 px-3 rounded-xl text-xs font-semibold border ${isHaven ? 'bg-[#B86E4B] text-white border-transparent' : 'bg-white text-[#4E4439] border-[#76624A]/25'}`;
-    document.getElementById('scheduleFieldsBlock').classList.toggle('hidden', isHaven);
-    document.getElementById('priorityStatusBlock').classList.toggle('hidden', isHaven);
-    document.getElementById('repeatErrandBlock').classList.toggle('hidden', isHaven);
-    document.getElementById('taxonomyLabel').textContent = isHaven ? 'Направление' : 'Категория';
-
-    const items = isHaven ? state.ideaDirections : state.categories;
-    if (!items.some(i => i.id === modalSelectedTaxonomyId)) {
-      modalSelectedTaxonomyId = items[0]?.id || '';
-    }
-    document.getElementById('taxonomyPills').innerHTML = items.map(item => `
-      <button type="button" onclick="modalSelectedTaxonomyId='${item.id}'; syncTaskModalUI();" class="px-3 py-1.5 rounded-xl text-xs font-semibold border ${modalSelectedTaxonomyId === item.id ? 'bg-[#241F1B] text-white border-transparent' : 'bg-white text-[#4E4439] border-[#76624A]/20'}">${item.emoji} ${item.name}</button>
-    `).join('');
-
-    document.getElementById('subOrderAnyBtn').className = `px-2 py-1 rounded-lg ${modalSubtaskOrder === 'any' ? 'bg-white text-[#241F1B] shadow-sm' : 'text-[#655B50]'}`;
-    document.getElementById('subOrderSeqBtn').className = `px-2 py-1 rounded-lg ${modalSubtaskOrder === 'sequential' ? 'bg-white text-[#241F1B] shadow-sm' : 'text-[#655B50]'}`;
-    document.getElementById('modalSubtasksList').innerHTML = modalSubtasks.map((s, idx) => `
-      <div class="flex items-center justify-between gap-2 bg-white px-3 py-1.5 rounded-xl text-xs border border-[#76624A]/15">
-        <span>${modalSubtaskOrder === 'sequential' ? `${idx + 1}. ` : '• '}${s.title}</span>
-        <button type="button" onclick="modalSubtasks.splice(${idx},1); syncTaskModalUI();" class="text-[#9C4D2A] font-bold">✕</button>
-      </div>
-    `).join('');
-  }
-
-  function checkDuplicateTasks(query) {
-    const q = normalizeText(query);
-    const box = document.getElementById('duplicateWarningBox');
-    if (q.length < 3) {
-      box.classList.add('hidden');
-      return;
-    }
-    const matches = state.tasks.filter(t => t.id !== editingTaskId && normalizeText(t.title).includes(q)).slice(0, 3);
-    if (matches.length === 0) {
-      box.classList.add('hidden');
-      return;
-    }
-    box.classList.remove('hidden');
-    document.getElementById('duplicateList').innerHTML = matches.map(m => `
-      <div class="flex items-center justify-between gap-2 bg-white px-2.5 py-1.5 rounded-xl text-xs">
-        <span class="truncate font-medium">${m.title}</span>
-        <button type="button" onclick="openEditTaskModal('${m.id}')" class="text-[11px] font-bold text-[#2C4B59] underline shrink-0">Открыть</button>
-      </div>
-    `).join('');
-  }
-
-  function saveTaskFromModal() {
-    const title = document.getElementById('taskTitleInput').value.trim();
-    if (!title) {
-      showToast('Введите название', false, true);
-      return;
-    }
-    saveUndoSnapshot();
-
-    const repeatVal = modalBucket === 'haven' ? 'none' : document.getElementById('taskRepeatInput').value;
-    if (repeatVal === 'custom') updateCustomRepeatUI();
-
-    const statusVal = modalBucket === 'haven' ? 'new' : document.getElementById('taskStatusInput').value;
-    const dueDateVal = modalBucket === 'haven' ? '' : document.getElementById('taskDateInput').value;
-
-    const payload = {
-      title,
-      description: document.getElementById('taskDescInput').value.trim(),
-      bucket: modalBucket,
-      categoryId: modalBucket === 'tasks' ? modalSelectedTaxonomyId : '',
-      directionId: modalBucket === 'haven' ? modalSelectedTaxonomyId : '',
-      dueDate: dueDateVal,
-      dueTime: modalBucket === 'haven' ? '' : document.getElementById('taskTimeInput').value,
-      priority: modalBucket === 'haven' ? 'calm' : document.getElementById('taskPriorityInput').value,
-      status: statusVal,
-      completedAt: statusVal === 'completed' ? (editingTaskId ? (state.tasks.find(x => x.id === editingTaskId)?.completedAt || activeTodayISO) : activeTodayISO) : '',
-      repeat: repeatVal,
-      customRepeat: repeatVal === 'custom' ? formatCustomRepeatLabel(modalCustomRepeat) : '',
-      customRepeatConfig: repeatVal === 'custom' ? { ...modalCustomRepeat } : null,
-      spawnedNext: false,
-      isErrand: document.getElementById('errandToggle').classList.contains('active'),
-      subtaskOrder: modalSubtaskOrder,
-      subtasks: modalSubtasks
-    };
-
-    if (editingTaskId) {
-      const idx = state.tasks.findIndex(x => x.id === editingTaskId);
-      if (idx !== -1) {
-        const prev = state.tasks[idx];
-        state.tasks[idx] = { ...prev, ...payload, spawnedNext: prev.repeat === payload.repeat ? Boolean(prev.spawnedNext) : false };
+      if (!conflictData) {
+        box.classList.add('hidden');
+        details.textContent = '';
+        return;
       }
-      showToast('Сохранено ✓', true);
-    } else {
-      const newTask = {
-        id: 't_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        createdAt: activeTodayISO,
-        rescheduleCount: 0,
-        lastRescheduleReason: '',
-        ...payload
-      };
-      state.tasks.unshift(newTask);
-      if (!state.focusTaskId && newTask.bucket === 'tasks') state.focusTaskId = newTask.id;
-      showToast(modalBucket === 'haven' ? 'Добавлено в «Тихую гавань» 🌿' : 'Задача добавлена ✓', true);
+
+      const localTasks = (conflictData.localState?.tasks || []).length;
+      const cloudTasks = (conflictData.cloudState?.tasks || []).length;
+      details.textContent = `Локально задач: ${localTasks} · В облаке (rev ${conflictData.remoteRev}) задач: ${cloudTasks}.`;
+      box.classList.remove('hidden');
     }
 
-    persistState(false, true);
-    closeTaskModal();
-    renderApp();
-    if (payload.bucket === 'tasks' && payload.dueDate) {
-      warnIfNormExceeded(payload.dueDate);
-    }
-  }
+    function updateSyncBadge() {
+      const badge = document.getElementById('syncStatusBadge');
+      const emailBadge = document.getElementById('cloudUserEmailBadge');
+      const loggedOutBox = document.getElementById('cloudAuthLoggedOutBox');
+      const loggedInBox = document.getElementById('cloudAuthLoggedInBox');
+      const connectedInfo = document.getElementById('cloudConnectedInfo');
+      const lastSyncInfo = document.getElementById('cloudLastSyncInfo');
 
-  function deleteEditingTask() {
-    if (!editingTaskId) return;
-    saveUndoSnapshot();
-    state.tasks = state.tasks.filter(x => x.id !== editingTaskId);
-    if (state.focusTaskId === editingTaskId) state.focusTaskId = null;
-    persistState(false, true);
-    closeTaskModal();
-    renderApp();
-    showToast('Удалено', true);
-  }
+      const hasPending = localStorage.getItem(PENDING_SYNC_KEY) === '1';
+      const hasConflict = Boolean(localStorage.getItem(CONFLICT_STORAGE_KEY));
 
-  function openSettingsModal(focusSec = null) {
-    renderSettingsModalContent();
-    document.getElementById('resetConfirmBox').classList.add('hidden');
-    document.getElementById('settingsModal').classList.add('open');
-    if (focusSec === 'cloud') {
-      setTimeout(() => document.getElementById('settingsCloudSection')?.scrollIntoView({ behavior: 'smooth' }), 120);
-    }
-  }
+      if (cloudUser) {
+        const displayIdentity = cloudUser.email || cloudUser.user_metadata?.full_name || cloudUser.user_metadata?.name || cloudUser.id;
+        if (emailBadge) emailBadge.textContent = 'Подключено';
+        if (loggedOutBox) loggedOutBox.classList.add('hidden');
+        if (loggedInBox) loggedInBox.classList.remove('hidden');
+        if (connectedInfo) connectedInfo.textContent = `Аккаунт: ${displayIdentity}`;
+        if (lastSyncInfo) {
+          lastSyncInfo.textContent = hasPending
+            ? 'Есть несинхронизированные изменения'
+            : (lastConfirmedSyncAt ? `Подтверждено в ${lastConfirmedSyncAt} (rev ${state.rev || 0})` : `Ревизия: ${state.rev || 0}`);
+        }
 
-  function closeSettingsModal() {
-    document.getElementById('settingsModal').classList.remove('open');
-    renderApp();
-  }
-
-  function renderSettingsModalContent() {
-    const m = state.settings.modules;
-    document.getElementById('settingsProfileNameText').textContent = (state.userName || '').trim() || 'Не указано';
-    document.getElementById('modFocusToggle').classList.toggle('active', !!m.focus);
-    document.getElementById('modEventsToggle').classList.toggle('active', !!m.events);
-    document.getElementById('modHabitsToggle').classList.toggle('active', !!m.habits);
-    document.getElementById('modHavenToggle').classList.toggle('active', m.haven !== false);
-
-    const cfg = getCloudConfig();
-    document.getElementById('cloudUrlInput').value = cfg.url;
-    document.getElementById('cloudKeyInput').value = cfg.anonKey;
-
-    if (cloudUser) {
-      const statusInfo = getSyncStatusInfo();
-      document.getElementById('cloudUserEmailBadge').textContent = statusInfo.label;
-      document.getElementById('cloudAuthLoggedOutBox').classList.add('hidden');
-      document.getElementById('cloudAuthLoggedInBox').classList.remove('hidden');
-      document.getElementById('cloudConnectedInfo').textContent = syncErrorMessage
-        ? `Аккаунт: ${cloudUser.email || cloudUser.id} · Ошибка: ${syncErrorMessage}`
-        : `Аккаунт: ${cloudUser.email || cloudUser.id} (rev ${state.rev || 0})`;
-    } else {
-      document.getElementById('cloudUserEmailBadge').textContent = 'Не подключено';
-      document.getElementById('cloudAuthLoggedOutBox').classList.remove('hidden');
-      document.getElementById('cloudAuthLoggedInBox').classList.add('hidden');
-    }
-  }
-
-  function toggleModule(key) {
-    state.settings.modules[key] = !state.settings.modules[key];
-    if (key === 'haven' && !state.settings.modules.haven && state.activeTab === 'haven') {
-      state.activeTab = 'today';
-    }
-    persistState(false, true);
-    renderSettingsModalContent();
-    renderApp();
-  }
-
-  function openEventModal() {
-    checkMidnightRollover(false);
-    document.getElementById('eventDateInput').value = getUpcomingWeekdayISO(activeTodayISO, 5);
-    document.getElementById('eventModal').classList.add('open');
-  }
-
-  function closeEventModal() {
-    document.getElementById('eventModal').classList.remove('open');
-  }
-
-  function saveNewEvent() {
-    const title = document.getElementById('eventTitleInput').value.trim();
-    const emoji = document.getElementById('eventEmojiInput').value.trim() || '✨';
-    const date = document.getElementById('eventDateInput').value;
-    if (!title || !date) return;
-    saveUndoSnapshot();
-    state.events.push({ id: 'ev_' + Date.now(), title, emoji, date });
-    document.getElementById('eventTitleInput').value = '';
-    persistState(false, true);
-    closeEventModal();
-    renderApp();
-    showToast('Событие добавлено ✓', true);
-  }
-
-  function renderApp() {
-    try {
-      checkMidnightRollover(false);
-      if (state.activeTab === 'haven' && state.settings.modules.haven === false) {
-        state.activeTab = 'today';
+        if (badge) {
+          if (hasConflict || syncErrorMessage) {
+            badge.textContent = 'Требует внимания';
+            badge.className = 'text-xs font-medium px-3 py-1.5 rounded-full bg-[#F7E5DC] text-[#9C4D2A]';
+          } else if (hasPending) {
+            badge.textContent = 'Ожидает отправки';
+            badge.className = 'text-xs font-medium px-3 py-1.5 rounded-full bg-[#F7E5DC] text-[#9C4D2A]';
+          } else {
+            badge.textContent = 'Облако активно';
+            badge.className = 'text-xs font-medium px-3 py-1.5 rounded-full bg-[#4F6B51]/15 text-[#4F6B51]';
+          }
+        }
+      } else {
+        if (emailBadge) emailBadge.textContent = 'Не подключено';
+        if (loggedOutBox) loggedOutBox.classList.remove('hidden');
+        if (loggedInBox) loggedInBox.classList.add('hidden');
+        if (badge) {
+          badge.textContent = 'Локальный режим';
+          badge.className = 'text-xs font-medium px-3 py-1.5 rounded-full bg-[#EFECE6] text-[#655B50]';
+        }
       }
-      renderHeader();
-      renderBottomNav();
-      const main = document.getElementById('mainContent');
-      if (!main) return;
-      if (state.activeTab === 'today') main.innerHTML = renderTodayTab();
-      else if (state.activeTab === 'haven') main.innerHTML = renderQuietHavenTab();
-      else if (state.activeTab === 'tasks') main.innerHTML = renderTasksTab();
-      else if (state.activeTab === 'plan') main.innerHTML = renderPlanTab();
-      else main.innerHTML = renderTodayTab();
-    } catch (err) {
-      const main = document.getElementById('mainContent');
-      if (main) {
-        main.innerHTML = renderEmptyStateCard({
-          icon: '↺',
-          title: 'Не удалось отрисовать раздел',
-          subtitle: 'Попробуйте сбросить настройки фильтров или открыть раздел «Сегодня».',
-          actionLabel: 'Открыть «Сегодня»',
-          onActionExpr: "state.activeTab='today'; renderApp();"
+    }
+
+    function handleQuickTaskSubmit(event) {
+      event.preventDefault();
+      const input = document.getElementById('quickTaskInput');
+      if (!input) return;
+      const title = input.value.trim();
+      if (!title) return;
+
+      state.tasks.unshift({
+        id: `task_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        title,
+        done: false,
+        createdAt: new Date().toISOString()
+      });
+      input.value = '';
+      saveState({ scheduleCloud: true });
+    }
+
+    function toggleTaskDone(taskId) {
+      state.tasks = state.tasks.map(t => t.id === taskId ? { ...t, done: !t.done } : t);
+      saveState({ scheduleCloud: true });
+    }
+
+    function deleteTask(taskId) {
+      state.tasks = state.tasks.filter(t => t.id !== taskId);
+      saveState({ scheduleCloud: true });
+    }
+
+    function renderWorkspace() {
+      const dateEl = document.getElementById('currentDateLabel');
+      const countEl = document.getElementById('tasksCountLabel');
+      const listEl = document.getElementById('taskList');
+
+      if (dateEl) {
+        dateEl.textContent = new Date().toLocaleDateString('ru-RU', {
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long'
         });
       }
-    }
-  }
-
-  if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').then(reg => {
-        if (reg.waiting) {
-          showToast('Доступно обновление приложения — обновите страницу');
-        }
-      }).catch(() => {});
-    });
-  }
-
-  document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) {
-      checkMidnightRollover(true);
-      if (cloudUser && navigator.onLine) {
-        runSyncCycle();
+      if (countEl) {
+        countEl.textContent = `${state.tasks.length} задач`;
       }
+      if (!listEl) return;
+
+      if (!state.tasks.length) {
+        listEl.innerHTML = '<li class="text-xs text-[#655B50] py-3">Пока нет задач — добавьте первую выше.</li>';
+        return;
+      }
+
+      listEl.innerHTML = state.tasks.map(task => `
+        <li class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-white/85 border border-[#241F1B]/10">
+          <button type="button" onclick="toggleTaskDone('${task.id}')" class="flex items-center gap-2.5 text-left flex-1 min-w-0">
+            <span class="w-4 h-4 rounded-full border ${task.done ? 'bg-[#4F6B51] border-[#4F6B51]' : 'border-[#655B50]'} inline-block shrink-0"></span>
+            <span class="text-sm truncate ${task.done ? 'line-through text-[#655B50]' : 'text-[#241F1B]'}">${escapeHtml(task.title)}</span>
+          </button>
+          <button type="button" onclick="deleteTask('${task.id}')" class="text-xs px-2 py-1 rounded-lg text-[#9C4D2A] hover:bg-[#F7E5DC]">
+            Удалить
+          </button>
+        </li>
+      `).join('');
     }
-  });
 
-  setInterval(() => {
-    checkMidnightRollover(true);
-  }, 60000);
-
-  window.addEventListener('online', () => {
-    updateSyncBadge();
-    if (cloudUser) {
-      runSyncCycle().then(res => {
-        if (res.ok) showToast('Соединение восстановлено, данные синхронизированы ✓');
-      });
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
-  });
-  window.addEventListener('offline', updateSyncBadge);
 
-  renderApp();
-  initSupabaseClient();
-</script>
+    function openSettingsModal() {
+      const modal = document.getElementById('settingsModal');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      const savedConflict = localStorage.getItem(CONFLICT_STORAGE_KEY);
+      renderConflictBox(savedConflict ? JSON.parse(savedConflict) : null);
+      updateSyncBadge();
+    }
+
+    function closeSettingsModal() {
+      const modal = document.getElementById('settingsModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function showToast(message, isError = false) {
+      const toast = document.getElementById('toastBanner');
+      if (!toast) return;
+      toast.textContent = message;
+      toast.className = `fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl text-xs font-semibold shadow-lg transition ${
+        isError ? 'bg-[#F7E5DC] text-[#9C4D2A] border border-[#9C4D2A]/30' : 'bg-[#241F1B] text-[#FBF9F5]'
+      }`;
+      toast.classList.remove('hidden');
+      clearTimeout(window.__rosaToastTimer);
+      window.__rosaToastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3200);
+    }
+
+    window.addEventListener('online', async () => {
+      if (cloudUser && localStorage.getItem(PENDING_SYNC_KEY) === '1') {
+        await pushStateToCloud();
+        updateSyncBadge();
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      renderWorkspace();
+      updateSyncBadge();
+      await initSupabaseClient();
+      updateSyncBadge();
+
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+    });
+  </script>
 </body>
 </html>
