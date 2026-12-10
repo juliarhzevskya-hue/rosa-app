@@ -1,31 +1,28 @@
 {
-  "name": "РОСА — Спокойный планировщик дня",
-  "short_name": "РОСА",
-  "description": "Спокойный планировщик дня, задач, идей и недельного плана",
-  "start_url": "./",
-  "scope": "./",
-  "display": "standalone",
-  "orientation": "any",
-  "background_color": "#F3ECE0",
-  "theme_color": "#F3ECE0",
-  "icons": [
-    {
-      "src": "./icon-180.png",
-      "sizes": "180x180",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "./icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "./icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
-    }
-  ]
+"name": "РОСА — планировщик задач и идей",
+"short_name": "РОСА",
+"description": "Личный планировщик задач, привычек и идей с облачной синхронизацией",
+"start_url": "./",
+"scope": "./",
+"display": "standalone",
+"background_color": "#FBF9F5",
+"theme_color": "#FBF9F5",
+"icons": [
+{
+"src": "./icon-180.png",
+"sizes": "180x180",
+"type": "image/png"
+},
+{
+"src": "./icon-192.png",
+"sizes": "192x192",
+"type": "image/png"
+},
+{
+"src": "./icon-512.png",
+"sizes": "512x512",
+"type": "image/png",
+"purpose": "any maskable"
+}
+]
 }
