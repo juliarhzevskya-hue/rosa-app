@@ -18,8 +18,8 @@
   <style>
     :root {
       --bg-sand: #F3ECE0;
-      --glass-card: rgba(255, 253, 249, 0.88);
-      --glass-card-hover: rgba(255, 254, 251, 0.97);
+      --glass-card: rgba(255, 253, 249, 0.9);
+      --glass-card-hover: rgba(255, 254, 251, 0.98);
       --glass-strong: rgba(255, 253, 250, 0.98);
       --border-soft: rgba(118, 98, 74, 0.2);
       --border-strong: rgba(118, 98, 74, 0.34);
@@ -45,9 +45,6 @@
         linear-gradient(165deg, #F5EFE6 0%, #EAE0D0 58%, #DFD1BC 100%);
       color: var(--text-main);
       min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: flex-start;
     }
 
     .serif-title {
@@ -57,23 +54,19 @@
 
     .app-shell {
       width: 100%;
-      max-width: 480px;
+      max-width: 100%;
       min-height: 100vh;
       background: linear-gradient(180deg, rgba(250, 246, 239, 0.97) 0%, rgba(242, 234, 222, 0.99) 100%);
       position: relative;
       padding-top: env(safe-area-inset-top, 0px);
-      padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px));
-      box-shadow: 0 26px 64px rgba(54, 41, 28, 0.16);
+      padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
       overflow-x: hidden;
     }
 
-    @media (min-width: 540px) {
-      body { padding: 20px 12px; }
-      .app-shell {
-        min-height: 860px;
-        border-radius: 38px;
-        border: 1px solid rgba(255, 255, 255, 0.85);
-      }
+    .content-container {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
     }
 
     .glass {
@@ -88,11 +81,10 @@
     .glass-interactive:hover {
       background: var(--glass-card-hover);
       border-color: var(--border-strong);
-      transform: translateY(-1.5px);
-      box-shadow: 0 10px 26px rgba(68, 53, 37, 0.085);
+      transform: translateY(-1px);
     }
 
-    .glass-interactive:active { transform: scale(0.986); }
+    .glass-interactive:active { transform: scale(0.99); }
 
     .glass-strong {
       background: var(--glass-strong);
@@ -110,7 +102,7 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    .tab-enter > * { animation: cardEnter 0.26s var(--ease-smooth) both; }
+    .tab-enter > * { animation: cardEnter 0.24s var(--ease-smooth) both; }
 
     .bloom-btn {
       width: 32px;
@@ -183,14 +175,14 @@
     }
 
     @media (min-width: 540px) {
-      .modal-backdrop { align-items: center; padding: 16px; }
+      .modal-backdrop { align-items: center; padding: 20px; }
     }
 
     .modal-backdrop.open { opacity: 1; pointer-events: auto; }
 
     .modal-sheet {
       width: 100%;
-      max-width: 480px;
+      max-width: 640px;
       max-height: 90vh;
       overflow-y: auto;
       background: #FCF8F2;
@@ -203,29 +195,23 @@
     }
 
     @media (min-width: 540px) {
-      .modal-sheet { border-radius: 30px; }
+      .modal-sheet { border-radius: 28px; }
     }
 
     .modal-backdrop.open .modal-sheet { transform: translateY(0); }
 
     .bottom-nav {
       position: fixed;
+      left: 0;
+      right: 0;
       bottom: 0;
       width: 100%;
-      max-width: 480px;
       z-index: 40;
-      background: rgba(252, 248, 242, 0.95);
+      background: rgba(252, 248, 242, 0.96);
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
       border-top: 1px solid var(--border-soft);
-      padding: 8px 10px calc(12px + env(safe-area-inset-bottom, 0px));
-    }
-
-    @media (min-width: 540px) {
-      .bottom-nav {
-        bottom: 20px;
-        border-radius: 0 0 38px 38px;
-      }
+      padding: 6px 12px calc(10px + env(safe-area-inset-bottom, 0px));
     }
 
     .nav-item {
@@ -234,30 +220,29 @@
       align-items: center;
       justify-content: center;
       gap: 3px;
-      font-size: 10.5px;
+      font-size: 11px;
       font-weight: 600;
       color: var(--text-muted);
-      padding: 6px 2px;
+      padding: 6px 4px;
       border-radius: 14px;
       min-height: 44px;
       cursor: pointer;
     }
     .nav-item.active {
       color: var(--sage);
-      background: rgba(79, 107, 81, 0.09);
+      background: rgba(79, 107, 81, 0.1);
     }
 
     .fab-btn {
-      width: 54px;
-      height: 54px;
-      border-radius: 18px;
+      width: 50px;
+      height: 50px;
+      border-radius: 16px;
       background: linear-gradient(135deg, #5F7E61 0%, #456147 100%);
       color: #FFFDF9;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 12px 24px rgba(69, 97, 71, 0.36);
-      transform: translateY(-6px);
+      box-shadow: 0 8px 20px rgba(69, 97, 71, 0.3);
       cursor: pointer;
       border: 1px solid rgba(255, 255, 255, 0.35);
     }
@@ -266,7 +251,7 @@
 <body>
 
 <div class="app-shell" id="appShell">
-  <div id="toastBanner" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-[440px] hidden">
+  <div id="toastBanner" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-[600px] hidden">
     <div class="glass-strong rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
       <div class="flex items-center gap-2.5 text-xs font-semibold text-[#241F1B]">
         <span class="w-2.5 h-2.5 rounded-full bg-[#4F6B51] shrink-0"></span>
@@ -278,23 +263,23 @@
     </div>
   </div>
 
-  <header class="px-5 pt-5 pb-3 flex items-center justify-between gap-2">
+  <header class="content-container px-5 pt-5 pb-3 flex items-center justify-between gap-3">
     <div class="min-w-0">
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-2 flex-wrap">
         <p id="headerDateLabel" class="text-[11px] uppercase tracking-[0.14em] text-[#655B50] font-bold truncate"></p>
         <span id="syncBadge" onclick="openSettingsModal('cloud')" title="Статус синхронизации" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EFE7DB] text-[#4E4439] cursor-pointer shrink-0">Локально</span>
       </div>
       <button type="button" onclick="openNameModal()" title="Указать или изменить имя" class="text-left max-w-full group">
-        <h1 id="headerGreeting" class="serif-title text-[28px] font-bold text-[#241F1B] leading-tight mt-0.5 truncate group-hover:text-[#4F6B51] transition">Добрый день</h1>
+        <h1 id="headerGreeting" class="serif-title text-[28px] md:text-[34px] font-bold text-[#241F1B] leading-tight mt-0.5 truncate group-hover:text-[#4F6B51] transition">Добрый день</h1>
       </button>
     </div>
-    <div id="headerActions" class="flex items-center gap-1.5 shrink-0"></div>
+    <div id="headerActions" class="flex items-center gap-2 shrink-0"></div>
   </header>
 
-  <main id="mainContent" class="px-5 space-y-5 tab-enter"></main>
+  <main id="mainContent" class="content-container px-5 space-y-5 tab-enter"></main>
 
   <nav class="bottom-nav">
-    <div id="bottomNavGrid" class="grid grid-cols-5 items-center gap-1"></div>
+    <div id="bottomNavGrid" class="content-container grid grid-cols-5 items-center gap-1"></div>
   </nav>
 </div>
 
@@ -306,7 +291,7 @@
       <h2 class="serif-title text-2xl font-bold text-[#241F1B]">Как к вам обращаться?</h2>
       <button type="button" onclick="closeNameModal()" class="w-8 h-8 rounded-full bg-[#EFE7DB] text-[#655B50] flex items-center justify-center text-sm font-bold">✕</button>
     </div>
-    <p class="text-xs text-[#655B50] mb-3">Имя сохранится в настройках приложения. Можно оставить поле пустым, если предпочитаете нейтральное приветствие.</p>
+    <p class="text-xs text-[#655B50] mb-3">Имя сохранится в вашем профиле. Можно оставить поле пустым для нейтрального приветствия.</p>
     <div class="space-y-3">
       <input id="userNameInput" type="text" maxlength="40" onkeydown="if(event.key==='Enter'){event.preventDefault();saveUserName();}" placeholder="Введите ваше имя..." class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-[#76624A]/25 text-sm text-[#241F1B]" />
       <div class="grid grid-cols-2 gap-2">
@@ -314,6 +299,27 @@
         <button type="button" onclick="clearUserName()" class="py-3 rounded-2xl bg-[#EFE7DB] text-[#4E4439] font-semibold text-xs">Без имени</button>
       </div>
     </div>
+  </div>
+</div>
+
+<!-- Модалка управления категориями / направлениями -->
+<div id="taxonomyModal" class="modal-backdrop" onclick="if(event.target===this) closeTaxonomyModal()">
+  <div class="modal-sheet">
+    <div class="w-10 h-1 rounded-full bg-[#655B50]/30 mx-auto mb-4"></div>
+    <div class="flex items-center justify-between mb-3">
+      <h2 id="taxonomyModalTitle" class="serif-title text-2xl font-bold text-[#241F1B]">Категории</h2>
+      <button type="button" onclick="closeTaxonomyModal()" class="w-8 h-8 rounded-full bg-[#EFE7DB] text-[#655B50] flex items-center justify-center text-sm font-bold">✕</button>
+    </div>
+    <div class="glass rounded-2xl p-3 mb-3 space-y-2">
+      <p id="taxonomyFormHeading" class="text-[11px] font-bold uppercase tracking-wider text-[#655B50]">Добавить новую</p>
+      <div class="flex gap-2 min-w-0">
+        <input id="taxEmojiInput" type="text" maxlength="2" value="📌" class="w-14 px-2 py-2 rounded-xl bg-white border border-[#76624A]/25 text-center text-base shrink-0" />
+        <input id="taxNameInput" type="text" maxlength="32" placeholder="Название..." class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white border border-[#76624A]/25 text-xs text-[#241F1B]" />
+        <button type="button" onclick="saveTaxonomyItem()" class="px-3.5 py-2 rounded-xl bg-[#4F6B51] text-white text-xs font-semibold shrink-0">Сохранить</button>
+      </div>
+      <button id="taxCancelEditBtn" type="button" onclick="resetTaxonomyForm()" class="hidden text-[11px] font-semibold text-[#655B50]">Отменить редактирование</button>
+    </div>
+    <div id="taxonomyItemsList" class="space-y-2"></div>
   </div>
 </div>
 
@@ -342,11 +348,6 @@
       </div>
 
       <div>
-        <label class="block text-[11px] font-bold uppercase tracking-wider text-[#655B50] mb-1">Следующий шаг</label>
-        <input id="taskNextStepInput" type="text" placeholder="Первое конкретное действие" class="w-full px-3.5 py-2 rounded-xl bg-white border border-[#76624A]/25 text-xs text-[#241F1B]" />
-      </div>
-
-      <div>
         <label class="block text-[11px] font-bold uppercase tracking-wider text-[#655B50] mb-1">Раздел</label>
         <div class="grid grid-cols-2 gap-2">
           <button type="button" id="bucketTasksBtn" onclick="setFormBucket('tasks')" class="py-2.5 px-3 rounded-xl text-xs font-semibold border transition">📋 В задачи / План</button>
@@ -355,33 +356,36 @@
       </div>
 
       <div>
-        <label class="block text-[11px] font-bold uppercase tracking-wider text-[#655B50] mb-1" id="taxonomyLabel">Категория</label>
+        <div class="flex items-center justify-between mb-1">
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-[#655B50]" id="taxonomyLabel">Категория</label>
+          <button type="button" onclick="openTaxonomyModal(modalBucket === 'haven' ? 'direction' : 'category')" class="text-[11px] font-bold text-[#4F6B51]">✎ Управлять</button>
+        </div>
         <div id="taxonomyPills" class="flex flex-wrap gap-1.5"></div>
       </div>
 
-      <div id="scheduleFieldsBlock" class="grid grid-cols-2 gap-2.5">
-        <div>
+      <div id="scheduleFieldsBlock" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <div class="min-w-0">
           <label class="block text-[11px] font-bold uppercase tracking-wider text-[#655B50] mb-1">Дата</label>
-          <input id="taskDateInput" type="date" class="w-full px-3 py-2 rounded-xl bg-white border border-[#76624A]/25 text-xs text-[#241F1B]" />
+          <input id="taskDateInput" type="date" class="w-full min-w-0 px-3 py-2 rounded-xl bg-white border border-[#76624A]/25 text-xs text-[#241F1B]" />
         </div>
-        <div>
+        <div class="min-w-0">
           <label class="block text-[11px] font-bold uppercase tracking-wider text-[#655B50] mb-1">Время</label>
-          <input id="taskTimeInput" type="time" class="w-full px-3 py-2 rounded-xl bg-white border border-[#76624A]/25 text-xs text-[#241F1B]" />
+          <input id="taskTimeInput" type="time" class="w-full min-w-0 px-3 py-2 rounded-xl bg-white border border-[#76624A]/25 text-xs text-[#241F1B]" />
         </div>
       </div>
 
-      <div id="priorityStatusBlock" class="grid grid-cols-2 gap-2.5">
-        <div>
+      <div id="priorityStatusBlock" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <div class="min-w-0">
           <label class="block text-[11px] font-bold uppercase tracking-wider text-[#655B50] mb-1">Приоритет</label>
-          <select id="taskPriorityInput" class="w-full px-3 py-2 rounded-xl bg-white border border-[#76624A]/25 text-xs text-[#241F1B]">
+          <select id="taskPriorityInput" class="w-full min-w-0 px-3 py-2 rounded-xl bg-white border border-[#76624A]/25 text-xs text-[#241F1B]">
             <option value="high">Высокий</option>
             <option value="normal">Обычный</option>
             <option value="calm">Спокойный</option>
           </select>
         </div>
-        <div>
+        <div class="min-w-0">
           <label class="block text-[11px] font-bold uppercase tracking-wider text-[#655B50] mb-1">Статус</label>
-          <select id="taskStatusInput" class="w-full px-3 py-2 rounded-xl bg-white border border-[#76624A]/25 text-xs text-[#241F1B]">
+          <select id="taskStatusInput" class="w-full min-w-0 px-3 py-2 rounded-xl bg-white border border-[#76624A]/25 text-xs text-[#241F1B]">
             <option value="new">Новая</option>
             <option value="planned">Запланирована</option>
             <option value="in_progress">В работе</option>
@@ -391,21 +395,28 @@
         </div>
       </div>
 
-      <div id="repeatErrandBlock" class="grid grid-cols-2 gap-2.5">
-        <div>
-          <label class="block text-[11px] font-bold uppercase tracking-wider text-[#655B50] mb-1">Повторяемость</label>
-          <select id="taskRepeatInput" class="w-full px-3 py-2 rounded-xl bg-white border border-[#76624A]/25 text-xs text-[#241F1B]">
-            <option value="none">Без повтора</option>
-            <option value="daily">Ежедневно</option>
-            <option value="weekly">Еженедельно</option>
-            <option value="monthly">Ежемесячно</option>
-          </select>
-        </div>
-        <div class="flex items-end">
-          <div class="w-full flex items-center justify-between glass rounded-xl px-3 py-2">
-            <span class="text-xs font-semibold text-[#241F1B]">📍 По пути</span>
-            <div id="errandToggle" onclick="this.classList.toggle('active')" class="toggle-pill"></div>
+      <div id="repeatErrandBlock" class="space-y-2.5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div class="min-w-0">
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-[#655B50] mb-1">Повторяемость</label>
+            <select id="taskRepeatInput" onchange="toggleCustomRepeatInput()" class="w-full min-w-0 px-3 py-2 rounded-xl bg-white border border-[#76624A]/25 text-xs text-[#241F1B]">
+              <option value="none">Без повтора</option>
+              <option value="daily">Ежедневно</option>
+              <option value="weekly">Еженедельно</option>
+              <option value="monthly">Ежемесячно</option>
+              <option value="custom">Свой вариант...</option>
+            </select>
           </div>
+          <div class="flex items-end min-w-0">
+            <div class="w-full flex items-center justify-between glass rounded-xl px-3 py-2">
+              <span class="text-xs font-semibold text-[#241F1B]">📍 По пути</span>
+              <div id="errandToggle" onclick="this.classList.toggle('active')" class="toggle-pill"></div>
+            </div>
+          </div>
+        </div>
+        <div id="customRepeatBox" class="hidden">
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-[#655B50] mb-1">Своё правило повтора</label>
+          <input id="customRepeatInput" type="text" placeholder="Например: Каждые 3 дня или По вторникам и четвергам" class="w-full px-3.5 py-2 rounded-xl bg-white border border-[#76624A]/25 text-xs text-[#241F1B]" />
         </div>
       </div>
 
@@ -419,8 +430,8 @@
         </div>
         <div id="modalSubtasksList" class="space-y-1.5"></div>
         <div class="flex gap-2">
-          <input id="newSubtaskInput" type="text" onkeydown="if(event.key==='Enter'){event.preventDefault();addSubtaskInModal();}" placeholder="Добавить шаг..." class="flex-1 px-3 py-2 rounded-xl bg-white border border-[#76624A]/25 text-xs" />
-          <button type="button" onclick="addSubtaskInModal()" class="px-3 py-2 rounded-xl bg-[#4F6B51] text-white text-xs font-semibold">+ Шаг</button>
+          <input id="newSubtaskInput" type="text" onkeydown="if(event.key==='Enter'){event.preventDefault();addSubtaskInModal();}" placeholder="Добавить шаг..." class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white border border-[#76624A]/25 text-xs" />
+          <button type="button" onclick="addSubtaskInModal()" class="px-3 py-2 rounded-xl bg-[#4F6B51] text-white text-xs font-semibold shrink-0">+ Шаг</button>
         </div>
       </div>
 
@@ -456,12 +467,12 @@
   </div>
 </div>
 
-<!-- Модалка настроек и облачной синхронизации -->
+<!-- Модалка настроек и синхронизации -->
 <div id="settingsModal" class="modal-backdrop" onclick="if(event.target===this) closeSettingsModal()">
   <div class="modal-sheet">
     <div class="w-10 h-1 rounded-full bg-[#655B50]/30 mx-auto mb-4"></div>
     <div class="flex items-center justify-between mb-4">
-      <h2 class="serif-title text-2xl font-bold text-[#241F1B]">Настройки и синхронизация</h2>
+      <h2 class="serif-title text-2xl font-bold text-[#241F1B]">Настройки и аккаунт</h2>
       <button onclick="closeSettingsModal()" class="w-8 h-8 rounded-full bg-[#EFE7DB] text-[#655B50] flex items-center justify-center text-sm font-bold">✕</button>
     </div>
 
@@ -474,19 +485,30 @@
         <button type="button" onclick="closeSettingsModal(); openNameModal();" class="px-3 py-2 rounded-xl bg-[#4F6B51] text-white text-xs font-semibold shrink-0">Изменить</button>
       </section>
 
+      <section class="glass rounded-2xl p-4 space-y-2.5">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-[#655B50]">Категории и направления</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <button type="button" onclick="closeSettingsModal(); openTaxonomyModal('category');" class="py-2.5 px-3 rounded-xl bg-white border border-[#76624A]/25 text-[#241F1B] text-xs font-semibold text-left">🏷 Категории задач</button>
+          <button type="button" onclick="closeSettingsModal(); openTaxonomyModal('direction');" class="py-2.5 px-3 rounded-xl bg-white border border-[#76624A]/25 text-[#241F1B] text-xs font-semibold text-left">🌿 Направления гавани</button>
+        </div>
+      </section>
+
       <section id="settingsCloudSection" class="glass rounded-2xl p-4 space-y-2.5 border border-[#4F6B51]/30">
-        <div class="flex items-center justify-between">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-[#4F6B51]">☁️ Облачная база (Supabase)</h3>
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-[#4F6B51]">☁️ Аккаунт и облако (Supabase)</h3>
           <span id="cloudUserEmailBadge" class="text-[10.5px] font-semibold text-[#655B50]">Не подключено</span>
         </div>
+        <p class="text-[11px] text-[#655B50] leading-relaxed">
+          Чтобы привязать аккаунт между устройствами, вставьте <strong>Project URL</strong> и <strong>anon public key</strong> из настроек проекта Supabase (раздел Project Settings → API), затем введите email и пароль (минимум 6 символов) и нажмите «Создать аккаунт» или «Войти». Без облака данные сохраняются в этом браузере.
+        </p>
         <div id="cloudAuthLoggedOutBox" class="space-y-2">
-          <input id="cloudUrlInput" type="url" placeholder="https://xxxx.supabase.co" class="w-full px-3 py-2 rounded-xl bg-white border border-[#76624A]/25 text-xs" />
+          <input id="cloudUrlInput" type="url" placeholder="Project URL: https://xxxx.supabase.co" class="w-full px-3 py-2 rounded-xl bg-white border border-[#76624A]/25 text-xs" />
           <input id="cloudKeyInput" type="text" placeholder="Supabase anon / publishable key" class="w-full px-3 py-2 rounded-xl bg-white border border-[#76624A]/25 text-xs" />
           <input id="cloudEmailInput" type="email" placeholder="Ваш email для входа" class="w-full px-3 py-2 rounded-xl bg-white border border-[#76624A]/25 text-xs" />
-          <input id="cloudPasswordInput" type="password" placeholder="Пароль (или оставьте пустым для Magic Link)" class="w-full px-3 py-2 rounded-xl bg-white border border-[#76624A]/25 text-xs" />
+          <input id="cloudPasswordInput" type="password" placeholder="Пароль (или оставьте пустым для ссылки на почту)" class="w-full px-3 py-2 rounded-xl bg-white border border-[#76624A]/25 text-xs" />
           <div class="grid grid-cols-2 gap-2 pt-1">
-            <button type="button" onclick="signInOrSignUpCloud('login')" class="py-2 rounded-xl bg-[#4F6B51] text-white text-xs font-semibold">Войти</button>
-            <button type="button" onclick="signInOrSignUpCloud('signup')" class="py-2 rounded-xl bg-[#EFE7DB] text-[#241F1B] text-xs font-semibold">Создать аккаунт</button>
+            <button type="button" onclick="signInOrSignUpCloud('login')" class="py-2.5 rounded-xl bg-[#4F6B51] text-white text-xs font-semibold">Войти</button>
+            <button type="button" onclick="signInOrSignUpCloud('signup')" class="py-2.5 rounded-xl bg-[#EFE7DB] text-[#241F1B] text-xs font-semibold">Создать аккаунт</button>
           </div>
           <button type="button" onclick="sendCloudMagicLink()" class="w-full py-2 rounded-xl bg-white border border-[#76624A]/25 text-[#241F1B] text-xs font-semibold">Отправить ссылку входа на почту</button>
         </div>
@@ -510,11 +532,7 @@
       </section>
 
       <section class="glass rounded-2xl p-4 space-y-2.5 border border-[#9C4D2A]/25">
-        <h3 class="text-xs font-bold uppercase tracking-wider text-[#9C4D2A]">Резервная копия и сброс</h3>
-        <div class="grid grid-cols-2 gap-2">
-          <button type="button" onclick="exportRosaStateToJson()" class="py-2.5 px-3 rounded-xl bg-white border border-[#76624A]/25 text-[#241F1B] text-xs font-semibold">⬇ Экспорт JSON</button>
-          <button type="button" onclick="triggerImportRosaJson()" class="py-2.5 px-3 rounded-xl bg-white border border-[#76624A]/25 text-[#241F1B] text-xs font-semibold">⬆ Импорт JSON</button>
-        </div>
+        <h3 class="text-xs font-bold uppercase tracking-wider text-[#9C4D2A]">Сброс</h3>
         <button type="button" onclick="resetSettingsOnly()" class="w-full py-2.5 px-3 rounded-xl bg-[#EFE7DB] text-[#241F1B] text-xs font-semibold text-left">↺ Сбросить настройки и фильтры</button>
         <button type="button" onclick="resetAllMvpData()" class="w-full py-2.5 px-3 rounded-xl bg-[#F7E5DC] text-[#9C4D2A] text-xs font-semibold text-left">🗑 Сбросить данные к исходным</button>
       </section>
@@ -544,6 +562,8 @@
     anonKey: ''
   };
 
+  const DEFAULT_DAILY_LIMIT = 5;
+
   function getLocalTodayISO() {
     const now = new Date();
     const y = now.getFullYear();
@@ -571,6 +591,13 @@
     calm: 'Спокойный'
   };
 
+  const REPEAT_LABELS = {
+    none: 'Без повтора',
+    daily: 'Ежедневно',
+    weekly: 'Еженедельно',
+    monthly: 'Ежемесячно'
+  };
+
   const RESCHEDULE_REASONS = [
     { id: 'no_time', label: 'Не хватило времени' },
     { id: 'priority_shift', label: 'Изменился приоритет' },
@@ -589,9 +616,8 @@
     backlogCategoryFilter: 'all',
     backlogStatusFilter: 'active',
     havenDirectionFilter: 'all',
+    havenShowCompleted: false,
     weekOffset: 0,
-    approvedPlanDays: {},
-    weeklyOutcomes: [],
     settings: {
       modules: { focus: true, events: true, habits: true, haven: true }
     },
@@ -636,6 +662,7 @@
       backlogCategoryFilter: src.backlogCategoryFilter || 'all',
       backlogStatusFilter: src.backlogStatusFilter || 'active',
       havenDirectionFilter: src.havenDirectionFilter || 'all',
+      havenShowCompleted: Boolean(src.havenShowCompleted),
       weekOffset: Number.isFinite(Number(src.weekOffset)) ? Number(src.weekOffset) : 0,
       settings: {
         ...base.settings,
@@ -660,6 +687,8 @@
   let modalSelectedTaxonomyId = 'cat_work';
   let modalSubtaskOrder = 'any';
   let modalSubtasks = [];
+  let taxonomyMode = 'category';
+  let editingTaxonomyId = null;
   let pendingRescheduleTaskId = null;
   let pendingRescheduleTargetDate = null;
   let selectedRescheduleReasonId = 'no_time';
@@ -670,9 +699,7 @@
   function loadLocalState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        return normalizeLoadedState(JSON.parse(raw));
-      }
+      if (raw) return normalizeLoadedState(JSON.parse(raw));
     } catch (e) {}
     return JSON.parse(JSON.stringify(defaultState));
   }
@@ -682,13 +709,139 @@
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch (e) {}
-
     if (!skipCloudQueue) {
       try {
         localStorage.setItem(PENDING_SYNC_KEY, '1');
       } catch (e) {}
       scheduleCloudSync();
     }
+  }
+
+  function parseISO(iso) {
+    const parts = String(iso || TODAY_ISO).split('-').map(Number);
+    if (parts.length !== 3 || parts.some(n => !Number.isFinite(n))) return new Date();
+    return new Date(parts[0], parts[1] - 1, parts[2]);
+  }
+
+  function toISO(dateObj) {
+    return `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, '0')}-${String(dateObj.getDate()).padStart(2, '0')}`;
+  }
+
+  function addDaysISO(iso, days) {
+    const d = parseISO(iso);
+    d.setDate(d.getDate() + days);
+    return toISO(d);
+  }
+
+  function getUpcomingWeekdayISO(baseIso, targetDayOfWeek) {
+    const d = parseISO(baseIso);
+    const diff = (targetDayOfWeek - d.getDay() + 7) % 7 || 7;
+    d.setDate(d.getDate() + diff);
+    return toISO(d);
+  }
+
+  function formatShortRuDate(iso) {
+    if (!iso) return 'Без даты';
+    if (iso === TODAY_ISO) return 'Сегодня';
+    if (iso === addDaysISO(TODAY_ISO, 1)) return 'Завтра';
+    const d = parseISO(iso);
+    const months = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+    return `${d.getDate()} ${months[d.getMonth()]}`;
+  }
+
+  function formatFullRuDate(iso) {
+    const d = parseISO(iso);
+    const weekdays = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
+    const months = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+    return `${weekdays[d.getDay()]}, ${d.getDate()} ${months[d.getMonth()]}`;
+  }
+
+  function daysUntil(targetIso) {
+    return Math.max(0, Math.ceil((parseISO(targetIso) - parseISO(TODAY_ISO)) / 86400000));
+  }
+
+  function pluralDays(n) {
+    const m10 = n % 10;
+    const m100 = n % 100;
+    if (m10 === 1 && m100 !== 11) return 'день';
+    if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return 'дня';
+    return 'дней';
+  }
+
+  function normalizeText(str) {
+    return (str || '').toLowerCase().replace(/ё/g, 'е').replace(/[^a-zа-я0-9\s]/gi, ' ').replace(/\s+/g, ' ').trim();
+  }
+
+  function isTaskCompleted(t) {
+    return Boolean(t && (t.status === 'completed' || t.completedAt));
+  }
+
+  function getMonthlyTaskNorm() {
+    const windowStartIso = addDaysISO(TODAY_ISO, -30);
+    const completedLast30 = state.tasks.filter(t => {
+      if (t.bucket !== 'tasks' || !isTaskCompleted(t)) return false;
+      const refDate = t.completedAt || t.dueDate || t.createdAt;
+      return refDate && refDate >= windowStartIso && refDate <= TODAY_ISO;
+    });
+
+    if (completedLast30.length === 0) {
+      return {
+        dailyNorm: DEFAULT_DAILY_LIMIT,
+        weeklyNorm: DEFAULT_DAILY_LIMIT * 7,
+        basedOnStats: false,
+        completedCount: 0
+      };
+    }
+
+    const activeDays = new Set(
+      completedLast30.map(t => t.completedAt || t.dueDate || t.createdAt).filter(Boolean)
+    );
+    const denom = Math.max(1, activeDays.size);
+    const avgPerDay = completedLast30.length / denom;
+    const dailyNorm = Math.max(1, Math.min(20, Math.round(avgPerDay)));
+
+    return {
+      dailyNorm,
+      weeklyNorm: dailyNorm * 7,
+      basedOnStats: true,
+      completedCount: completedLast30.length
+    };
+  }
+
+  function warnIfNormExceeded(targetIso, weekTasksCount = null) {
+    const norm = getMonthlyTaskNorm();
+    if (!targetIso) return;
+    const dayCount = state.tasks.filter(t => t.bucket === 'tasks' && t.dueDate === targetIso).length;
+    if (dayCount > norm.dailyNorm) {
+      showToast(`Внимание: на ${formatShortRuDate(targetIso)} уже ${dayCount} задач при норме ${norm.dailyNorm}/день`);
+      return;
+    }
+    if (typeof weekTasksCount === 'number' && weekTasksCount > norm.weeklyNorm) {
+      showToast(`Внимание: на неделе ${weekTasksCount} задач при норме ${norm.weeklyNorm}/нед`);
+    }
+  }
+
+  function showToast(text, allowUndo = false) {
+    const banner = document.getElementById('toastBanner');
+    document.getElementById('toastText').textContent = text;
+    document.getElementById('toastUndoBtn').classList.toggle('hidden', !allowUndo);
+    banner.classList.remove('hidden');
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => banner.classList.add('hidden'), allowUndo ? 4500 : 3000);
+  }
+
+  function saveUndoSnapshot() {
+    undoSnapshot = JSON.stringify(state);
+  }
+
+  function undoLastAction() {
+    if (!undoSnapshot) return;
+    state = normalizeLoadedState(JSON.parse(undoSnapshot));
+    undoSnapshot = null;
+    document.getElementById('toastBanner').classList.add('hidden');
+    persistState();
+    renderApp();
+    showToast('Изменения отменены');
   }
 
   /* ==================== ИМЯ ПОЛЬЗОВАТЕЛЯ ==================== */
@@ -728,7 +881,112 @@
     showToast('Приветствие без имени', true);
   }
 
-  /* ==================== ОБЛАЧНАЯ СИНХРОНИЗАЦИЯ (SUPABASE) ==================== */
+  /* ==================== КАТЕГОРИИ И НАПРАВЛЕНИЯ ==================== */
+  function openTaxonomyModal(mode) {
+    taxonomyMode = mode === 'direction' ? 'direction' : 'category';
+    document.getElementById('taxonomyModalTitle').textContent = taxonomyMode === 'direction' ? 'Направления «Тихой гавани»' : 'Категории задач';
+    resetTaxonomyForm();
+    renderTaxonomyModalList();
+    document.getElementById('taxonomyModal').classList.add('open');
+  }
+
+  function closeTaxonomyModal() {
+    editingTaxonomyId = null;
+    document.getElementById('taxonomyModal').classList.remove('open');
+    if (document.getElementById('taskModal').classList.contains('open')) {
+      syncTaskModalUI();
+    }
+    renderApp();
+  }
+
+  function resetTaxonomyForm() {
+    editingTaxonomyId = null;
+    document.getElementById('taxonomyFormHeading').textContent = taxonomyMode === 'direction' ? 'Добавить направление' : 'Добавить категорию';
+    document.getElementById('taxEmojiInput').value = taxonomyMode === 'direction' ? '🌱' : '📌';
+    document.getElementById('taxNameInput').value = '';
+    document.getElementById('taxCancelEditBtn').classList.add('hidden');
+  }
+
+  function startEditTaxonomyItem(id) {
+    const list = taxonomyMode === 'direction' ? state.ideaDirections : state.categories;
+    const item = list.find(x => x.id === id);
+    if (!item) return;
+    editingTaxonomyId = item.id;
+    document.getElementById('taxonomyFormHeading').textContent = 'Изменить элемент';
+    document.getElementById('taxEmojiInput').value = item.emoji || '📌';
+    document.getElementById('taxNameInput').value = item.name || '';
+    document.getElementById('taxCancelEditBtn').classList.remove('hidden');
+  }
+
+  function saveTaxonomyItem() {
+    const name = document.getElementById('taxNameInput').value.trim();
+    const emoji = document.getElementById('taxEmojiInput').value.trim() || (taxonomyMode === 'direction' ? '🌱' : '📌');
+    if (!name) {
+      showToast('Введите название');
+      return;
+    }
+    saveUndoSnapshot();
+    const list = taxonomyMode === 'direction' ? state.ideaDirections : state.categories;
+
+    if (editingTaxonomyId) {
+      const idx = list.findIndex(x => x.id === editingTaxonomyId);
+      if (idx !== -1) list[idx] = { ...list[idx], name, emoji };
+      showToast('Обновлено', true);
+    } else {
+      const prefix = taxonomyMode === 'direction' ? 'dir_' : 'cat_';
+      const newItem = { id: prefix + Date.now(), name, emoji };
+      list.push(newItem);
+      modalSelectedTaxonomyId = newItem.id;
+      showToast('Добавлено', true);
+    }
+
+    persistState();
+    resetTaxonomyForm();
+    renderTaxonomyModalList();
+  }
+
+  function deleteTaxonomyItem(id) {
+    const list = taxonomyMode === 'direction' ? state.ideaDirections : state.categories;
+    if (list.length <= 1) {
+      showToast('Должен остаться хотя бы один вариант');
+      return;
+    }
+    saveUndoSnapshot();
+    if (taxonomyMode === 'direction') {
+      state.ideaDirections = state.ideaDirections.filter(x => x.id !== id);
+      const fallback = state.ideaDirections[0]?.id || '';
+      state.tasks.forEach(t => { if (t.directionId === id) t.directionId = fallback; });
+      if (state.havenDirectionFilter === id) state.havenDirectionFilter = 'all';
+      if (modalSelectedTaxonomyId === id) modalSelectedTaxonomyId = fallback;
+    } else {
+      state.categories = state.categories.filter(x => x.id !== id);
+      const fallback = state.categories[0]?.id || '';
+      state.tasks.forEach(t => { if (t.categoryId === id) t.categoryId = fallback; });
+      if (state.backlogCategoryFilter === id) state.backlogCategoryFilter = 'all';
+      if (modalSelectedTaxonomyId === id) modalSelectedTaxonomyId = fallback;
+    }
+    persistState();
+    renderTaxonomyModalList();
+    showToast('Удалено', true);
+  }
+
+  function renderTaxonomyModalList() {
+    const list = taxonomyMode === 'direction' ? state.ideaDirections : state.categories;
+    document.getElementById('taxonomyItemsList').innerHTML = list.map(item => `
+      <div class="glass rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="text-lg shrink-0">${item.emoji}</span>
+          <span class="text-xs font-bold text-[#241F1B] truncate">${item.name}</span>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="startEditTaxonomyItem('${item.id}')" class="px-2.5 py-1 rounded-lg bg-[#EFE7DB] text-[#241F1B] text-[11px] font-semibold">Изменить</button>
+          <button type="button" onclick="deleteTaxonomyItem('${item.id}')" class="px-2.5 py-1 rounded-lg bg-[#F7E5DC] text-[#9C4D2A] text-[11px] font-semibold">Удалить</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  /* ==================== ОБЛАКО (SUPABASE) ==================== */
   function getCloudConfig() {
     try {
       const saved = JSON.parse(localStorage.getItem(CLOUD_CFG_KEY) || '{}');
@@ -757,21 +1015,16 @@
       supabaseClient = window.supabase.createClient(cfg.url, cfg.anonKey, {
         auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
       });
-
       const { data } = await supabaseClient.auth.getSession();
       cloudUser = data?.session?.user || null;
 
       supabaseClient.auth.onAuthStateChange((_event, session) => {
         cloudUser = session?.user || null;
         updateSyncBadge();
-        if (cloudUser) {
-          pullAndMergeCloudState();
-        }
+        if (cloudUser) pullAndMergeCloudState();
       });
 
-      if (cloudUser) {
-        await pullAndMergeCloudState();
-      }
+      if (cloudUser) await pullAndMergeCloudState();
     } catch (e) {}
     updateSyncBadge();
   }
@@ -844,19 +1097,17 @@
   function scheduleCloudSync() {
     if (!supabaseClient || !cloudUser) return;
     clearTimeout(cloudSyncTimer);
-    cloudSyncTimer = setTimeout(() => {
-      pushStateToCloud();
-    }, 600);
+    cloudSyncTimer = setTimeout(() => { pushStateToCloud(); }, 600);
   }
 
   async function syncStateNow(pullFirst = false) {
     if (!supabaseClient || !cloudUser) {
-      showToast('Сначала войдите в аккаунт облака');
+      showToast('Сначала войдите в аккаунт');
       return;
     }
     if (pullFirst) await pullAndMergeCloudState();
     await pushStateToCloud();
-    showToast('Синхронизировано с облаком ✓');
+    showToast('Синхронизировано ✓');
   }
 
   async function signInOrSignUpCloud(mode) {
@@ -865,14 +1116,19 @@
     const email = document.getElementById('cloudEmailInput').value.trim();
     const password = document.getElementById('cloudPasswordInput').value;
 
-    if (!url || !key || !email || !password) {
-      showToast('Укажите URL, ключ, email и пароль');
+    if (!url || !key) {
+      showToast('Сначала укажите Project URL и anon key из Supabase');
       return;
     }
+    if (!email || !password) {
+      showToast('Введите email и пароль (или используйте вход по ссылке)');
+      return;
+    }
+
     saveCloudConfig(url, key);
     await initSupabaseClient();
     if (!supabaseClient) {
-      showToast('Не удалось инициализировать клиент Supabase');
+      showToast('Проверьте корректность URL и ключа Supabase');
       return;
     }
 
@@ -881,14 +1137,14 @@
       : await supabaseClient.auth.signInWithPassword({ email, password });
 
     if (res.error) {
-      showToast(res.error.message || 'Ошибка входа');
+      showToast(res.error.message || 'Ошибка авторизации');
       return;
     }
     cloudUser = res.data?.user || res.data?.session?.user || null;
     if (cloudUser) {
       await pullAndMergeCloudState();
       renderSettingsModalContent();
-      showToast(mode === 'signup' ? 'Аккаунт создан и подключён ✓' : 'Вход выполнен ✓');
+      showToast(mode === 'signup' ? 'Аккаунт создан и привязан ✓' : 'Вход выполнен ✓');
     } else {
       showToast('Проверьте почту для подтверждения аккаунта');
     }
@@ -899,7 +1155,7 @@
     const key = document.getElementById('cloudKeyInput').value.trim();
     const email = document.getElementById('cloudEmailInput').value.trim();
     if (!url || !key || !email) {
-      showToast('Укажите URL, ключ и email');
+      showToast('Укажите Project URL, anon key и email');
       return;
     }
     saveCloudConfig(url, key);
@@ -910,7 +1166,7 @@
       options: { emailRedirectTo: window.location.href.split('#')[0] }
     });
     if (error) showToast(error.message || 'Ошибка отправки ссылки');
-    else showToast('Ссылка для входа отправлена на email');
+    else showToast('Ссылка для входа отправлена на почту');
   }
 
   async function signOutCloud() {
@@ -918,140 +1174,7 @@
     cloudUser = null;
     updateSyncBadge();
     renderSettingsModalContent();
-    showToast('Вы вышли из облачного аккаунта');
-  }
-
-  function exportRosaStateToJson() {
-    const payload = {
-      schema: 'rosa-prod-backup',
-      version: 1,
-      exportedAt: new Date().toISOString(),
-      data: state
-    };
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `rosa-backup-${TODAY_ISO}.json`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-    showToast('Резервная копия JSON сохранена');
-  }
-
-  function triggerImportRosaJson() {
-    const input = document.createElement('input');
-    input.type = 'file';
-    input.accept = 'application/json,.json';
-    input.onchange = event => {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = e => {
-        try {
-          const parsed = JSON.parse(String(e.target?.result || ''));
-          const incoming = parsed && parsed.data && typeof parsed.data === 'object' ? parsed.data : parsed;
-          if (!incoming || !Array.isArray(incoming.tasks)) {
-            throw new Error('Файл не содержит корректный список задач');
-          }
-          saveUndoSnapshot();
-          state = normalizeLoadedState(incoming);
-          persistState();
-          renderSettingsModalContent();
-          renderApp();
-          showToast(`Импортировано записей: ${state.tasks.length}`, true);
-        } catch (err) {
-          showToast(err.message || 'Ошибка чтения JSON');
-        }
-      };
-      reader.readAsText(file, 'utf-8');
-    };
-    input.click();
-  }
-
-  function parseISO(iso) {
-    const parts = String(iso || TODAY_ISO).split('-').map(Number);
-    if (parts.length !== 3 || parts.some(n => !Number.isFinite(n))) {
-      return new Date();
-    }
-    return new Date(parts[0], parts[1] - 1, parts[2]);
-  }
-
-  function toISO(dateObj) {
-    return `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, '0')}-${String(dateObj.getDate()).padStart(2, '0')}`;
-  }
-
-  function addDaysISO(iso, days) {
-    const d = parseISO(iso);
-    d.setDate(d.getDate() + days);
-    return toISO(d);
-  }
-
-  function getUpcomingWeekdayISO(baseIso, targetDayOfWeek) {
-    const d = parseISO(baseIso);
-    const diff = (targetDayOfWeek - d.getDay() + 7) % 7 || 7;
-    d.setDate(d.getDate() + diff);
-    return toISO(d);
-  }
-
-  function formatShortRuDate(iso) {
-    if (!iso) return 'Без даты';
-    if (iso === TODAY_ISO) return 'Сегодня';
-    if (iso === addDaysISO(TODAY_ISO, 1)) return 'Завтра';
-    const d = parseISO(iso);
-    const months = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
-    return `${d.getDate()} ${months[d.getMonth()]}`;
-  }
-
-  function formatFullRuDate(iso) {
-    const d = parseISO(iso);
-    const weekdays = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
-    const months = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
-    return `${weekdays[d.getDay()]}, ${d.getDate()} ${months[d.getMonth()]}`;
-  }
-
-  function daysUntil(targetIso) {
-    return Math.max(0, Math.ceil((parseISO(targetIso) - parseISO(TODAY_ISO)) / 86400000));
-  }
-
-  function pluralDays(n) {
-    const m10 = n % 10;
-    const m100 = n % 100;
-    if (m10 === 1 && m100 !== 11) return 'день';
-    if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return 'дня';
-    return 'дней';
-  }
-
-  function normalizeText(str) {
-    return (str || '').toLowerCase().replace(/ё/g, 'е').replace(/[^a-zа-я0-9\s]/gi, ' ').replace(/\s+/g, ' ').trim();
-  }
-
-  function isTaskCompleted(t) {
-    return t && t.status === 'completed';
-  }
-
-  function showToast(text, allowUndo = false) {
-    const banner = document.getElementById('toastBanner');
-    document.getElementById('toastText').textContent = text;
-    document.getElementById('toastUndoBtn').classList.toggle('hidden', !allowUndo);
-    banner.classList.remove('hidden');
-    clearTimeout(window._toastTimer);
-    window._toastTimer = setTimeout(() => banner.classList.add('hidden'), allowUndo ? 4500 : 2600);
-  }
-
-  function saveUndoSnapshot() {
-    undoSnapshot = JSON.stringify(state);
-  }
-
-  function undoLastAction() {
-    if (!undoSnapshot) return;
-    state = normalizeLoadedState(JSON.parse(undoSnapshot));
-    undoSnapshot = null;
-    document.getElementById('toastBanner').classList.add('hidden');
-    persistState();
-    renderApp();
-    showToast('Изменения отменены');
+    showToast('Вы вышли из аккаунта');
   }
 
   function resetSettingsOnly() {
@@ -1065,6 +1188,7 @@
     state.backlogStatusFilter = 'active';
     state.searchQuery = '';
     state.havenDirectionFilter = 'all';
+    state.havenShowCompleted = false;
     persistState();
     renderSettingsModalContent();
     renderApp();
@@ -1081,9 +1205,10 @@
     renderSettingsModalContent();
     renderApp();
     closeSettingsModal();
-    showToast('Данные сброшены к чистому старту', true);
+    showToast('Данные сброшены к исходным', true);
   }
 
+  /* ==================== РЕНДЕР ==================== */
   function switchTab(tab) {
     state.activeTab = tab;
     persistState(true);
@@ -1099,7 +1224,7 @@
     updateSyncBadge();
 
     document.getElementById('headerActions').innerHTML = `
-      <button onclick="openCreateTaskModal()" title="Новая запись" class="h-10 px-3 rounded-2xl bg-[#4F6B51] text-white flex items-center justify-center gap-1 text-xs font-bold shadow-sm">
+      <button onclick="openCreateTaskModal()" title="Новая запись" class="h-10 px-3.5 rounded-2xl bg-[#4F6B51] text-white flex items-center justify-center gap-1.5 text-xs font-bold shadow-sm">
         <span>+</span>
         <span>Добавить</span>
       </button>
@@ -1155,12 +1280,19 @@
     `;
   }
 
+  function getRepeatText(task) {
+    if (!task.repeat || task.repeat === 'none') return '';
+    if (task.repeat === 'custom') return task.customRepeat ? `↻ ${task.customRepeat}` : '↻ Свой повтор';
+    return `↻ ${REPEAT_LABELS[task.repeat] || task.repeat}`;
+  }
+
   function renderTaskCard(task) {
     const done = isTaskCompleted(task);
     const cat = state.categories.find(c => c.id === task.categoryId);
     const dir = state.ideaDirections.find(d => d.id === task.directionId);
     const reschedCount = task.rescheduleCount || 0;
     const nextIso = addDaysISO(task.dueDate || TODAY_ISO, 1);
+    const repeatLabel = getRepeatText(task);
 
     const subtasksHtml = task.subtasks && task.subtasks.length > 0 ? `
       <div class="mt-2.5 pt-2 border-t border-[#76624A]/15 space-y-1.5" onclick="event.stopPropagation()">
@@ -1178,21 +1310,21 @@
     ` : '';
 
     return `
-      <div onclick="openEditTaskModal('${task.id}')" class="glass glass-interactive rounded-[22px] p-3.5 cursor-pointer ${done ? 'opacity-70' : ''}">
+      <div onclick="openEditTaskModal('${task.id}')" class="glass glass-interactive rounded-[22px] p-3.5 cursor-pointer ${done ? 'opacity-75' : ''}">
         <div class="flex items-start gap-3">
           <div class="pt-0.5">${renderBloomCheckbox(done, `toggleTaskCompleted('${task.id}')`)}</div>
           <div class="flex-1 min-w-0">
             <div class="flex items-start justify-between gap-2">
               <h4 class="text-sm font-bold leading-snug ${done ? 'line-through text-[#655B50]' : 'text-[#241F1B]'}">${task.title}</h4>
-              <span class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full ${task.priority === 'high' ? 'bg-[#F7E5DC] text-[#9C4D2A]' : 'bg-[#EFE7DB] text-[#4E4439]'}">${PRIORITY_LABELS[task.priority] || 'Обычный'}</span>
+              ${task.bucket === 'tasks' ? `<span class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full ${task.priority === 'high' ? 'bg-[#F7E5DC] text-[#9C4D2A]' : 'bg-[#EFE7DB] text-[#4E4439]'}">${PRIORITY_LABELS[task.priority] || 'Обычный'}</span>` : ''}
             </div>
             ${task.description ? `<p class="text-xs text-[#655B50] mt-1">${task.description}</p>` : ''}
-            ${task.nextStep && !done ? `<p class="text-[11px] text-[#3B573D] font-semibold mt-1.5">→ ${task.nextStep}</p>` : ''}
             <div class="flex flex-wrap items-center gap-1.5 mt-2">
-              <span class="text-[10.5px] font-semibold px-2 py-0.5 rounded-lg bg-[#EFE7DB] text-[#4E4439]">${STATUS_LABELS[task.status] || 'Новая'}</span>
+              <span class="text-[10.5px] font-semibold px-2 py-0.5 rounded-lg bg-[#EFE7DB] text-[#4E4439]">${done ? 'Завершена' : (STATUS_LABELS[task.status] || 'Новая')}</span>
               ${cat ? `<span class="text-[10.5px] px-2 py-0.5 rounded-lg bg-white border border-[#76624A]/18">${cat.emoji} ${cat.name}</span>` : ''}
               ${dir ? `<span class="text-[10.5px] px-2 py-0.5 rounded-lg bg-[#F7E5DC] text-[#9C4D2A]">${dir.emoji} ${dir.name}</span>` : ''}
               ${task.dueDate ? `<span class="text-[10.5px] px-2 py-0.5 rounded-lg bg-white border border-[#76624A]/18">📅 ${formatShortRuDate(task.dueDate)}${task.dueTime ? ` · ${task.dueTime}` : ''}</span>` : ''}
+              ${repeatLabel ? `<span class="text-[10.5px] px-2 py-0.5 rounded-lg bg-[#E2ECE2] text-[#3B573D]">${repeatLabel}</span>` : ''}
               ${reschedCount > 0 ? `<span class="text-[10.5px] px-2 py-0.5 rounded-lg bg-[#F8EED8] text-[#6E4B16]">↻ ${reschedCount}</span>` : ''}
               ${task.isErrand ? `<span class="text-[10.5px] px-2 py-0.5 rounded-lg bg-[#F8EED8] text-[#6E4B16]">📍 По пути</span>` : ''}
             </div>
@@ -1254,9 +1386,12 @@
 
     let focusHtml = '';
     if (mods.focus) {
-      const candidates = state.tasks.filter(t => t.bucket === 'tasks' && !isTaskCompleted(t));
-      const fTask = state.tasks.find(t => t.id === state.focusTaskId && t.bucket === 'tasks' && !isTaskCompleted(t)) || candidates[0];
+      const candidates = state.tasks.filter(t => t.bucket === 'tasks');
+      const fTask = state.tasks.find(t => t.id === state.focusTaskId && t.bucket === 'tasks')
+        || candidates.find(t => !isTaskCompleted(t))
+        || candidates[0];
       if (fTask) {
+        const fDone = isTaskCompleted(fTask);
         focusHtml = `
           <section class="rounded-[24px] p-4 bg-gradient-to-br from-[#EDE2D0] to-[#DECAA9] border border-[#76624A]/25">
             <div class="flex items-center justify-between mb-2">
@@ -1264,10 +1399,10 @@
               <button onclick="cycleFocusTask()" class="text-[11px] font-semibold px-2.5 py-1 rounded-xl bg-white/85 text-[#241F1B]">Сменить ↻</button>
             </div>
             <div class="flex items-start gap-3">
-              ${renderBloomCheckbox(isTaskCompleted(fTask), `toggleTaskCompleted('${fTask.id}')`)}
-              <div onclick="openEditTaskModal('${fTask.id}')" class="flex-1 cursor-pointer">
-                <h3 class="serif-title text-2xl font-bold text-[#241F1B] leading-snug">${fTask.title}</h3>
-                ${fTask.nextStep ? `<p class="text-xs text-[#3B573D] font-semibold mt-1">→ ${fTask.nextStep}</p>` : ''}
+              ${renderBloomCheckbox(fDone, `toggleTaskCompleted('${fTask.id}')`)}
+              <div onclick="openEditTaskModal('${fTask.id}')" class="flex-1 cursor-pointer min-w-0">
+                <h3 class="serif-title text-2xl font-bold leading-snug ${fDone ? 'line-through text-[#655B50]' : 'text-[#241F1B]'}">${fTask.title}</h3>
+                <p class="text-[11px] font-semibold text-[#3B573D] mt-1">${fDone ? 'Выполнено ✦ — можно вернуть или сменить фокус' : 'Главная задача на сегодня'}</p>
               </div>
             </div>
           </section>
@@ -1287,7 +1422,7 @@
             <div class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1">
               ${state.events.map(ev => {
                 const left = daysUntil(ev.date);
-                return `<div class="glass shrink-0 w-[136px] rounded-2xl p-3"><div class="text-lg">${ev.emoji}</div><div class="serif-title text-2xl font-bold text-[#241F1B] mt-1">${left} <span class="font-sans text-xs font-semibold text-[#655B50]">${pluralDays(left)}</span></div><p class="text-xs font-semibold text-[#4E4439] truncate">${ev.title}</p></div>`;
+                return `<div class="glass shrink-0 w-[148px] rounded-2xl p-3"><div class="text-lg">${ev.emoji}</div><div class="serif-title text-2xl font-bold text-[#241F1B] mt-1">${left} <span class="font-sans text-xs font-semibold text-[#655B50]">${pluralDays(left)}</span></div><p class="text-xs font-semibold text-[#4E4439] truncate">${ev.title}</p></div>`;
               }).join('')}
             </div>
           ` : `<p class="text-xs text-[#655B50]">Событий пока нет. Нажмите «+ Событие», чтобы добавить отсчёт.</p>`}
@@ -1300,7 +1435,7 @@
       habitsHtml = `
         <section class="space-y-2">
           <span class="text-[11px] font-bold uppercase tracking-wider text-[#655B50]">Привычки</span>
-          <div class="grid grid-cols-2 gap-2.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
             ${state.habits.map(h => `
               <div onclick="toggleHabitToday('${h.id}')" class="glass glass-interactive rounded-2xl p-3 flex items-center gap-2.5 cursor-pointer ${h.doneToday ? 'bg-[#E2ECE2]/90 border-[#4F6B51]/40' : ''}">
                 <div class="w-9 h-9 rounded-full flex items-center justify-center text-base shrink-0 ${h.doneToday ? 'bg-[#4F6B51] text-white' : 'bg-white border border-dashed border-[#76624A]/40'}">${h.doneToday ? '✦' : h.emoji}</div>
@@ -1321,8 +1456,16 @@
       const rest = state.tasks.filter(t => t.bucket === 'tasks' && !isTaskCompleted(t) && t.dueDate !== TODAY_ISO).slice(0, 3);
       list = [...todayTasks, ...rest];
     }
-    if (state.dayMode === 'haven') list = state.tasks.filter(t => t.bucket === 'haven' && !isTaskCompleted(t));
-    if (state.dayMode === 'errand') list = state.tasks.filter(t => t.bucket === 'tasks' && !isTaskCompleted(t) && t.isErrand);
+    if (state.dayMode === 'haven') {
+      list = state.tasks.filter(t => t.bucket === 'haven' && (!isTaskCompleted(t) || t.completedAt === TODAY_ISO));
+    }
+    if (state.dayMode === 'errand') {
+      list = state.tasks.filter(t => t.bucket === 'tasks' && !isTaskCompleted(t) && t.isErrand);
+    }
+
+    const completedHavenToday = state.dayMode !== 'haven'
+      ? state.tasks.filter(t => t.bucket === 'haven' && isTaskCompleted(t) && t.completedAt === TODAY_ISO)
+      : [];
 
     const tasksHtml = `
       <section class="space-y-2.5">
@@ -1337,6 +1480,12 @@
           actionLabel: '+ Создать запись',
           onActionExpr: `openCreateTaskModal('${state.dayMode === 'haven' ? '' : TODAY_ISO}', '${state.dayMode === 'haven' ? 'haven' : 'tasks'}')`
         })}
+        ${completedHavenToday.length > 0 ? `
+          <div class="pt-2 space-y-2">
+            <h4 class="text-[11px] font-bold uppercase tracking-wider text-[#3B573D]">Выполнено из «Тихой гавани» сегодня (${completedHavenToday.length})</h4>
+            ${completedHavenToday.map(renderTaskCard).join('')}
+          </div>
+        ` : ''}
       </section>
     `;
 
@@ -1344,53 +1493,69 @@
   }
 
   function renderQuietHavenTab() {
-    const ideas = state.tasks.filter(t => t.bucket === 'haven' && !isTaskCompleted(t));
-    const filtered = ideas.filter(i => state.havenDirectionFilter === 'all' || i.directionId === state.havenDirectionFilter);
+    const allHaven = state.tasks.filter(t => t.bucket === 'haven');
+    const activeIdeas = allHaven.filter(t => !isTaskCompleted(t));
+    const completedIdeas = allHaven.filter(t => isTaskCompleted(t));
+    const sourceList = state.havenShowCompleted ? completedIdeas : activeIdeas;
+    const filtered = sourceList.filter(i => state.havenDirectionFilter === 'all' || i.directionId === state.havenDirectionFilter);
 
     return `
       <section class="space-y-3.5">
         <div class="rounded-[24px] p-4 bg-gradient-to-br from-[#E2ECE2] to-[#EFE8DC] border border-[#76624A]/25">
-          <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
             <div>
               <span class="text-[10.5px] font-bold uppercase tracking-wider text-[#3B573D]">Без дедлайна</span>
               <h2 class="serif-title text-[26px] font-bold text-[#241F1B] leading-tight">Тихая гавань</h2>
             </div>
-            <button onclick="openCreateTaskModal('', 'haven')" class="px-3 py-1.5 rounded-xl bg-[#4F6B51] text-white text-xs font-semibold shadow-sm">+ Идея</button>
+            <div class="flex items-center gap-2">
+              <button onclick="openTaxonomyModal('direction')" class="px-3 py-1.5 rounded-xl bg-white/85 border border-[#76624A]/20 text-[#241F1B] text-xs font-semibold">✎ Направления</button>
+              <button onclick="openCreateTaskModal('', 'haven')" class="px-3 py-1.5 rounded-xl bg-[#4F6B51] text-white text-xs font-semibold shadow-sm">+ Идея</button>
+            </div>
           </div>
-          <p class="text-xs text-[#4E4439] mt-1">Задачи и идеи без жёстких сроков. Берите на сегодня, когда есть настроение и ресурс.</p>
+          <p class="text-xs text-[#4E4439] mt-1">Задачи и идеи без жёстких сроков. Выполненные записи сохраняются в истории гавани и в «Сегодня».</p>
         </div>
 
-        <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
-          <button onclick="state.havenDirectionFilter='all'; renderApp();" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold ${state.havenDirectionFilter === 'all' ? 'bg-[#4F6B51] text-white' : 'glass text-[#4E4439]'}">Все (${ideas.length})</button>
-          ${state.ideaDirections.map(dir => {
-            const cnt = ideas.filter(i => i.directionId === dir.id).length;
-            return `<button onclick="state.havenDirectionFilter='${dir.id}'; renderApp();" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold ${state.havenDirectionFilter === dir.id ? 'bg-[#B86E4B] text-white' : 'glass text-[#4E4439]'}">${dir.emoji} ${dir.name} (${cnt})</button>`;
-          }).join('')}
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+            <button onclick="state.havenDirectionFilter='all'; renderApp();" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold ${state.havenDirectionFilter === 'all' ? 'bg-[#4F6B51] text-white' : 'glass text-[#4E4439]'}">Все (${sourceList.length})</button>
+            ${state.ideaDirections.map(dir => {
+              const cnt = sourceList.filter(i => i.directionId === dir.id).length;
+              return `<button onclick="state.havenDirectionFilter='${dir.id}'; renderApp();" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold ${state.havenDirectionFilter === dir.id ? 'bg-[#B86E4B] text-white' : 'glass text-[#4E4439]'}">${dir.emoji} ${dir.name} (${cnt})</button>`;
+            }).join('')}
+          </div>
+          <div class="flex rounded-xl bg-[#EFE7DB] p-0.5 text-xs font-semibold shrink-0">
+            <button onclick="state.havenShowCompleted=false; renderApp();" class="px-2.5 py-1 rounded-lg ${!state.havenShowCompleted ? 'bg-white text-[#241F1B] font-bold shadow-sm' : 'text-[#655B50]'}">Активные (${activeIdeas.length})</button>
+            <button onclick="state.havenShowCompleted=true; renderApp();" class="px-2.5 py-1 rounded-lg ${state.havenShowCompleted ? 'bg-white text-[#241F1B] font-bold shadow-sm' : 'text-[#655B50]'}">Выполненные (${completedIdeas.length})</button>
+          </div>
         </div>
 
-        <div class="space-y-2.5">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
           ${filtered.length > 0 ? filtered.map(idea => {
             const dir = state.ideaDirections.find(d => d.id === idea.directionId);
+            const done = isTaskCompleted(idea);
             return `
-              <div onclick="openEditTaskModal('${idea.id}')" class="glass glass-interactive rounded-[22px] p-4 space-y-2.5 cursor-pointer">
+              <div onclick="openEditTaskModal('${idea.id}')" class="glass glass-interactive rounded-[22px] p-4 space-y-2.5 cursor-pointer flex flex-col justify-between ${done ? 'opacity-80' : ''}">
                 <div>
-                  ${dir ? `<span class="inline-block text-[10.5px] font-semibold px-2.5 py-0.5 rounded-lg bg-[#F7E5DC] text-[#9C4D2A] mb-1.5">${dir.emoji} ${dir.name}</span>` : ''}
-                  <h3 class="text-sm font-bold text-[#241F1B]">${idea.title}</h3>
+                  <div class="flex items-center justify-between gap-2 mb-1.5">
+                    ${dir ? `<span class="inline-block text-[10.5px] font-semibold px-2.5 py-0.5 rounded-lg bg-[#F7E5DC] text-[#9C4D2A]">${dir.emoji} ${dir.name}</span>` : '<span></span>'}
+                    ${done ? `<span class="text-[10.5px] font-bold px-2 py-0.5 rounded-lg bg-[#E2ECE2] text-[#3B573D]">Выполнено</span>` : ''}
+                  </div>
+                  <h3 class="text-sm font-bold ${done ? 'line-through text-[#655B50]' : 'text-[#241F1B]'}">${idea.title}</h3>
                   ${idea.description ? `<p class="text-xs text-[#655B50] mt-1">${idea.description}</p>` : ''}
                 </div>
-                <div class="flex items-center justify-between pt-1 border-t border-[#76624A]/15" onclick="event.stopPropagation()">
-                  <button onclick="moveHavenIdeaToToday('${idea.id}')" class="text-xs font-semibold text-[#3B573D] px-3 py-1.5 rounded-xl bg-[#E2ECE2]">☀️ Взять на сегодня</button>
-                  <button onclick="toggleTaskCompleted('${idea.id}')" class="text-[11px] font-medium text-[#655B50]">Завершить ✦</button>
+                <div class="flex items-center justify-between pt-2 border-t border-[#76624A]/15" onclick="event.stopPropagation()">
+                  ${!done ? `<button onclick="moveHavenIdeaToToday('${idea.id}')" class="text-xs font-semibold text-[#3B573D] px-3 py-1.5 rounded-xl bg-[#E2ECE2]">☀️ Взять на сегодня</button>` : `<span></span>`}
+                  <button onclick="toggleTaskCompleted('${idea.id}')" class="text-[11px] font-semibold text-[#4E4439] px-2.5 py-1 rounded-lg bg-[#EFE7DB]">${done ? 'Вернуть в активные' : 'Завершить ✦'}</button>
                 </div>
               </div>
             `;
-          }).join('') : renderEmptyStateCard({
+          }).join('') : `<div class="md:col-span-2">${renderEmptyStateCard({
             icon: '🌿',
-            title: 'В «Тихой гавани» пока пусто',
-            subtitle: 'Сохраните сюда идею или задачу без срока, чтобы вернуться к ней позже.',
-            actionLabel: '+ Добавить идею',
+            title: state.havenShowCompleted ? 'Выполненных записей пока нет' : 'В «Тихой гавани» пока пусто',
+            subtitle: state.havenShowCompleted ? 'Отмеченные идеи появятся здесь и в разделе «Сегодня».' : 'Сохраните сюда идею или задачу без срока, чтобы вернуться к ней позже.',
+            actionLabel: state.havenShowCompleted ? '' : '+ Добавить идею',
             onActionExpr: "openCreateTaskModal('', 'haven')"
-          })}
+          })}</div>`}
         </div>
       </section>
     `;
@@ -1404,17 +1569,17 @@
       const statusOk = state.backlogStatusFilter === 'all'
         ? true
         : state.backlogStatusFilter === 'completed'
-          ? t.status === 'completed'
-          : t.status !== 'completed';
+          ? isTaskCompleted(t)
+          : !isTaskCompleted(t);
       const searchOk = !q || normalizeText(t.title).includes(q) || normalizeText(t.description || '').includes(q);
       return catOk && statusOk && searchOk;
     });
 
     return `
       <section class="space-y-3">
-        <div class="flex items-center justify-between">
+        <div class="flex items-center justify-between gap-2">
           <h2 class="serif-title text-2xl font-bold text-[#241F1B]">Все задачи</h2>
-          <button onclick="openCreateTaskModal('${TODAY_ISO}', 'tasks')" class="text-xs font-bold text-[#4F6B51]">+ Новая</button>
+          <button onclick="openTaxonomyModal('category')" class="text-xs font-bold text-[#4F6B51]">✎ Категории</button>
         </div>
         <input id="backlogSearchInput" type="text" value="${state.searchQuery.replace(/"/g, '&quot;')}" oninput="handleSearchInput(this)" placeholder="Поиск по задачам..." class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-[#76624A]/25 text-xs text-[#241F1B]" />
         <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
@@ -1426,14 +1591,14 @@
           <button onclick="state.backlogStatusFilter='completed'; renderApp();" class="px-2.5 py-1 rounded-lg ${state.backlogStatusFilter === 'completed' ? 'bg-[#EFE7DB] text-[#241F1B] font-bold' : 'text-[#655B50]'}">Завершённые</button>
           <button onclick="state.backlogStatusFilter='all'; renderApp();" class="px-2.5 py-1 rounded-lg ${state.backlogStatusFilter === 'all' ? 'bg-[#EFE7DB] text-[#241F1B] font-bold' : 'text-[#655B50]'}">Все</button>
         </div>
-        <div class="space-y-2.5">
-          ${filtered.length > 0 ? filtered.map(renderTaskCard).join('') : renderEmptyStateCard({
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+          ${filtered.length > 0 ? filtered.map(renderTaskCard).join('') : `<div class="md:col-span-2">${renderEmptyStateCard({
             icon: '🔎',
             title: 'Задач не найдено',
             subtitle: 'Измените условия поиска или создайте новую задачу.',
             actionLabel: '+ Создать задачу',
             onActionExpr: `openCreateTaskModal('${TODAY_ISO}', 'tasks')`
-          })}
+          })}</div>`}
         </div>
       </section>
     `;
@@ -1457,17 +1622,44 @@
     monday.setDate(start.getDate() - diff + (state.weekOffset || 0) * 7);
     const names = ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота', 'Воскресенье'];
 
-    const daysHtml = Array.from({ length: 7 }, (_, i) => {
+    const norm = getMonthlyTaskNorm();
+    const weekDays = Array.from({ length: 7 }, (_, i) => {
       const d = new Date(monday);
       d.setDate(monday.getDate() + i);
       const iso = toISO(d);
       const list = state.tasks.filter(t => t.bucket === 'tasks' && t.dueDate === iso);
+      return { iso, dayName: names[i], list };
+    });
+
+    const weekTotalCount = weekDays.reduce((acc, item) => acc + item.list.length, 0);
+    const weekOverNorm = weekTotalCount > norm.weeklyNorm;
+
+    const normCardHtml = `
+      <section class="glass rounded-[24px] p-4 space-y-2 border ${weekOverNorm ? 'border-[#B86E4B]/50' : 'border-[#76624A]/20'}">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-[#655B50]">Норма задач по статистике</span>
+          <span class="text-xs font-bold ${weekOverNorm ? 'text-[#9C4D2A]' : 'text-[#3B573D]'}">На неделе: ${weekTotalCount} / ${norm.weeklyNorm}</span>
+        </div>
+        <div class="flex items-center justify-between gap-3 flex-wrap text-xs">
+          <span class="font-semibold text-[#241F1B]">Норма на день: <strong>${norm.dailyNorm}</strong> · Норма на неделю: <strong>${norm.weeklyNorm}</strong></span>
+          <span class="text-[11px] text-[#655B50]">${norm.basedOnStats ? `Расчёт за 30 дн. (выполнено: ${norm.completedCount})` : 'Базовый лимит: 5 задач/день (нет статистики)'}</span>
+        </div>
+        ${weekOverNorm ? `<p class="text-[11px] font-semibold text-[#9C4D2A]">Превышена недельная норма (${weekTotalCount} из ${norm.weeklyNorm}). Добавление не ограничено.</p>` : ''}
+      </section>
+    `;
+
+    const daysHtml = weekDays.map(({ iso, dayName, list }) => {
+      const overDay = list.length > norm.dailyNorm;
       return `
-        <div class="glass rounded-2xl p-3.5 space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-[#241F1B]">${names[i]}, ${formatShortRuDate(iso)}</span>
+        <div class="glass rounded-2xl p-3.5 space-y-2 border ${overDay ? 'border-[#B86E4B]/45' : 'border-[#76624A]/20'}">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs font-bold text-[#241F1B]">${dayName}, ${formatShortRuDate(iso)}</span>
+              <span class="text-[10.5px] font-bold px-2 py-0.5 rounded-full ${overDay ? 'bg-[#F7E5DC] text-[#9C4D2A]' : 'bg-[#EFE7DB] text-[#4E4439]'}">${list.length} / ${norm.dailyNorm}</span>
+            </div>
             <button onclick="openCreateTaskModal('${iso}', 'tasks')" class="text-[11px] font-semibold text-[#4F6B51]">+ Задача</button>
           </div>
+          ${overDay ? `<p class="text-[10.5px] font-semibold text-[#9C4D2A]">Превышена дневная норма (${list.length} из ${norm.dailyNorm})</p>` : ''}
           ${list.length > 0 ? list.map(t => `
             <div onclick="openEditTaskModal('${t.id}')" class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white border border-[#76624A]/15 cursor-pointer">
               <span class="text-xs font-medium truncate ${isTaskCompleted(t) ? 'line-through text-[#655B50]' : 'text-[#241F1B]'}">${t.title}</span>
@@ -1484,7 +1676,8 @@
         <h2 class="serif-title text-xl font-bold text-[#241F1B]">Недельный план</h2>
         <button onclick="state.weekOffset=(state.weekOffset||0)+1; renderApp();" class="px-3 py-1.5 rounded-xl bg-white border border-[#76624A]/20 text-xs font-semibold">Неделя →</button>
       </section>
-      <div class="space-y-2.5">${daysHtml}</div>
+      ${normCardHtml}
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">${daysHtml}</div>
     `;
   }
 
@@ -1494,10 +1687,12 @@
     if (!idea) return;
     idea.bucket = 'tasks';
     idea.dueDate = TODAY_ISO;
+    idea.completedAt = '';
     idea.status = 'planned';
     idea.categoryId = state.categories[0]?.id || 'cat_personal';
     persistState();
     renderApp();
+    warnIfNormExceeded(TODAY_ISO);
     showToast('Перенесено в задачи на сегодня', true);
   }
 
@@ -1505,10 +1700,12 @@
     saveUndoSnapshot();
     const t = state.tasks.find(x => x.id === id);
     if (!t) return;
-    t.status = isTaskCompleted(t) ? 'planned' : 'completed';
+    const nowDone = !isTaskCompleted(t);
+    t.status = nowDone ? 'completed' : 'planned';
+    t.completedAt = nowDone ? TODAY_ISO : '';
     persistState();
     renderApp();
-    showToast(isTaskCompleted(t) ? 'Отмечено как выполненное ✦' : 'Возвращено в работу', true);
+    showToast(nowDone ? 'Отмечено как выполненное ✦' : 'Возвращено в работу', true);
   }
 
   function toggleSubtaskDone(taskId, subId) {
@@ -1522,7 +1719,7 @@
   }
 
   function cycleFocusTask() {
-    const c = state.tasks.filter(t => t.bucket === 'tasks' && !isTaskCompleted(t));
+    const c = state.tasks.filter(t => t.bucket === 'tasks');
     if (c.length === 0) return;
     const idx = c.findIndex(t => t.id === state.focusTaskId);
     state.focusTaskId = c[(idx + 1) % c.length].id;
@@ -1573,6 +1770,7 @@
       task.rescheduleCount = 1;
       persistState();
       renderApp();
+      warnIfNormExceeded(targetIso);
       showToast(`Перенесено на ${formatShortRuDate(targetIso)}`, true);
     } else {
       pendingRescheduleTaskId = task.id;
@@ -1613,11 +1811,17 @@
     persistState();
     closeRescheduleModal();
     renderApp();
+    warnIfNormExceeded(targetIso);
     showToast(`Перенесено на ${formatShortRuDate(targetIso)} · ${reasonText}`, true);
   }
 
   function closeRescheduleModal() {
     document.getElementById('rescheduleModal').classList.remove('open');
+  }
+
+  function toggleCustomRepeatInput() {
+    const val = document.getElementById('taskRepeatInput').value;
+    document.getElementById('customRepeatBox').classList.toggle('hidden', val !== 'custom');
   }
 
   function openCreateTaskModal(defaultDate = TODAY_ISO, defaultBucket = null) {
@@ -1631,12 +1835,13 @@
     document.getElementById('taskModalTitle').textContent = modalBucket === 'haven' ? 'Новая идея в гавань' : 'Новая задача';
     document.getElementById('taskTitleInput').value = '';
     document.getElementById('taskDescInput').value = '';
-    document.getElementById('taskNextStepInput').value = '';
     document.getElementById('taskDateInput').value = modalBucket === 'haven' ? '' : defaultDate;
     document.getElementById('taskTimeInput').value = '';
     document.getElementById('taskPriorityInput').value = modalBucket === 'haven' ? 'calm' : 'normal';
     document.getElementById('taskStatusInput').value = defaultDate ? 'planned' : 'new';
     document.getElementById('taskRepeatInput').value = 'none';
+    document.getElementById('customRepeatInput').value = '';
+    document.getElementById('customRepeatBox').classList.add('hidden');
     document.getElementById('errandToggle').classList.remove('active');
     document.getElementById('duplicateWarningBox').classList.add('hidden');
     document.getElementById('deleteTaskBtn').classList.add('hidden');
@@ -1655,12 +1860,13 @@
     document.getElementById('taskModalTitle').textContent = 'Редактирование';
     document.getElementById('taskTitleInput').value = t.title;
     document.getElementById('taskDescInput').value = t.description || '';
-    document.getElementById('taskNextStepInput').value = t.nextStep || '';
     document.getElementById('taskDateInput').value = t.dueDate || '';
     document.getElementById('taskTimeInput').value = t.dueTime || '';
     document.getElementById('taskPriorityInput').value = t.priority || 'normal';
     document.getElementById('taskStatusInput').value = t.status || 'new';
     document.getElementById('taskRepeatInput').value = t.repeat || 'none';
+    document.getElementById('customRepeatInput').value = t.customRepeat || '';
+    document.getElementById('customRepeatBox').classList.toggle('hidden', (t.repeat || 'none') !== 'custom');
     document.getElementById('errandToggle').classList.toggle('active', !!t.isErrand);
     document.getElementById('deleteTaskBtn').classList.remove('hidden');
     checkDuplicateTasks(t.title);
@@ -1702,6 +1908,9 @@
     document.getElementById('taxonomyLabel').textContent = isHaven ? 'Направление' : 'Категория';
 
     const items = isHaven ? state.ideaDirections : state.categories;
+    if (!items.some(i => i.id === modalSelectedTaxonomyId)) {
+      modalSelectedTaxonomyId = items[0]?.id || '';
+    }
     document.getElementById('taxonomyPills').innerHTML = items.map(item => `
       <button type="button" onclick="modalSelectedTaxonomyId='${item.id}'; syncTaskModalUI();" class="px-3 py-1.5 rounded-xl text-xs font-semibold border ${modalSelectedTaxonomyId === item.id ? 'bg-[#241F1B] text-white border-transparent' : 'bg-white text-[#4E4439] border-[#76624A]/20'}">${item.emoji} ${item.name}</button>
     `).join('');
@@ -1745,18 +1954,23 @@
     }
     saveUndoSnapshot();
 
+    const repeatVal = modalBucket === 'haven' ? 'none' : document.getElementById('taskRepeatInput').value;
+    const statusVal = modalBucket === 'haven' ? 'new' : document.getElementById('taskStatusInput').value;
+    const dueDateVal = modalBucket === 'haven' ? '' : document.getElementById('taskDateInput').value;
+
     const payload = {
       title,
       description: document.getElementById('taskDescInput').value.trim(),
-      nextStep: document.getElementById('taskNextStepInput').value.trim(),
       bucket: modalBucket,
       categoryId: modalBucket === 'tasks' ? modalSelectedTaxonomyId : '',
       directionId: modalBucket === 'haven' ? modalSelectedTaxonomyId : '',
-      dueDate: modalBucket === 'haven' ? '' : document.getElementById('taskDateInput').value,
+      dueDate: dueDateVal,
       dueTime: modalBucket === 'haven' ? '' : document.getElementById('taskTimeInput').value,
       priority: modalBucket === 'haven' ? 'calm' : document.getElementById('taskPriorityInput').value,
-      status: modalBucket === 'haven' ? 'new' : document.getElementById('taskStatusInput').value,
-      repeat: modalBucket === 'haven' ? 'none' : document.getElementById('taskRepeatInput').value,
+      status: statusVal,
+      completedAt: statusVal === 'completed' ? (editingTaskId ? (state.tasks.find(x => x.id === editingTaskId)?.completedAt || TODAY_ISO) : TODAY_ISO) : '',
+      repeat: repeatVal,
+      customRepeat: repeatVal === 'custom' ? document.getElementById('customRepeatInput').value.trim() : '',
       isErrand: document.getElementById('errandToggle').classList.contains('active'),
       subtaskOrder: modalSubtaskOrder,
       subtasks: modalSubtasks
@@ -1782,6 +1996,9 @@
     persistState();
     closeTaskModal();
     renderApp();
+    if (payload.bucket === 'tasks' && payload.dueDate) {
+      warnIfNormExceeded(payload.dueDate);
+    }
   }
 
   function deleteEditingTask() {
