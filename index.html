@@ -1,0 +1,1769 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+	<title>be1.ru</title>
+</head>
+<body>
+<p>&lt;!DOCTYPE html&gt;<br />
+&lt;html lang=&quot;ru&quot;&gt;<br />
+&lt;head&gt;<br />
+&nbsp; &lt;meta charset=&quot;UTF-8&quot; /&gt;<br />
+&nbsp; &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover&quot; /&gt;<br />
+&nbsp; &lt;meta name=&quot;theme-color&quot; content=&quot;#F3ECE0&quot; /&gt;<br />
+&nbsp; &lt;meta name=&quot;apple-mobile-web-app-capable&quot; content=&quot;yes&quot; /&gt;<br />
+&nbsp; &lt;meta name=&quot;apple-mobile-web-app-status-bar-style&quot; content=&quot;default&quot; /&gt;<br />
+&nbsp; &lt;meta name=&quot;apple-mobile-web-app-title&quot; content=&quot;РОСА&quot; /&gt;<br />
+&nbsp; &lt;title&gt;РОСА &mdash; Спокойный планировщик дня&lt;/title&gt;<br />
+&nbsp; &lt;link rel=&quot;manifest&quot; href=&quot;./manifest.json&quot; /&gt;<br />
+&nbsp; &lt;link rel=&quot;apple-touch-icon&quot; href=&quot;./icon-180.png&quot; /&gt;<br />
+&nbsp; &lt;script src=&quot;https://cdn.tailwindcss.com&quot;&gt;&lt;/script&gt;<br />
+&nbsp; &lt;script src=&quot;https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2&quot;&gt;&lt;/script&gt;<br />
+&nbsp; &lt;link rel=&quot;preconnect&quot; href=&quot;https://fonts.googleapis.com&quot;&gt;<br />
+&nbsp; &lt;link rel=&quot;preconnect&quot; href=&quot;https://fonts.gstatic.com&quot; crossorigin&gt;<br />
+&nbsp; &lt;link href=&quot;https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap&quot; rel=&quot;stylesheet&quot;&gt;<br />
+&nbsp; &lt;style&gt;<br />
+&nbsp; &nbsp; :root {<br />
+&nbsp; &nbsp; &nbsp; --bg-sand: #F3ECE0;<br />
+&nbsp; &nbsp; &nbsp; --glass-card: rgba(255, 253, 249, 0.88);<br />
+&nbsp; &nbsp; &nbsp; --glass-card-hover: rgba(255, 254, 251, 0.97);<br />
+&nbsp; &nbsp; &nbsp; --glass-strong: rgba(255, 253, 250, 0.98);<br />
+&nbsp; &nbsp; &nbsp; --border-soft: rgba(118, 98, 74, 0.2);<br />
+&nbsp; &nbsp; &nbsp; --border-strong: rgba(118, 98, 74, 0.34);<br />
+&nbsp; &nbsp; &nbsp; --text-main: #241F1B;<br />
+&nbsp; &nbsp; &nbsp; --text-muted: #655B50;<br />
+&nbsp; &nbsp; &nbsp; --sage: #4F6B51;<br />
+&nbsp; &nbsp; &nbsp; --terracotta: #B86E4B;<br />
+&nbsp; &nbsp; &nbsp; --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);<br />
+&nbsp; &nbsp; &nbsp; --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);<br />
+&nbsp; &nbsp; }</p>
+
+<p>&nbsp; &nbsp; * {<br />
+&nbsp; &nbsp; &nbsp; box-sizing: border-box;<br />
+&nbsp; &nbsp; &nbsp; -webkit-tap-highlight-color: transparent;<br />
+&nbsp; &nbsp; }</p>
+
+<p>&nbsp; &nbsp; body {<br />
+&nbsp; &nbsp; &nbsp; margin: 0;<br />
+&nbsp; &nbsp; &nbsp; font-family: &#39;Plus Jakarta Sans&#39;, -apple-system, BlinkMacSystemFont, sans-serif;<br />
+&nbsp; &nbsp; &nbsp; background:<br />
+&nbsp; &nbsp; &nbsp; &nbsp; radial-gradient(circle at 12% 8%, #FCF8F2 0%, transparent 48%),<br />
+&nbsp; &nbsp; &nbsp; &nbsp; radial-gradient(circle at 88% 18%, #E9DEC9 0%, transparent 52%),<br />
+&nbsp; &nbsp; &nbsp; &nbsp; linear-gradient(165deg, #F5EFE6 0%, #EAE0D0 58%, #DFD1BC 100%);<br />
+&nbsp; &nbsp; &nbsp; color: var(--text-main);<br />
+&nbsp; &nbsp; &nbsp; min-height: 100vh;<br />
+&nbsp; &nbsp; &nbsp; display: flex;<br />
+&nbsp; &nbsp; &nbsp; justify-content: center;<br />
+&nbsp; &nbsp; &nbsp; align-items: flex-start;<br />
+&nbsp; &nbsp; }</p>
+
+<p>&nbsp; &nbsp; .serif-title {<br />
+&nbsp; &nbsp; &nbsp; font-family: &#39;Cormorant Garamond&#39;, Georgia, serif;<br />
+&nbsp; &nbsp; &nbsp; letter-spacing: -0.02em;<br />
+&nbsp; &nbsp; }</p>
+
+<p>&nbsp; &nbsp; .app-shell {<br />
+&nbsp; &nbsp; &nbsp; width: 100%;<br />
+&nbsp; &nbsp; &nbsp; max-width: 480px;<br />
+&nbsp; &nbsp; &nbsp; min-height: 100vh;<br />
+&nbsp; &nbsp; &nbsp; background: linear-gradient(180deg, rgba(250, 246, 239, 0.97) 0%, rgba(242, 234, 222, 0.99) 100%);<br />
+&nbsp; &nbsp; &nbsp; position: relative;<br />
+&nbsp; &nbsp; &nbsp; padding-top: env(safe-area-inset-top, 0px);<br />
+&nbsp; &nbsp; &nbsp; padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px));<br />
+&nbsp; &nbsp; &nbsp; box-shadow: 0 26px 64px rgba(54, 41, 28, 0.16);<br />
+&nbsp; &nbsp; &nbsp; overflow-x: hidden;<br />
+&nbsp; &nbsp; }</p>
+
+<p>&nbsp; &nbsp; @media (min-width: 540px) {<br />
+&nbsp; &nbsp; &nbsp; body { padding: 20px 12px; }<br />
+&nbsp; &nbsp; &nbsp; .app-shell {<br />
+&nbsp; &nbsp; &nbsp; &nbsp; min-height: 860px;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; border-radius: 38px;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; border: 1px solid rgba(255, 255, 255, 0.85);<br />
+&nbsp; &nbsp; &nbsp; }<br />
+&nbsp; &nbsp; }</p>
+
+<p>&nbsp; &nbsp; .glass {<br />
+&nbsp; &nbsp; &nbsp; background: var(--glass-card);<br />
+&nbsp; &nbsp; &nbsp; backdrop-filter: blur(14px);<br />
+&nbsp; &nbsp; &nbsp; -webkit-backdrop-filter: blur(14px);<br />
+&nbsp; &nbsp; &nbsp; border: 1px solid var(--border-soft);<br />
+&nbsp; &nbsp; &nbsp; box-shadow: 0 6px 20px rgba(68, 53, 37, 0.055);<br />
+&nbsp; &nbsp; &nbsp; transition: transform 0.22s var(--ease-smooth), background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.22s ease;<br />
+&nbsp; &nbsp; }</p>
+
+<p>&nbsp; &nbsp; .glass-interactive:hover {<br />
+&nbsp; &nbsp; &nbsp; background: var(--glass-card-hover);<br />
+&nbsp; &nbsp; &nbsp; border-color: var(--border-strong);<br />
+&nbsp; &nbsp; &nbsp; transform: translateY(-1.5px);<br />
+&nbsp; &nbsp; &nbsp; box-shadow: 0 10px 26px rgba(68, 53, 37, 0.085);<br />
+&nbsp; &nbsp; }</p>
+
+<p>&nbsp; &nbsp; .glass-interactive:active { transform: scale(0.986); }</p>
+
+<p>&nbsp; &nbsp; .glass-strong {<br />
+&nbsp; &nbsp; &nbsp; background: var(--glass-strong);<br />
+&nbsp; &nbsp; &nbsp; backdrop-filter: blur(20px);<br />
+&nbsp; &nbsp; &nbsp; -webkit-backdrop-filter: blur(20px);<br />
+&nbsp; &nbsp; &nbsp; border: 1px solid var(--border-strong);<br />
+&nbsp; &nbsp; &nbsp; box-shadow: 0 14px 34px rgba(58, 45, 31, 0.11);<br />
+&nbsp; &nbsp; }</p>
+
+<p>&nbsp; &nbsp; .no-scrollbar::-webkit-scrollbar { display: none; }<br />
+&nbsp; &nbsp; .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }</p>
+
+<p>&nbsp; &nbsp; @keyframes cardEnter {<br />
+&nbsp; &nbsp; &nbsp; from { opacity: 0; transform: translateY(8px); }<br />
+&nbsp; &nbsp; &nbsp; to { opacity: 1; transform: translateY(0); }<br />
+&nbsp; &nbsp; }</p>
+
+<p>&nbsp; &nbsp; .tab-enter &gt; * { animation: cardEnter 0.26s var(--ease-smooth) both; }</p>
+
+<p>&nbsp; &nbsp; .bloom-btn {<br />
+&nbsp; &nbsp; &nbsp; width: 32px;<br />
+&nbsp; &nbsp; &nbsp; height: 32px;<br />
+&nbsp; &nbsp; &nbsp; border-radius: 999px;<br />
+&nbsp; &nbsp; &nbsp; border: 1.75px solid rgba(101, 91, 80, 0.48);<br />
+&nbsp; &nbsp; &nbsp; background: rgba(255, 255, 255, 0.9);<br />
+&nbsp; &nbsp; &nbsp; display: inline-flex;<br />
+&nbsp; &nbsp; &nbsp; align-items: center;<br />
+&nbsp; &nbsp; &nbsp; justify-content: center;<br />
+&nbsp; &nbsp; &nbsp; cursor: pointer;<br />
+&nbsp; &nbsp; &nbsp; transition: all 0.34s var(--ease-spring);<br />
+&nbsp; &nbsp; &nbsp; flex-shrink: 0;<br />
+&nbsp; &nbsp; }</p>
+
+<p>&nbsp; &nbsp; .bloom-btn.completed {<br />
+&nbsp; &nbsp; &nbsp; background: linear-gradient(135deg, #5E7D60 0%, #456147 100%);<br />
+&nbsp; &nbsp; &nbsp; border-color: transparent;<br />
+&nbsp; &nbsp; &nbsp; box-shadow: 0 5px 14px rgba(69, 97, 71, 0.35);<br />
+&nbsp; &nbsp; }</p>
+
+<p>&nbsp; &nbsp; .bloom-petal {<br />
+&nbsp; &nbsp; &nbsp; transform: scale(0) rotate(-40deg);<br />
+&nbsp; &nbsp; &nbsp; opacity: 0;<br />
+&nbsp; &nbsp; &nbsp; transition: all 0.4s var(--ease-spring);<br />
+&nbsp; &nbsp; }</p>
+
+<p>&nbsp; &nbsp; .bloom-btn.completed .bloom-petal {<br />
+&nbsp; &nbsp; &nbsp; transform: scale(1) rotate(0deg);<br />
+&nbsp; &nbsp; &nbsp; opacity: 1;<br />
+&nbsp; &nbsp; }</p>
+
+<p>&nbsp; &nbsp; .toggle-pill {<br />
+&nbsp; &nbsp; &nbsp; width: 48px;<br />
+&nbsp; &nbsp; &nbsp; height: 28px;<br />
+&nbsp; &nbsp; &nbsp; border-radius: 999px;<br />
+&nbsp; &nbsp; &nbsp; background: rgba(101, 91, 80, 0.28);<br />
+&nbsp; &nbsp; &nbsp; position: relative;<br />
+&nbsp; &nbsp; &nbsp; transition: background 0.24s ease;<br />
+&nbsp; &nbsp; &nbsp; cursor: pointer;<br />
+&nbsp; &nbsp; &nbsp; flex-shrink: 0;<br />
+&nbsp; &nbsp; }<br />
+&nbsp; &nbsp; .toggle-pill.active { background: var(--sage); }<br />
+&nbsp; &nbsp; .toggle-pill::after {<br />
+&nbsp; &nbsp; &nbsp; content: &#39;&#39;;<br />
+&nbsp; &nbsp; &nbsp; position: absolute;<br />
+&nbsp; &nbsp; &nbsp; top: 3px;<br />
+&nbsp; &nbsp; &nbsp; left: 3px;<br />
+&nbsp; &nbsp; &nbsp; width: 22px;<br />
+&nbsp; &nbsp; &nbsp; height: 22px;<br />
+&nbsp; &nbsp; &nbsp; border-radius: 50%;<br />
+&nbsp; &nbsp; &nbsp; background: #FFFFFF;<br />
+&nbsp; &nbsp; &nbsp; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);<br />
+&nbsp; &nbsp; &nbsp; transition: transform 0.26s var(--ease-spring);<br />
+&nbsp; &nbsp; }<br />
+&nbsp; &nbsp; .toggle-pill.active::after { transform: translateX(20px); }</p>
+
+<p>&nbsp; &nbsp; .modal-backdrop {<br />
+&nbsp; &nbsp; &nbsp; position: fixed;<br />
+&nbsp; &nbsp; &nbsp; inset: 0;<br />
+&nbsp; &nbsp; &nbsp; background: rgba(34, 27, 20, 0.48);<br />
+&nbsp; &nbsp; &nbsp; backdrop-filter: blur(7px);<br />
+&nbsp; &nbsp; &nbsp; z-index: 60;<br />
+&nbsp; &nbsp; &nbsp; display: flex;<br />
+&nbsp; &nbsp; &nbsp; justify-content: center;<br />
+&nbsp; &nbsp; &nbsp; align-items: flex-end;<br />
+&nbsp; &nbsp; &nbsp; opacity: 0;<br />
+&nbsp; &nbsp; &nbsp; pointer-events: none;<br />
+&nbsp; &nbsp; &nbsp; transition: opacity 0.24s ease;<br />
+&nbsp; &nbsp; }</p>
+
+<p>&nbsp; &nbsp; @media (min-width: 540px) {<br />
+&nbsp; &nbsp; &nbsp; .modal-backdrop { align-items: center; padding: 16px; }<br />
+&nbsp; &nbsp; }</p>
+
+<p>&nbsp; &nbsp; .modal-backdrop.open { opacity: 1; pointer-events: auto; }</p>
+
+<p>&nbsp; &nbsp; .modal-sheet {<br />
+&nbsp; &nbsp; &nbsp; width: 100%;<br />
+&nbsp; &nbsp; &nbsp; max-width: 480px;<br />
+&nbsp; &nbsp; &nbsp; max-height: 90vh;<br />
+&nbsp; &nbsp; &nbsp; overflow-y: auto;<br />
+&nbsp; &nbsp; &nbsp; background: #FCF8F2;<br />
+&nbsp; &nbsp; &nbsp; border: 1px solid var(--border-soft);<br />
+&nbsp; &nbsp; &nbsp; border-radius: 30px 30px 0 0;<br />
+&nbsp; &nbsp; &nbsp; padding: 22px 20px calc(28px + env(safe-area-inset-bottom, 0px));<br />
+&nbsp; &nbsp; &nbsp; box-shadow: 0 -14px 44px rgba(34, 27, 20, 0.2);<br />
+&nbsp; &nbsp; &nbsp; transform: translateY(22px);<br />
+&nbsp; &nbsp; &nbsp; transition: transform 0.3s var(--ease-smooth);<br />
+&nbsp; &nbsp; }</p>
+
+<p>&nbsp; &nbsp; @media (min-width: 540px) {<br />
+&nbsp; &nbsp; &nbsp; .modal-sheet { border-radius: 30px; }<br />
+&nbsp; &nbsp; }</p>
+
+<p>&nbsp; &nbsp; .modal-backdrop.open .modal-sheet { transform: translateY(0); }</p>
+
+<p>&nbsp; &nbsp; .bottom-nav {<br />
+&nbsp; &nbsp; &nbsp; position: fixed;<br />
+&nbsp; &nbsp; &nbsp; bottom: 0;<br />
+&nbsp; &nbsp; &nbsp; width: 100%;<br />
+&nbsp; &nbsp; &nbsp; max-width: 480px;<br />
+&nbsp; &nbsp; &nbsp; z-index: 40;<br />
+&nbsp; &nbsp; &nbsp; background: rgba(252, 248, 242, 0.95);<br />
+&nbsp; &nbsp; &nbsp; backdrop-filter: blur(20px);<br />
+&nbsp; &nbsp; &nbsp; -webkit-backdrop-filter: blur(20px);<br />
+&nbsp; &nbsp; &nbsp; border-top: 1px solid var(--border-soft);<br />
+&nbsp; &nbsp; &nbsp; padding: 8px 10px calc(12px + env(safe-area-inset-bottom, 0px));<br />
+&nbsp; &nbsp; }</p>
+
+<p>&nbsp; &nbsp; @media (min-width: 540px) {<br />
+&nbsp; &nbsp; &nbsp; .bottom-nav {<br />
+&nbsp; &nbsp; &nbsp; &nbsp; bottom: 20px;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; border-radius: 0 0 38px 38px;<br />
+&nbsp; &nbsp; &nbsp; }<br />
+&nbsp; &nbsp; }</p>
+
+<p>&nbsp; &nbsp; .nav-item {<br />
+&nbsp; &nbsp; &nbsp; display: flex;<br />
+&nbsp; &nbsp; &nbsp; flex-direction: column;<br />
+&nbsp; &nbsp; &nbsp; align-items: center;<br />
+&nbsp; &nbsp; &nbsp; justify-content: center;<br />
+&nbsp; &nbsp; &nbsp; gap: 3px;<br />
+&nbsp; &nbsp; &nbsp; font-size: 10.5px;<br />
+&nbsp; &nbsp; &nbsp; font-weight: 600;<br />
+&nbsp; &nbsp; &nbsp; color: var(--text-muted);<br />
+&nbsp; &nbsp; &nbsp; padding: 6px 2px;<br />
+&nbsp; &nbsp; &nbsp; border-radius: 14px;<br />
+&nbsp; &nbsp; &nbsp; min-height: 44px;<br />
+&nbsp; &nbsp; &nbsp; cursor: pointer;<br />
+&nbsp; &nbsp; }<br />
+&nbsp; &nbsp; .nav-item.active {<br />
+&nbsp; &nbsp; &nbsp; color: var(--sage);<br />
+&nbsp; &nbsp; &nbsp; background: rgba(79, 107, 81, 0.09);<br />
+&nbsp; &nbsp; }</p>
+
+<p>&nbsp; &nbsp; .fab-btn {<br />
+&nbsp; &nbsp; &nbsp; width: 54px;<br />
+&nbsp; &nbsp; &nbsp; height: 54px;<br />
+&nbsp; &nbsp; &nbsp; border-radius: 18px;<br />
+&nbsp; &nbsp; &nbsp; background: linear-gradient(135deg, #5F7E61 0%, #456147 100%);<br />
+&nbsp; &nbsp; &nbsp; color: #FFFDF9;<br />
+&nbsp; &nbsp; &nbsp; display: flex;<br />
+&nbsp; &nbsp; &nbsp; align-items: center;<br />
+&nbsp; &nbsp; &nbsp; justify-content: center;<br />
+&nbsp; &nbsp; &nbsp; box-shadow: 0 12px 24px rgba(69, 97, 71, 0.36);<br />
+&nbsp; &nbsp; &nbsp; transform: translateY(-6px);<br />
+&nbsp; &nbsp; &nbsp; cursor: pointer;<br />
+&nbsp; &nbsp; &nbsp; border: 1px solid rgba(255, 255, 255, 0.35);<br />
+&nbsp; &nbsp; }<br />
+&nbsp; &lt;/style&gt;<br />
+&lt;/head&gt;<br />
+&lt;body&gt;</p>
+
+<p>&lt;div class=&quot;app-shell&quot; id=&quot;appShell&quot;&gt;<br />
+&nbsp; &lt;div id=&quot;toastBanner&quot; class=&quot;fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-[440px] hidden&quot;&gt;<br />
+&nbsp; &nbsp; &lt;div class=&quot;glass-strong rounded-2xl px-4 py-3 flex items-center justify-between gap-3&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &lt;div class=&quot;flex items-center gap-2.5 text-xs font-semibold text-[#241F1B]&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;span class=&quot;w-2.5 h-2.5 rounded-full bg-[#4F6B51] shrink-0&quot;&gt;&lt;/span&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;span id=&quot;toastText&quot;&gt;Готово&lt;/span&gt;<br />
+&nbsp; &nbsp; &nbsp; &lt;/div&gt;<br />
+&nbsp; &nbsp; &nbsp; &lt;button id=&quot;toastUndoBtn&quot; onclick=&quot;undoLastAction()&quot; class=&quot;hidden text-xs font-bold text-[#9C4D2A] px-2.5 py-1 rounded-lg bg-[#F7E5DC] shrink-0&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; Вернуть<br />
+&nbsp; &nbsp; &nbsp; &lt;/button&gt;<br />
+&nbsp; &nbsp; &lt;/div&gt;<br />
+&nbsp; &lt;/div&gt;</p>
+
+<p>&nbsp; &lt;header class=&quot;px-5 pt-5 pb-3 flex items-center justify-between gap-2&quot;&gt;<br />
+&nbsp; &nbsp; &lt;div class=&quot;min-w-0&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &lt;div class=&quot;flex items-center gap-2&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;p id=&quot;headerDateLabel&quot; class=&quot;text-[11px] uppercase tracking-[0.14em] text-[#655B50] font-bold truncate&quot;&gt;&lt;/p&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;span id=&quot;syncBadge&quot; onclick=&quot;openSettingsModal(&#39;cloud&#39;)&quot; title=&quot;Статус синхронизации&quot; class=&quot;text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EFE7DB] text-[#4E4439] cursor-pointer shrink-0&quot;&gt;Локально&lt;/span&gt;<br />
+&nbsp; &nbsp; &nbsp; &lt;/div&gt;<br />
+&nbsp; &nbsp; &nbsp; &lt;h1 id=&quot;headerGreeting&quot; class=&quot;serif-title text-[28px] font-bold text-[#241F1B] leading-tight mt-0.5 truncate&quot;&gt;Добрый день&lt;/h1&gt;<br />
+&nbsp; &nbsp; &lt;/div&gt;<br />
+&nbsp; &nbsp; &lt;div id=&quot;headerActions&quot; class=&quot;flex items-center gap-1.5 shrink-0&quot;&gt;&lt;/div&gt;<br />
+&nbsp; &lt;/header&gt;</p>
+
+<p>&nbsp; &lt;main id=&quot;mainContent&quot; class=&quot;px-5 space-y-5 tab-enter&quot;&gt;&lt;/main&gt;</p>
+
+<p>&nbsp; &lt;nav class=&quot;bottom-nav&quot;&gt;<br />
+&nbsp; &nbsp; &lt;div id=&quot;bottomNavGrid&quot; class=&quot;grid grid-cols-5 items-center gap-1&quot;&gt;&lt;/div&gt;<br />
+&nbsp; &lt;/nav&gt;<br />
+&lt;/div&gt;</p>
+
+<p>&lt;!-- Модалка задачи / идеи --&gt;<br />
+&lt;div id=&quot;taskModal&quot; class=&quot;modal-backdrop&quot; onclick=&quot;if(event.target===this) closeTaskModal()&quot;&gt;<br />
+&nbsp; &lt;div class=&quot;modal-sheet&quot;&gt;<br />
+&nbsp; &nbsp; &lt;div class=&quot;w-10 h-1 rounded-full bg-[#655B50]/30 mx-auto mb-4&quot;&gt;&lt;/div&gt;<br />
+&nbsp; &nbsp; &lt;div class=&quot;flex items-center justify-between mb-4&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &lt;h2 id=&quot;taskModalTitle&quot; class=&quot;serif-title text-2xl font-bold text-[#241F1B]&quot;&gt;Новая задача&lt;/h2&gt;<br />
+&nbsp; &nbsp; &nbsp; &lt;button onclick=&quot;closeTaskModal()&quot; class=&quot;w-9 h-9 rounded-full bg-[#EFE7DB] text-[#655B50] flex items-center justify-center text-sm font-bold&quot;&gt;✕&lt;/button&gt;<br />
+&nbsp; &nbsp; &lt;/div&gt;</p>
+
+<p>&nbsp; &nbsp; &lt;div class=&quot;space-y-3.5&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &lt;div&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;label class=&quot;block text-[11px] font-bold uppercase tracking-wider text-[#655B50] mb-1&quot;&gt;Название&lt;/label&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;input id=&quot;taskTitleInput&quot; type=&quot;text&quot; oninput=&quot;checkDuplicateTasks(this.value)&quot; placeholder=&quot;Например: Подготовить отчёт&quot; class=&quot;w-full px-3.5 py-2.5 rounded-2xl bg-white border border-[#76624A]/25 text-sm text-[#241F1B]&quot; /&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;div id=&quot;duplicateWarningBox&quot; class=&quot;hidden mt-2 rounded-2xl p-3 bg-[#E2ECF0] border border-[#4D7282]/35&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;p class=&quot;text-[11px] font-bold text-[#2C4B59] mb-1.5&quot;&gt;🔍 Найдена похожая задача:&lt;/p&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;div id=&quot;duplicateList&quot; class=&quot;space-y-1.5&quot;&gt;&lt;/div&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;/div&gt;<br />
+&nbsp; &nbsp; &nbsp; &lt;/div&gt;</p>
+
+<p>&nbsp; &nbsp; &nbsp; &lt;div&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;label class=&quot;block text-[11px] font-bold uppercase tracking-wider text-[#655B50] mb-1&quot;&gt;Описание&lt;/label&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;textarea id=&quot;taskDescInput&quot; rows=&quot;2&quot; placeholder=&quot;Контекст, ссылки, заметки...&quot; class=&quot;w-full px-3.5 py-2 rounded-2xl bg-white border border-[#76624A]/25 text-xs text-[#241F1B]&quot;&gt;&lt;/textarea&gt;<br />
+&nbsp; &nbsp; &nbsp; &lt;/div&gt;</p>
+
+<p>&nbsp; &nbsp; &nbsp; &lt;div&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;label class=&quot;block text-[11px] font-bold uppercase tracking-wider text-[#655B50] mb-1&quot;&gt;Следующий шаг&lt;/label&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;input id=&quot;taskNextStepInput&quot; type=&quot;text&quot; placeholder=&quot;Первое конкретное действие&quot; class=&quot;w-full px-3.5 py-2 rounded-xl bg-white border border-[#76624A]/25 text-xs text-[#241F1B]&quot; /&gt;<br />
+&nbsp; &nbsp; &nbsp; &lt;/div&gt;</p>
+
+<p>&nbsp; &nbsp; &nbsp; &lt;div&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;label class=&quot;block text-[11px] font-bold uppercase tracking-wider text-[#655B50] mb-1&quot;&gt;Раздел&lt;/label&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;div class=&quot;grid grid-cols-2 gap-2&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;button type=&quot;button&quot; id=&quot;bucketTasksBtn&quot; onclick=&quot;setFormBucket(&#39;tasks&#39;)&quot; class=&quot;py-2.5 px-3 rounded-xl text-xs font-semibold border transition&quot;&gt;📋 В задачи / План&lt;/button&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;button type=&quot;button&quot; id=&quot;bucketHavenBtn&quot; onclick=&quot;setFormBucket(&#39;haven&#39;)&quot; class=&quot;py-2.5 px-3 rounded-xl text-xs font-semibold border transition&quot;&gt;🌿 В &laquo;Тихую гавань&raquo;&lt;/button&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;/div&gt;<br />
+&nbsp; &nbsp; &nbsp; &lt;/div&gt;</p>
+
+<p>&nbsp; &nbsp; &nbsp; &lt;div&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;label class=&quot;block text-[11px] font-bold uppercase tracking-wider text-[#655B50] mb-1&quot; id=&quot;taxonomyLabel&quot;&gt;Категория&lt;/label&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;div id=&quot;taxonomyPills&quot; class=&quot;flex flex-wrap gap-1.5&quot;&gt;&lt;/div&gt;<br />
+&nbsp; &nbsp; &nbsp; &lt;/div&gt;</p>
+
+<p>&nbsp; &nbsp; &nbsp; &lt;div id=&quot;scheduleFieldsBlock&quot; class=&quot;grid grid-cols-2 gap-2.5&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;div&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;label class=&quot;block text-[11px] font-bold uppercase tracking-wider text-[#655B50] mb-1&quot;&gt;Дата&lt;/label&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;input id=&quot;taskDateInput&quot; type=&quot;date&quot; class=&quot;w-full px-3 py-2 rounded-xl bg-white border border-[#76624A]/25 text-xs text-[#241F1B]&quot; /&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;/div&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;div&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;label class=&quot;block text-[11px] font-bold uppercase tracking-wider text-[#655B50] mb-1&quot;&gt;Время&lt;/label&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;input id=&quot;taskTimeInput&quot; type=&quot;time&quot; class=&quot;w-full px-3 py-2 rounded-xl bg-white border border-[#76624A]/25 text-xs text-[#241F1B]&quot; /&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;/div&gt;<br />
+&nbsp; &nbsp; &nbsp; &lt;/div&gt;</p>
+
+<p>&nbsp; &nbsp; &nbsp; &lt;div id=&quot;priorityStatusBlock&quot; class=&quot;grid grid-cols-2 gap-2.5&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;div&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;label class=&quot;block text-[11px] font-bold uppercase tracking-wider text-[#655B50] mb-1&quot;&gt;Приоритет&lt;/label&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;select id=&quot;taskPriorityInput&quot; class=&quot;w-full px-3 py-2 rounded-xl bg-white border border-[#76624A]/25 text-xs text-[#241F1B]&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;option value=&quot;high&quot;&gt;Высокий&lt;/option&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;option value=&quot;normal&quot;&gt;Обычный&lt;/option&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;option value=&quot;calm&quot;&gt;Спокойный&lt;/option&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;/select&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;/div&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;div&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;label class=&quot;block text-[11px] font-bold uppercase tracking-wider text-[#655B50] mb-1&quot;&gt;Статус&lt;/label&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;select id=&quot;taskStatusInput&quot; class=&quot;w-full px-3 py-2 rounded-xl bg-white border border-[#76624A]/25 text-xs text-[#241F1B]&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;option value=&quot;new&quot;&gt;Новая&lt;/option&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;option value=&quot;planned&quot;&gt;Запланирована&lt;/option&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;option value=&quot;in_progress&quot;&gt;В работе&lt;/option&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;option value=&quot;deferred&quot;&gt;Отложена&lt;/option&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;option value=&quot;completed&quot;&gt;Завершена&lt;/option&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;/select&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;/div&gt;<br />
+&nbsp; &nbsp; &nbsp; &lt;/div&gt;</p>
+
+<p>&nbsp; &nbsp; &nbsp; &lt;div id=&quot;repeatErrandBlock&quot; class=&quot;grid grid-cols-2 gap-2.5&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;div&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;label class=&quot;block text-[11px] font-bold uppercase tracking-wider text-[#655B50] mb-1&quot;&gt;Повторяемость&lt;/label&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;select id=&quot;taskRepeatInput&quot; class=&quot;w-full px-3 py-2 rounded-xl bg-white border border-[#76624A]/25 text-xs text-[#241F1B]&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;option value=&quot;none&quot;&gt;Без повтора&lt;/option&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;option value=&quot;daily&quot;&gt;Ежедневно&lt;/option&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;option value=&quot;weekly&quot;&gt;Еженедельно&lt;/option&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;option value=&quot;monthly&quot;&gt;Ежемесячно&lt;/option&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;/select&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;/div&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;div class=&quot;flex items-end&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;div class=&quot;w-full flex items-center justify-between glass rounded-xl px-3 py-2&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;span class=&quot;text-xs font-semibold text-[#241F1B]&quot;&gt;📍 По пути&lt;/span&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;div id=&quot;errandToggle&quot; onclick=&quot;this.classList.toggle(&#39;active&#39;)&quot; class=&quot;toggle-pill&quot;&gt;&lt;/div&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;/div&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;/div&gt;<br />
+&nbsp; &nbsp; &nbsp; &lt;/div&gt;</p>
+
+<p>&nbsp; &nbsp; &nbsp; &lt;div class=&quot;glass rounded-2xl p-3.5 space-y-2.5&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;div class=&quot;flex items-center justify-between&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;span class=&quot;text-[11px] font-bold uppercase tracking-wider text-[#655B50]&quot;&gt;Подзадачи&lt;/span&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;div class=&quot;flex rounded-xl bg-[#EFE7DB] p-0.5 text-[10.5px] font-semibold&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;button type=&quot;button&quot; id=&quot;subOrderAnyBtn&quot; onclick=&quot;setSubtaskOrder(&#39;any&#39;)&quot; class=&quot;px-2 py-1 rounded-lg&quot;&gt;Свободно&lt;/button&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;button type=&quot;button&quot; id=&quot;subOrderSeqBtn&quot; onclick=&quot;setSubtaskOrder(&#39;sequential&#39;)&quot; class=&quot;px-2 py-1 rounded-lg&quot;&gt;По порядку&lt;/button&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;/div&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;/div&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;div id=&quot;modalSubtasksList&quot; class=&quot;space-y-1.5&quot;&gt;&lt;/div&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;div class=&quot;flex gap-2&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;input id=&quot;newSubtaskInput&quot; type=&quot;text&quot; onkeydown=&quot;if(event.key===&#39;Enter&#39;){event.preventDefault();addSubtaskInModal();}&quot; placeholder=&quot;Добавить шаг...&quot; class=&quot;flex-1 px-3 py-2 rounded-xl bg-white border border-[#76624A]/25 text-xs&quot; /&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;button type=&quot;button&quot; onclick=&quot;addSubtaskInModal()&quot; class=&quot;px-3 py-2 rounded-xl bg-[#4F6B51] text-white text-xs font-semibold&quot;&gt;+ Шаг&lt;/button&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;/div&gt;<br />
+&nbsp; &nbsp; &nbsp; &lt;/div&gt;</p>
+
+<p>&nbsp; &nbsp; &nbsp; &lt;div class=&quot;pt-2 flex flex-col gap-2&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;button type=&quot;button&quot; onclick=&quot;saveTaskFromModal()&quot; class=&quot;w-full py-3 rounded-2xl bg-[#4F6B51] text-white font-semibold text-sm shadow-md&quot;&gt;Сохранить&lt;/button&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;button id=&quot;deleteTaskBtn&quot; type=&quot;button&quot; onclick=&quot;deleteEditingTask()&quot; class=&quot;hidden w-full py-2.5 rounded-2xl bg-[#F7E5DC] text-[#9C4D2A] font-semibold text-xs&quot;&gt;Удалить задачу&lt;/button&gt;<br />
+&nbsp; &nbsp; &nbsp; &lt;/div&gt;<br />
+&nbsp; &nbsp; &lt;/div&gt;<br />
+&nbsp; &lt;/div&gt;<br />
+&lt;/div&gt;</p>
+
+<p>&lt;!-- Модалка повторного переноса --&gt;<br />
+&lt;div id=&quot;rescheduleModal&quot; class=&quot;modal-backdrop&quot; onclick=&quot;if(event.target===this) closeRescheduleModal()&quot;&gt;<br />
+&nbsp; &lt;div class=&quot;modal-sheet&quot;&gt;<br />
+&nbsp; &nbsp; &lt;div class=&quot;w-10 h-1 rounded-full bg-[#655B50]/30 mx-auto mb-4&quot;&gt;&lt;/div&gt;<br />
+&nbsp; &nbsp; &lt;div class=&quot;flex items-center justify-between mb-2&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &lt;span class=&quot;text-[10.5px] font-bold uppercase tracking-wider text-[#9C4D2A]&quot;&gt;Повторный перенос&lt;/span&gt;<br />
+&nbsp; &nbsp; &nbsp; &lt;button onclick=&quot;closeRescheduleModal()&quot; class=&quot;w-8 h-8 rounded-full bg-[#EFE7DB] text-[#655B50] flex items-center justify-center text-sm font-bold&quot;&gt;✕&lt;/button&gt;<br />
+&nbsp; &nbsp; &lt;/div&gt;<br />
+&nbsp; &nbsp; &lt;h2 id=&quot;rescheduleTaskTitle&quot; class=&quot;serif-title text-2xl font-bold text-[#241F1B] leading-snug&quot;&gt;Задача&lt;/h2&gt;<br />
+&nbsp; &nbsp; &lt;p id=&quot;rescheduleMetaInfo&quot; class=&quot;text-xs text-[#655B50] mt-1 mb-4&quot;&gt;&lt;/p&gt;<br />
+&nbsp; &nbsp; &lt;div class=&quot;space-y-3&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &lt;div id=&quot;rescheduleReasonsGrid&quot; class=&quot;grid grid-cols-1 gap-2&quot;&gt;&lt;/div&gt;<br />
+&nbsp; &nbsp; &nbsp; &lt;div id=&quot;customRescheduleReasonBox&quot; class=&quot;hidden&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;input id=&quot;customRescheduleReasonInput&quot; type=&quot;text&quot; placeholder=&quot;Укажите причину переноса...&quot; class=&quot;w-full px-3.5 py-2 rounded-xl bg-white border border-[#76624A]/25 text-xs&quot; /&gt;<br />
+&nbsp; &nbsp; &nbsp; &lt;/div&gt;<br />
+&nbsp; &nbsp; &nbsp; &lt;div&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;label class=&quot;block text-[11px] font-bold uppercase tracking-wider text-[#655B50] mb-1&quot;&gt;Новая дата&lt;/label&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;input id=&quot;rescheduleDateInput&quot; type=&quot;date&quot; class=&quot;w-full px-3.5 py-2 rounded-xl bg-white border border-[#76624A]/25 text-xs&quot; /&gt;<br />
+&nbsp; &nbsp; &nbsp; &lt;/div&gt;<br />
+&nbsp; &nbsp; &nbsp; &lt;button type=&quot;button&quot; onclick=&quot;confirmRepeatReschedule()&quot; class=&quot;w-full py-3 rounded-2xl bg-[#4F6B51] text-white font-semibold text-sm&quot;&gt;Сохранить перенос&lt;/button&gt;<br />
+&nbsp; &nbsp; &lt;/div&gt;<br />
+&nbsp; &lt;/div&gt;<br />
+&lt;/div&gt;</p>
+
+<p>&lt;!-- Модалка настроек и облачной синхронизации --&gt;<br />
+&lt;div id=&quot;settingsModal&quot; class=&quot;modal-backdrop&quot; onclick=&quot;if(event.target===this) closeSettingsModal()&quot;&gt;<br />
+&nbsp; &lt;div class=&quot;modal-sheet&quot;&gt;<br />
+&nbsp; &nbsp; &lt;div class=&quot;w-10 h-1 rounded-full bg-[#655B50]/30 mx-auto mb-4&quot;&gt;&lt;/div&gt;<br />
+&nbsp; &nbsp; &lt;div class=&quot;flex items-center justify-between mb-4&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &lt;h2 class=&quot;serif-title text-2xl font-bold text-[#241F1B]&quot;&gt;Настройки и синхронизация&lt;/h2&gt;<br />
+&nbsp; &nbsp; &nbsp; &lt;button onclick=&quot;closeSettingsModal()&quot; class=&quot;w-8 h-8 rounded-full bg-[#EFE7DB] text-[#655B50] flex items-center justify-center text-sm font-bold&quot;&gt;✕&lt;/button&gt;<br />
+&nbsp; &nbsp; &lt;/div&gt;</p>
+
+<p>&nbsp; &nbsp; &lt;div class=&quot;space-y-4&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &lt;section id=&quot;settingsCloudSection&quot; class=&quot;glass rounded-2xl p-4 space-y-2.5 border border-[#4F6B51]/30&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;div class=&quot;flex items-center justify-between&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;h3 class=&quot;text-xs font-bold uppercase tracking-wider text-[#4F6B51]&quot;&gt;☁️ Облачная база (Supabase)&lt;/h3&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;span id=&quot;cloudUserEmailBadge&quot; class=&quot;text-[10.5px] font-semibold text-[#655B50]&quot;&gt;Не подключено&lt;/span&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;/div&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;div id=&quot;cloudAuthLoggedOutBox&quot; class=&quot;space-y-2&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;input id=&quot;cloudUrlInput&quot; type=&quot;url&quot; placeholder=&quot;https://xxxx.supabase.co&quot; class=&quot;w-full px-3 py-2 rounded-xl bg-white border border-[#76624A]/25 text-xs&quot; /&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;input id=&quot;cloudKeyInput&quot; type=&quot;text&quot; placeholder=&quot;Supabase anon / publishable key&quot; class=&quot;w-full px-3 py-2 rounded-xl bg-white border border-[#76624A]/25 text-xs&quot; /&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;input id=&quot;cloudEmailInput&quot; type=&quot;email&quot; placeholder=&quot;Ваш email для входа&quot; class=&quot;w-full px-3 py-2 rounded-xl bg-white border border-[#76624A]/25 text-xs&quot; /&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;input id=&quot;cloudPasswordInput&quot; type=&quot;password&quot; placeholder=&quot;Пароль (или оставьте пустым для Magic Link)&quot; class=&quot;w-full px-3 py-2 rounded-xl bg-white border border-[#76624A]/25 text-xs&quot; /&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;div class=&quot;grid grid-cols-2 gap-2 pt-1&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;button type=&quot;button&quot; onclick=&quot;signInOrSignUpCloud(&#39;login&#39;)&quot; class=&quot;py-2 rounded-xl bg-[#4F6B51] text-white text-xs font-semibold&quot;&gt;Войти&lt;/button&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;button type=&quot;button&quot; onclick=&quot;signInOrSignUpCloud(&#39;signup&#39;)&quot; class=&quot;py-2 rounded-xl bg-[#EFE7DB] text-[#241F1B] text-xs font-semibold&quot;&gt;Создать аккаунт&lt;/button&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;/div&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;button type=&quot;button&quot; onclick=&quot;sendCloudMagicLink()&quot; class=&quot;w-full py-2 rounded-xl bg-white border border-[#76624A]/25 text-[#241F1B] text-xs font-semibold&quot;&gt;Отправить ссылку входа на почту&lt;/button&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;/div&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;div id=&quot;cloudAuthLoggedInBox&quot; class=&quot;hidden space-y-2&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;p id=&quot;cloudConnectedInfo&quot; class=&quot;text-xs text-[#241F1B] font-medium&quot;&gt;&lt;/p&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;div class=&quot;grid grid-cols-2 gap-2&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;button type=&quot;button&quot; onclick=&quot;syncStateNow(true)&quot; class=&quot;py-2 rounded-xl bg-[#4F6B51] text-white text-xs font-semibold&quot;&gt;Синхронизировать&lt;/button&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;button type=&quot;button&quot; onclick=&quot;signOutCloud()&quot; class=&quot;py-2 rounded-xl bg-[#F7E5DC] text-[#9C4D2A] text-xs font-semibold&quot;&gt;Выйти&lt;/button&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;/div&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;/div&gt;<br />
+&nbsp; &nbsp; &nbsp; &lt;/section&gt;</p>
+
+<p>&nbsp; &nbsp; &nbsp; &lt;section class=&quot;glass rounded-2xl p-4 space-y-2.5&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;h3 class=&quot;text-xs font-bold uppercase tracking-wider text-[#655B50]&quot;&gt;Модули &laquo;Сегодня&raquo;&lt;/h3&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;div class=&quot;divide-y divide-[#76624A]/15 text-xs&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;div class=&quot;py-2 flex items-center justify-between&quot;&gt;&lt;span&gt;🎯 Фокус дня&lt;/span&gt;&lt;div id=&quot;modFocusToggle&quot; onclick=&quot;toggleModule(&#39;focus&#39;)&quot; class=&quot;toggle-pill active&quot;&gt;&lt;/div&gt;&lt;/div&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;div class=&quot;py-2 flex items-center justify-between&quot;&gt;&lt;span&gt;⏳ Важные события&lt;/span&gt;&lt;div id=&quot;modEventsToggle&quot; onclick=&quot;toggleModule(&#39;events&#39;)&quot; class=&quot;toggle-pill active&quot;&gt;&lt;/div&gt;&lt;/div&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;div class=&quot;py-2 flex items-center justify-between&quot;&gt;&lt;span&gt;💧 Привычки&lt;/span&gt;&lt;div id=&quot;modHabitsToggle&quot; onclick=&quot;toggleModule(&#39;habits&#39;)&quot; class=&quot;toggle-pill active&quot;&gt;&lt;/div&gt;&lt;/div&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;div class=&quot;py-2 flex items-center justify-between&quot;&gt;&lt;span&gt;🌿 &laquo;Тихая гавань&raquo;&lt;/span&gt;&lt;div id=&quot;modHavenToggle&quot; onclick=&quot;toggleModule(&#39;haven&#39;)&quot; class=&quot;toggle-pill active&quot;&gt;&lt;/div&gt;&lt;/div&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;/div&gt;<br />
+&nbsp; &nbsp; &nbsp; &lt;/section&gt;</p>
+
+<p>&nbsp; &nbsp; &nbsp; &lt;section class=&quot;glass rounded-2xl p-4 space-y-2.5 border border-[#9C4D2A]/25&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;h3 class=&quot;text-xs font-bold uppercase tracking-wider text-[#9C4D2A]&quot;&gt;Резервная копия и сброс&lt;/h3&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;div class=&quot;grid grid-cols-2 gap-2&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;button type=&quot;button&quot; onclick=&quot;exportRosaStateToJson()&quot; class=&quot;py-2.5 px-3 rounded-xl bg-white border border-[#76624A]/25 text-[#241F1B] text-xs font-semibold&quot;&gt;⬇ Экспорт JSON&lt;/button&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;button type=&quot;button&quot; onclick=&quot;triggerImportRosaJson()&quot; class=&quot;py-2.5 px-3 rounded-xl bg-white border border-[#76624A]/25 text-[#241F1B] text-xs font-semibold&quot;&gt;⬆ Импорт JSON&lt;/button&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;/div&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;button type=&quot;button&quot; onclick=&quot;resetSettingsOnly()&quot; class=&quot;w-full py-2.5 px-3 rounded-xl bg-[#EFE7DB] text-[#241F1B] text-xs font-semibold text-left&quot;&gt;↺ Сбросить настройки и фильтры&lt;/button&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;button type=&quot;button&quot; onclick=&quot;resetAllMvpData()&quot; class=&quot;w-full py-2.5 px-3 rounded-xl bg-[#F7E5DC] text-[#9C4D2A] text-xs font-semibold text-left&quot;&gt;🗑 Сбросить данные к исходным&lt;/button&gt;<br />
+&nbsp; &nbsp; &nbsp; &lt;/section&gt;<br />
+&nbsp; &nbsp; &lt;/div&gt;<br />
+&nbsp; &lt;/div&gt;<br />
+&lt;/div&gt;</p>
+
+<p>&lt;!-- Модалка события --&gt;<br />
+&lt;div id=&quot;eventModal&quot; class=&quot;modal-backdrop&quot; onclick=&quot;if(event.target===this) closeEventModal()&quot;&gt;<br />
+&nbsp; &lt;div class=&quot;modal-sheet&quot;&gt;<br />
+&nbsp; &nbsp; &lt;div class=&quot;w-10 h-1 rounded-full bg-[#655B50]/30 mx-auto mb-4&quot;&gt;&lt;/div&gt;<br />
+&nbsp; &nbsp; &lt;h2 class=&quot;serif-title text-2xl font-bold text-[#241F1B] mb-3&quot;&gt;Важное событие&lt;/h2&gt;<br />
+&nbsp; &nbsp; &lt;div class=&quot;space-y-3&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &lt;input id=&quot;eventTitleInput&quot; type=&quot;text&quot; placeholder=&quot;Название события&quot; class=&quot;w-full px-3.5 py-2.5 rounded-2xl bg-white border border-[#76624A]/25 text-sm&quot; /&gt;<br />
+&nbsp; &nbsp; &nbsp; &lt;div class=&quot;grid grid-cols-3 gap-2&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;input id=&quot;eventEmojiInput&quot; type=&quot;text&quot; maxlength=&quot;2&quot; value=&quot;🏔&quot; class=&quot;px-3 py-2 rounded-xl bg-white border border-[#76624A]/25 text-center text-base&quot; /&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;input id=&quot;eventDateInput&quot; type=&quot;date&quot; class=&quot;col-span-2 px-3 py-2 rounded-xl bg-white border border-[#76624A]/25 text-xs&quot; /&gt;<br />
+&nbsp; &nbsp; &nbsp; &lt;/div&gt;<br />
+&nbsp; &nbsp; &nbsp; &lt;button type=&quot;button&quot; onclick=&quot;saveNewEvent()&quot; class=&quot;w-full py-3 rounded-2xl bg-[#4F6B51] text-white font-semibold text-sm&quot;&gt;Добавить&lt;/button&gt;<br />
+&nbsp; &nbsp; &lt;/div&gt;<br />
+&nbsp; &lt;/div&gt;<br />
+&lt;/div&gt;</p>
+
+<p>&lt;script&gt;<br />
+&nbsp; const ROSA_CLOUD_CONFIG = {<br />
+&nbsp; &nbsp; url: &#39;&#39;, // Опционально: вставьте ваш https://xxxx.supabase.co<br />
+&nbsp; &nbsp; anonKey: &#39;&#39; // Опционально: вставьте ваш anon/publishable key<br />
+&nbsp; };</p>
+
+<p>&nbsp; function getLocalTodayISO() {<br />
+&nbsp; &nbsp; const now = new Date();<br />
+&nbsp; &nbsp; const y = now.getFullYear();<br />
+&nbsp; &nbsp; const m = String(now.getMonth() + 1).padStart(2, &#39;0&#39;);<br />
+&nbsp; &nbsp; const d = String(now.getDate()).padStart(2, &#39;0&#39;);<br />
+&nbsp; &nbsp; return `${y}-${m}-${d}`;<br />
+&nbsp; }</p>
+
+<p>&nbsp; const TODAY_ISO = getLocalTodayISO();<br />
+&nbsp; const STORAGE_KEY = &#39;rosa_prod_state_v1&#39;;<br />
+&nbsp; const CLOUD_CFG_KEY = &#39;rosa_supabase_cfg_v1&#39;;<br />
+&nbsp; const PENDING_SYNC_KEY = &#39;rosa_pending_cloud_sync_v1&#39;;</p>
+
+<p>&nbsp; const STATUS_LABELS = {<br />
+&nbsp; &nbsp; new: &#39;Новая&#39;,<br />
+&nbsp; &nbsp; planned: &#39;Запланирована&#39;,<br />
+&nbsp; &nbsp; in_progress: &#39;В работе&#39;,<br />
+&nbsp; &nbsp; deferred: &#39;Отложена&#39;,<br />
+&nbsp; &nbsp; completed: &#39;Завершена&#39;<br />
+&nbsp; };</p>
+
+<p>&nbsp; const PRIORITY_LABELS = {<br />
+&nbsp; &nbsp; high: &#39;Высокий&#39;,<br />
+&nbsp; &nbsp; normal: &#39;Обычный&#39;,<br />
+&nbsp; &nbsp; calm: &#39;Спокойный&#39;<br />
+&nbsp; };</p>
+
+<p>&nbsp; const RESCHEDULE_REASONS = [<br />
+&nbsp; &nbsp; { id: &#39;no_time&#39;, label: &#39;Не хватило времени&#39; },<br />
+&nbsp; &nbsp; { id: &#39;priority_shift&#39;, label: &#39;Изменился приоритет&#39; },<br />
+&nbsp; &nbsp; { id: &#39;external_factors&#39;, label: &#39;Внешние обстоятельства&#39; },<br />
+&nbsp; &nbsp; { id: &#39;custom&#39;, label: &#39;Свой вариант&#39; }<br />
+&nbsp; ];</p>
+
+<p>&nbsp; const defaultState = {<br />
+&nbsp; &nbsp; userName: &#39;Анна&#39;,<br />
+&nbsp; &nbsp; updatedAt: new Date().toISOString(),<br />
+&nbsp; &nbsp; activeTab: &#39;today&#39;,<br />
+&nbsp; &nbsp; dayMode: &#39;normal&#39;,<br />
+&nbsp; &nbsp; calendarView: &#39;day&#39;,<br />
+&nbsp; &nbsp; calendarSelectedDate: TODAY_ISO,<br />
+&nbsp; &nbsp; calendarMonthOffset: 0,<br />
+&nbsp; &nbsp; analyticsPeriod: &#39;7d&#39;,<br />
+&nbsp; &nbsp; searchQuery: &#39;&#39;,<br />
+&nbsp; &nbsp; backlogCategoryFilter: &#39;all&#39;,<br />
+&nbsp; &nbsp; backlogStatusFilter: &#39;active&#39;,<br />
+&nbsp; &nbsp; backlogSort: &#39;priority&#39;,<br />
+&nbsp; &nbsp; planHorizon: &#39;week&#39;,<br />
+&nbsp; &nbsp; planPace: &#39;normal&#39;,<br />
+&nbsp; &nbsp; weekOffset: 0,<br />
+&nbsp; &nbsp; monthOffset: 0,<br />
+&nbsp; &nbsp; stats30DaysAvg: 4,<br />
+&nbsp; &nbsp; approvedPlanDays: {},<br />
+&nbsp; &nbsp; weeklyOutcomes: [],<br />
+&nbsp; &nbsp; havenDirectionFilter: &#39;all&#39;,<br />
+&nbsp; &nbsp; settings: {<br />
+&nbsp; &nbsp; &nbsp; modules: { focus: true, events: true, habits: true, haven: true }<br />
+&nbsp; &nbsp; },<br />
+&nbsp; &nbsp; categories: [<br />
+&nbsp; &nbsp; &nbsp; { id: &#39;cat_work&#39;, name: &#39;Работа&#39;, emoji: &#39;💼&#39; },<br />
+&nbsp; &nbsp; &nbsp; { id: &#39;cat_health&#39;, name: &#39;Здоровье&#39;, emoji: &#39;🌿&#39; },<br />
+&nbsp; &nbsp; &nbsp; { id: &#39;cat_finance&#39;, name: &#39;Финансы&#39;, emoji: &#39;🪙&#39; },<br />
+&nbsp; &nbsp; &nbsp; { id: &#39;cat_personal&#39;, name: &#39;Личное&#39;, emoji: &#39;✨&#39; },<br />
+&nbsp; &nbsp; &nbsp; { id: &#39;cat_home&#39;, name: &#39;Дом&#39;, emoji: &#39;🏡&#39; }<br />
+&nbsp; &nbsp; ],<br />
+&nbsp; &nbsp; ideaDirections: [<br />
+&nbsp; &nbsp; &nbsp; { id: &#39;dir_travel&#39;, name: &#39;Путешествия&#39;, emoji: &#39;🧭&#39; },<br />
+&nbsp; &nbsp; &nbsp; { id: &#39;dir_craft&#39;, name: &#39;Творчество&#39;, emoji: &#39;🎨&#39; },<br />
+&nbsp; &nbsp; &nbsp; { id: &#39;dir_books&#39;, name: &#39;Книги и отдых&#39;, emoji: &#39;📚&#39; }<br />
+&nbsp; &nbsp; ],<br />
+&nbsp; &nbsp; events: [],<br />
+&nbsp; &nbsp; habits: [<br />
+&nbsp; &nbsp; &nbsp; { id: &#39;hab_1&#39;, name: &#39;Вода&#39;, emoji: &#39;💧&#39;, streak: 0, doneToday: false },<br />
+&nbsp; &nbsp; &nbsp; { id: &#39;hab_2&#39;, name: &#39;Чтение&#39;, emoji: &#39;📖&#39;, streak: 0, doneToday: false },<br />
+&nbsp; &nbsp; &nbsp; { id: &#39;hab_3&#39;, name: &#39;Прогулка&#39;, emoji: &#39;🌲&#39;, streak: 0, doneToday: false }<br />
+&nbsp; &nbsp; ],<br />
+&nbsp; &nbsp; focusTaskId: null,<br />
+&nbsp; &nbsp; tasks: []<br />
+&nbsp; };</p>
+
+<p>&nbsp; let state = loadLocalState();<br />
+&nbsp; let undoSnapshot = null;<br />
+&nbsp; let editingTaskId = null;<br />
+&nbsp; let modalBucket = &#39;tasks&#39;;<br />
+&nbsp; let modalSelectedTaxonomyId = &#39;cat_work&#39;;<br />
+&nbsp; let modalSubtaskOrder = &#39;any&#39;;<br />
+&nbsp; let modalSubtasks = [];<br />
+&nbsp; let pendingRescheduleTaskId = null;<br />
+&nbsp; let pendingRescheduleTargetDate = null;<br />
+&nbsp; let selectedRescheduleReasonId = &#39;no_time&#39;;<br />
+&nbsp; let supabaseClient = null;<br />
+&nbsp; let cloudUser = null;<br />
+&nbsp; let cloudSyncTimer = null;</p>
+
+<p>&nbsp; function loadLocalState() {<br />
+&nbsp; &nbsp; try {<br />
+&nbsp; &nbsp; &nbsp; const raw = localStorage.getItem(STORAGE_KEY);<br />
+&nbsp; &nbsp; &nbsp; if (raw) {<br />
+&nbsp; &nbsp; &nbsp; &nbsp; const parsed = JSON.parse(raw);<br />
+&nbsp; &nbsp; &nbsp; &nbsp; return {<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; ...JSON.parse(JSON.stringify(defaultState)),<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; ...parsed,<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; settings: {<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; ...defaultState.settings,<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; ...(parsed.settings || {}),<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; modules: {<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; ...defaultState.settings.modules,<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; ...((parsed.settings &amp;&amp; parsed.settings.modules) || {})<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; }<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; },<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; tasks: Array.isArray(parsed.tasks) ? parsed.tasks : []<br />
+&nbsp; &nbsp; &nbsp; &nbsp; };<br />
+&nbsp; &nbsp; &nbsp; }<br />
+&nbsp; &nbsp; } catch (e) {}<br />
+&nbsp; &nbsp; return JSON.parse(JSON.stringify(defaultState));<br />
+&nbsp; }</p>
+
+<p>&nbsp; function persistState(skipCloudQueue = false) {<br />
+&nbsp; &nbsp; state.updatedAt = new Date().toISOString();<br />
+&nbsp; &nbsp; try {<br />
+&nbsp; &nbsp; &nbsp; localStorage.setItem(STORAGE_KEY, JSON.stringify(state));<br />
+&nbsp; &nbsp; } catch (e) {}</p>
+
+<p>&nbsp; &nbsp; if (!skipCloudQueue) {<br />
+&nbsp; &nbsp; &nbsp; try {<br />
+&nbsp; &nbsp; &nbsp; &nbsp; localStorage.setItem(PENDING_SYNC_KEY, &#39;1&#39;);<br />
+&nbsp; &nbsp; &nbsp; } catch (e) {}<br />
+&nbsp; &nbsp; &nbsp; scheduleCloudSync();<br />
+&nbsp; &nbsp; }<br />
+&nbsp; }</p>
+
+<p>&nbsp; /* ==================== ОБЛАЧНАЯ СИНХРОНИЗАЦИЯ (SUPABASE) ==================== */<br />
+&nbsp; function getCloudConfig() {<br />
+&nbsp; &nbsp; try {<br />
+&nbsp; &nbsp; &nbsp; const saved = JSON.parse(localStorage.getItem(CLOUD_CFG_KEY) || &#39;{}&#39;);<br />
+&nbsp; &nbsp; &nbsp; return {<br />
+&nbsp; &nbsp; &nbsp; &nbsp; url: (saved.url || ROSA_CLOUD_CONFIG.url || &#39;&#39;).trim(),<br />
+&nbsp; &nbsp; &nbsp; &nbsp; anonKey: (saved.anonKey || ROSA_CLOUD_CONFIG.anonKey || &#39;&#39;).trim()<br />
+&nbsp; &nbsp; &nbsp; };<br />
+&nbsp; &nbsp; } catch (e) {<br />
+&nbsp; &nbsp; &nbsp; return { url: ROSA_CLOUD_CONFIG.url, anonKey: ROSA_CLOUD_CONFIG.anonKey };<br />
+&nbsp; &nbsp; }<br />
+&nbsp; }</p>
+
+<p>&nbsp; function saveCloudConfig(url, anonKey) {<br />
+&nbsp; &nbsp; localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify({ url: url.trim(), anonKey: anonKey.trim() }));<br />
+&nbsp; }</p>
+
+<p>&nbsp; async function initSupabaseClient() {<br />
+&nbsp; &nbsp; const cfg = getCloudConfig();<br />
+&nbsp; &nbsp; if (!cfg.url || !cfg.anonKey || !window.supabase || typeof window.supabase.createClient !== &#39;function&#39;) {<br />
+&nbsp; &nbsp; &nbsp; supabaseClient = null;<br />
+&nbsp; &nbsp; &nbsp; cloudUser = null;<br />
+&nbsp; &nbsp; &nbsp; updateSyncBadge();<br />
+&nbsp; &nbsp; &nbsp; return;<br />
+&nbsp; &nbsp; }<br />
+&nbsp; &nbsp; supabaseClient = window.supabase.createClient(cfg.url, cfg.anonKey, {<br />
+&nbsp; &nbsp; &nbsp; auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }<br />
+&nbsp; &nbsp; });</p>
+
+<p>&nbsp; &nbsp; const { data } = await supabaseClient.auth.getSession();<br />
+&nbsp; &nbsp; cloudUser = data?.session?.user || null;</p>
+
+<p>&nbsp; &nbsp; supabaseClient.auth.onAuthStateChange((_event, session) =&gt; {<br />
+&nbsp; &nbsp; &nbsp; cloudUser = session?.user || null;<br />
+&nbsp; &nbsp; &nbsp; updateSyncBadge();<br />
+&nbsp; &nbsp; &nbsp; if (cloudUser) {<br />
+&nbsp; &nbsp; &nbsp; &nbsp; pullAndMergeCloudState();<br />
+&nbsp; &nbsp; &nbsp; }<br />
+&nbsp; &nbsp; });</p>
+
+<p>&nbsp; &nbsp; if (cloudUser) {<br />
+&nbsp; &nbsp; &nbsp; await pullAndMergeCloudState();<br />
+&nbsp; &nbsp; }<br />
+&nbsp; &nbsp; updateSyncBadge();<br />
+&nbsp; }</p>
+
+<p>&nbsp; function updateSyncBadge() {<br />
+&nbsp; &nbsp; const badge = document.getElementById(&#39;syncBadge&#39;);<br />
+&nbsp; &nbsp; if (!badge) return;<br />
+&nbsp; &nbsp; if (cloudUser) {<br />
+&nbsp; &nbsp; &nbsp; badge.textContent = navigator.onLine ? &#39;Облако ✓&#39; : &#39;Офлайн&#39;;<br />
+&nbsp; &nbsp; &nbsp; badge.className = &#39;text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#E2ECE2] text-[#3B573D] cursor-pointer shrink-0&#39;;<br />
+&nbsp; &nbsp; } else if (getCloudConfig().url) {<br />
+&nbsp; &nbsp; &nbsp; badge.textContent = &#39;Войти&#39;;<br />
+&nbsp; &nbsp; &nbsp; badge.className = &#39;text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F8EED8] text-[#6E4B16] cursor-pointer shrink-0&#39;;<br />
+&nbsp; &nbsp; } else {<br />
+&nbsp; &nbsp; &nbsp; badge.textContent = &#39;Локально&#39;;<br />
+&nbsp; &nbsp; &nbsp; badge.className = &#39;text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EFE7DB] text-[#4E4439] cursor-pointer shrink-0&#39;;<br />
+&nbsp; &nbsp; }<br />
+&nbsp; }</p>
+
+<p>&nbsp; async function pullAndMergeCloudState() {<br />
+&nbsp; &nbsp; if (!supabaseClient || !cloudUser) return;<br />
+&nbsp; &nbsp; try {<br />
+&nbsp; &nbsp; &nbsp; const { data, error } = await supabaseClient<br />
+&nbsp; &nbsp; &nbsp; &nbsp; .from(&#39;rosa_user_state&#39;)<br />
+&nbsp; &nbsp; &nbsp; &nbsp; .select(&#39;state, updated_at&#39;)<br />
+&nbsp; &nbsp; &nbsp; &nbsp; .eq(&#39;user_id&#39;, cloudUser.id)<br />
+&nbsp; &nbsp; &nbsp; &nbsp; .maybeSingle();</p>
+
+<p>&nbsp; &nbsp; &nbsp; if (error) throw error;</p>
+
+<p>&nbsp; &nbsp; &nbsp; const hasPendingLocal = localStorage.getItem(PENDING_SYNC_KEY) === &#39;1&#39;;<br />
+&nbsp; &nbsp; &nbsp; if (data &amp;&amp; data.state) {<br />
+&nbsp; &nbsp; &nbsp; &nbsp; const cloudUpdated = new Date(data.updated_at || data.state.updatedAt || 0).getTime();<br />
+&nbsp; &nbsp; &nbsp; &nbsp; const localUpdated = new Date(state.updatedAt || 0).getTime();<br />
+&nbsp; &nbsp; &nbsp; &nbsp; if (!hasPendingLocal &amp;&amp; cloudUpdated &gt;= localUpdated) {<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; state = {<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; ...JSON.parse(JSON.stringify(defaultState)),<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; ...data.state,<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; calendarSelectedDate: TODAY_ISO<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; };<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; localStorage.setItem(STORAGE_KEY, JSON.stringify(state));<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; renderApp();<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; showToast(&#39;Данные загружены из облака&#39;);<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; return;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; }<br />
+&nbsp; &nbsp; &nbsp; }<br />
+&nbsp; &nbsp; &nbsp; await pushStateToCloud();<br />
+&nbsp; &nbsp; } catch (err) {<br />
+&nbsp; &nbsp; &nbsp; updateSyncBadge();<br />
+&nbsp; &nbsp; }<br />
+&nbsp; }</p>
+
+<p>&nbsp; async function pushStateToCloud() {<br />
+&nbsp; &nbsp; if (!supabaseClient || !cloudUser || !navigator.onLine) return;<br />
+&nbsp; &nbsp; try {<br />
+&nbsp; &nbsp; &nbsp; const cleanState = { ...state, searchQuery: &#39;&#39; };<br />
+&nbsp; &nbsp; &nbsp; const { error } = await supabaseClient<br />
+&nbsp; &nbsp; &nbsp; &nbsp; .from(&#39;rosa_user_state&#39;)<br />
+&nbsp; &nbsp; &nbsp; &nbsp; .upsert({<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; user_id: cloudUser.id,<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; state: cleanState,<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; updated_at: new Date().toISOString()<br />
+&nbsp; &nbsp; &nbsp; &nbsp; }, { onConflict: &#39;user_id&#39; });</p>
+
+<p>&nbsp; &nbsp; &nbsp; if (!error) {<br />
+&nbsp; &nbsp; &nbsp; &nbsp; localStorage.removeItem(PENDING_SYNC_KEY);<br />
+&nbsp; &nbsp; &nbsp; &nbsp; updateSyncBadge();<br />
+&nbsp; &nbsp; &nbsp; }<br />
+&nbsp; &nbsp; } catch (err) {<br />
+&nbsp; &nbsp; &nbsp; updateSyncBadge();<br />
+&nbsp; &nbsp; }<br />
+&nbsp; }</p>
+
+<p>&nbsp; function scheduleCloudSync() {<br />
+&nbsp; &nbsp; if (!supabaseClient || !cloudUser) return;<br />
+&nbsp; &nbsp; clearTimeout(cloudSyncTimer);<br />
+&nbsp; &nbsp; cloudSyncTimer = setTimeout(() =&gt; {<br />
+&nbsp; &nbsp; &nbsp; pushStateToCloud();<br />
+&nbsp; &nbsp; }, 600);<br />
+&nbsp; }</p>
+
+<p>&nbsp; async function syncStateNow(pullFirst = false) {<br />
+&nbsp; &nbsp; if (!supabaseClient || !cloudUser) {<br />
+&nbsp; &nbsp; &nbsp; showToast(&#39;Сначала войдите в аккаунт облака&#39;);<br />
+&nbsp; &nbsp; &nbsp; return;<br />
+&nbsp; &nbsp; }<br />
+&nbsp; &nbsp; if (pullFirst) await pullAndMergeCloudState();<br />
+&nbsp; &nbsp; await pushStateToCloud();<br />
+&nbsp; &nbsp; showToast(&#39;Синхронизировано с облаком ✓&#39;);<br />
+&nbsp; }</p>
+
+<p>&nbsp; async function signInOrSignUpCloud(mode) {<br />
+&nbsp; &nbsp; const url = document.getElementById(&#39;cloudUrlInput&#39;).value.trim();<br />
+&nbsp; &nbsp; const key = document.getElementById(&#39;cloudKeyInput&#39;).value.trim();<br />
+&nbsp; &nbsp; const email = document.getElementById(&#39;cloudEmailInput&#39;).value.trim();<br />
+&nbsp; &nbsp; const password = document.getElementById(&#39;cloudPasswordInput&#39;).value;</p>
+
+<p>&nbsp; &nbsp; if (!url || !key || !email || !password) {<br />
+&nbsp; &nbsp; &nbsp; showToast(&#39;Укажите URL, ключ, email и пароль&#39;);<br />
+&nbsp; &nbsp; &nbsp; return;<br />
+&nbsp; &nbsp; }<br />
+&nbsp; &nbsp; saveCloudConfig(url, key);<br />
+&nbsp; &nbsp; await initSupabaseClient();<br />
+&nbsp; &nbsp; if (!supabaseClient) {<br />
+&nbsp; &nbsp; &nbsp; showToast(&#39;Не удалось инициализировать клиент Supabase&#39;);<br />
+&nbsp; &nbsp; &nbsp; return;<br />
+&nbsp; &nbsp; }</p>
+
+<p>&nbsp; &nbsp; const res = mode === &#39;signup&#39;<br />
+&nbsp; &nbsp; &nbsp; ? await supabaseClient.auth.signUp({ email, password })<br />
+&nbsp; &nbsp; &nbsp; : await supabaseClient.auth.signInWithPassword({ email, password });</p>
+
+<p>&nbsp; &nbsp; if (res.error) {<br />
+&nbsp; &nbsp; &nbsp; showToast(res.error.message || &#39;Ошибка входа&#39;);<br />
+&nbsp; &nbsp; &nbsp; return;<br />
+&nbsp; &nbsp; }<br />
+&nbsp; &nbsp; cloudUser = res.data?.user || res.data?.session?.user || null;<br />
+&nbsp; &nbsp; if (cloudUser) {<br />
+&nbsp; &nbsp; &nbsp; await pullAndMergeCloudState();<br />
+&nbsp; &nbsp; &nbsp; renderSettingsModalContent();<br />
+&nbsp; &nbsp; &nbsp; showToast(mode === &#39;signup&#39; ? &#39;Аккаунт создан и подключён ✓&#39; : &#39;Вход выполнен ✓&#39;);<br />
+&nbsp; &nbsp; } else {<br />
+&nbsp; &nbsp; &nbsp; showToast(&#39;Проверьте почту для подтверждения аккаунта&#39;);<br />
+&nbsp; &nbsp; }<br />
+&nbsp; }</p>
+
+<p>&nbsp; async function sendCloudMagicLink() {<br />
+&nbsp; &nbsp; const url = document.getElementById(&#39;cloudUrlInput&#39;).value.trim();<br />
+&nbsp; &nbsp; const key = document.getElementById(&#39;cloudKeyInput&#39;).value.trim();<br />
+&nbsp; &nbsp; const email = document.getElementById(&#39;cloudEmailInput&#39;).value.trim();<br />
+&nbsp; &nbsp; if (!url || !key || !email) {<br />
+&nbsp; &nbsp; &nbsp; showToast(&#39;Укажите URL, ключ и email&#39;);<br />
+&nbsp; &nbsp; &nbsp; return;<br />
+&nbsp; &nbsp; }<br />
+&nbsp; &nbsp; saveCloudConfig(url, key);<br />
+&nbsp; &nbsp; await initSupabaseClient();<br />
+&nbsp; &nbsp; if (!supabaseClient) return;<br />
+&nbsp; &nbsp; const { error } = await supabaseClient.auth.signInWithOtp({<br />
+&nbsp; &nbsp; &nbsp; email,<br />
+&nbsp; &nbsp; &nbsp; options: { emailRedirectTo: window.location.href.split(&#39;#&#39;)[0] }<br />
+&nbsp; &nbsp; });<br />
+&nbsp; &nbsp; if (error) showToast(error.message || &#39;Ошибка отправки ссылки&#39;);<br />
+&nbsp; &nbsp; else showToast(&#39;Ссылка для входа отправлена на email&#39;);<br />
+&nbsp; }</p>
+
+<p>&nbsp; async function signOutCloud() {<br />
+&nbsp; &nbsp; if (supabaseClient) await supabaseClient.auth.signOut();<br />
+&nbsp; &nbsp; cloudUser = null;<br />
+&nbsp; &nbsp; updateSyncBadge();<br />
+&nbsp; &nbsp; renderSettingsModalContent();<br />
+&nbsp; &nbsp; showToast(&#39;Вы вышли из облачного аккаунта&#39;);<br />
+&nbsp; }</p>
+
+<p>&nbsp; /* ==================== ЭКСПОРТ / ИМПОРТ JSON ==================== */<br />
+&nbsp; function exportRosaStateToJson() {<br />
+&nbsp; &nbsp; const payload = {<br />
+&nbsp; &nbsp; &nbsp; schema: &#39;rosa-prod-backup&#39;,<br />
+&nbsp; &nbsp; &nbsp; version: 1,<br />
+&nbsp; &nbsp; &nbsp; exportedAt: new Date().toISOString(),<br />
+&nbsp; &nbsp; &nbsp; data: state<br />
+&nbsp; &nbsp; };<br />
+&nbsp; &nbsp; const blob = new Blob([JSON.stringify(payload, null, 2)], { type: &#39;application/json;charset=utf-8&#39; });<br />
+&nbsp; &nbsp; const url = URL.createObjectURL(blob);<br />
+&nbsp; &nbsp; const a = document.createElement(&#39;a&#39;);<br />
+&nbsp; &nbsp; a.href = url;<br />
+&nbsp; &nbsp; a.download = `rosa-backup-${TODAY_ISO}.json`;<br />
+&nbsp; &nbsp; document.body.appendChild(a);<br />
+&nbsp; &nbsp; a.click();<br />
+&nbsp; &nbsp; document.body.removeChild(a);<br />
+&nbsp; &nbsp; setTimeout(() =&gt; URL.revokeObjectURL(url), 1000);<br />
+&nbsp; &nbsp; showToast(&#39;Резервная копия JSON сохранена&#39;);<br />
+&nbsp; }</p>
+
+<p>&nbsp; function triggerImportRosaJson() {<br />
+&nbsp; &nbsp; const input = document.createElement(&#39;input&#39;);<br />
+&nbsp; &nbsp; input.type = &#39;file&#39;;<br />
+&nbsp; &nbsp; input.accept = &#39;application/json,.json&#39;;<br />
+&nbsp; &nbsp; input.onchange = event =&gt; {<br />
+&nbsp; &nbsp; &nbsp; const file = event.target.files &amp;&amp; event.target.files[0];<br />
+&nbsp; &nbsp; &nbsp; if (!file) return;<br />
+&nbsp; &nbsp; &nbsp; const reader = new FileReader();<br />
+&nbsp; &nbsp; &nbsp; reader.onload = e =&gt; {<br />
+&nbsp; &nbsp; &nbsp; &nbsp; try {<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; const parsed = JSON.parse(String(e.target?.result || &#39;&#39;));<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; const incoming = parsed &amp;&amp; parsed.data &amp;&amp; typeof parsed.data === &#39;object&#39; ? parsed.data : parsed;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; if (!incoming || !Array.isArray(incoming.tasks)) {<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; throw new Error(&#39;Файл не содержит корректный список задач&#39;);<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; }<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; saveUndoSnapshot();<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; state = {<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; ...JSON.parse(JSON.stringify(defaultState)),<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; ...incoming,<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; tasks: incoming.tasks.filter(t =&gt; t &amp;&amp; typeof t.title === &#39;string&#39; &amp;&amp; t.title.trim())<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; };<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; persistState();<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; renderSettingsModalContent();<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; renderApp();<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; showToast(`Импортировано задач: ${state.tasks.length}`, true);<br />
+&nbsp; &nbsp; &nbsp; &nbsp; } catch (err) {<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; showToast(err.message || &#39;Ошибка чтения JSON&#39;);<br />
+&nbsp; &nbsp; &nbsp; &nbsp; }<br />
+&nbsp; &nbsp; &nbsp; };<br />
+&nbsp; &nbsp; &nbsp; reader.readAsText(file, &#39;utf-8&#39;);<br />
+&nbsp; &nbsp; };<br />
+&nbsp; &nbsp; input.click();<br />
+&nbsp; }</p>
+
+<p>&nbsp; /* ==================== ДАТЫ И ПОМОЩНИКИ ==================== */<br />
+&nbsp; function parseISO(iso) {<br />
+&nbsp; &nbsp; const [y, m, d] = iso.split(&#39;-&#39;).map(Number);<br />
+&nbsp; &nbsp; return new Date(y, m - 1, d);<br />
+&nbsp; }</p>
+
+<p>&nbsp; function toISO(dateObj) {<br />
+&nbsp; &nbsp; return `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, &#39;0&#39;)}-${String(dateObj.getDate()).padStart(2, &#39;0&#39;)}`;<br />
+&nbsp; }</p>
+
+<p>&nbsp; function addDaysISO(iso, days) {<br />
+&nbsp; &nbsp; const d = parseISO(iso);<br />
+&nbsp; &nbsp; d.setDate(d.getDate() + days);<br />
+&nbsp; &nbsp; return toISO(d);<br />
+&nbsp; }</p>
+
+<p>&nbsp; function getUpcomingWeekdayISO(baseIso, targetDayOfWeek) {<br />
+&nbsp; &nbsp; const d = parseISO(baseIso);<br />
+&nbsp; &nbsp; const diff = (targetDayOfWeek - d.getDay() + 7) % 7 || 7;<br />
+&nbsp; &nbsp; d.setDate(d.getDate() + diff);<br />
+&nbsp; &nbsp; return toISO(d);<br />
+&nbsp; }</p>
+
+<p>&nbsp; function formatShortRuDate(iso) {<br />
+&nbsp; &nbsp; if (!iso) return &#39;Без даты&#39;;<br />
+&nbsp; &nbsp; if (iso === TODAY_ISO) return &#39;Сегодня&#39;;<br />
+&nbsp; &nbsp; if (iso === addDaysISO(TODAY_ISO, 1)) return &#39;Завтра&#39;;<br />
+&nbsp; &nbsp; const d = parseISO(iso);<br />
+&nbsp; &nbsp; const months = [&#39;янв&#39;, &#39;фев&#39;, &#39;мар&#39;, &#39;апр&#39;, &#39;мая&#39;, &#39;июн&#39;, &#39;июл&#39;, &#39;авг&#39;, &#39;сен&#39;, &#39;окт&#39;, &#39;ноя&#39;, &#39;дек&#39;];<br />
+&nbsp; &nbsp; return `${d.getDate()} ${months[d.getMonth()]}`;<br />
+&nbsp; }</p>
+
+<p>&nbsp; function formatFullRuDate(iso) {<br />
+&nbsp; &nbsp; const d = parseISO(iso);<br />
+&nbsp; &nbsp; const weekdays = [&#39;Воскресенье&#39;, &#39;Понедельник&#39;, &#39;Вторник&#39;, &#39;Среда&#39;, &#39;Четверг&#39;, &#39;Пятница&#39;, &#39;Суббота&#39;];<br />
+&nbsp; &nbsp; const months = [&#39;января&#39;, &#39;февраля&#39;, &#39;марта&#39;, &#39;апреля&#39;, &#39;мая&#39;, &#39;июня&#39;, &#39;июля&#39;, &#39;августа&#39;, &#39;сентября&#39;, &#39;октября&#39;, &#39;ноября&#39;, &#39;декабря&#39;];<br />
+&nbsp; &nbsp; return `${weekdays[d.getDay()]}, ${d.getDate()} ${months[d.getMonth()]}`;<br />
+&nbsp; }</p>
+
+<p>&nbsp; function daysUntil(targetIso) {<br />
+&nbsp; &nbsp; return Math.max(0, Math.ceil((parseISO(targetIso) - parseISO(TODAY_ISO)) / 86400000));<br />
+&nbsp; }</p>
+
+<p>&nbsp; function pluralDays(n) {<br />
+&nbsp; &nbsp; const m10 = n % 10;<br />
+&nbsp; &nbsp; const m100 = n % 100;<br />
+&nbsp; &nbsp; if (m10 === 1 &amp;&amp; m100 !== 11) return &#39;день&#39;;<br />
+&nbsp; &nbsp; if (m10 &gt;= 2 &amp;&amp; m10 &lt;= 4 &amp;&amp; (m100 &lt; 12 || m100 &gt; 14)) return &#39;дня&#39;;<br />
+&nbsp; &nbsp; return &#39;дней&#39;;<br />
+&nbsp; }</p>
+
+<p>&nbsp; function normalizeText(str) {<br />
+&nbsp; &nbsp; return (str || &#39;&#39;).toLowerCase().replace(/ё/g, &#39;е&#39;).replace(/[^a-zа-я0-9\s]/gi, &#39; &#39;).replace(/\s+/g, &#39; &#39;).trim();<br />
+&nbsp; }</p>
+
+<p>&nbsp; function isTaskCompleted(t) {<br />
+&nbsp; &nbsp; return t.status === &#39;completed&#39;;<br />
+&nbsp; }</p>
+
+<p>&nbsp; function showToast(text, allowUndo = false) {<br />
+&nbsp; &nbsp; const banner = document.getElementById(&#39;toastBanner&#39;);<br />
+&nbsp; &nbsp; document.getElementById(&#39;toastText&#39;).textContent = text;<br />
+&nbsp; &nbsp; document.getElementById(&#39;toastUndoBtn&#39;).classList.toggle(&#39;hidden&#39;, !allowUndo);<br />
+&nbsp; &nbsp; banner.classList.remove(&#39;hidden&#39;);<br />
+&nbsp; &nbsp; clearTimeout(window._toastTimer);<br />
+&nbsp; &nbsp; window._toastTimer = setTimeout(() =&gt; banner.classList.add(&#39;hidden&#39;), allowUndo ? 4500 : 2600);<br />
+&nbsp; }</p>
+
+<p>&nbsp; function saveUndoSnapshot() {<br />
+&nbsp; &nbsp; undoSnapshot = JSON.stringify(state);<br />
+&nbsp; }</p>
+
+<p>&nbsp; function undoLastAction() {<br />
+&nbsp; &nbsp; if (!undoSnapshot) return;<br />
+&nbsp; &nbsp; state = JSON.parse(undoSnapshot);<br />
+&nbsp; &nbsp; undoSnapshot = null;<br />
+&nbsp; &nbsp; document.getElementById(&#39;toastBanner&#39;).classList.add(&#39;hidden&#39;);<br />
+&nbsp; &nbsp; persistState();<br />
+&nbsp; &nbsp; renderApp();<br />
+&nbsp; &nbsp; showToast(&#39;Изменения отменены&#39;);<br />
+&nbsp; }</p>
+
+<p>&nbsp; function resetSettingsOnly() {<br />
+&nbsp; &nbsp; saveUndoSnapshot();<br />
+&nbsp; &nbsp; const copy = JSON.parse(JSON.stringify(defaultState));<br />
+&nbsp; &nbsp; state.settings = copy.settings;<br />
+&nbsp; &nbsp; state.categories = copy.categories;<br />
+&nbsp; &nbsp; state.ideaDirections = copy.ideaDirections;<br />
+&nbsp; &nbsp; state.dayMode = copy.dayMode;<br />
+&nbsp; &nbsp; state.backlogCategoryFilter = &#39;all&#39;;<br />
+&nbsp; &nbsp; state.backlogStatusFilter = &#39;active&#39;;<br />
+&nbsp; &nbsp; state.searchQuery = &#39;&#39;;<br />
+&nbsp; &nbsp; state.havenDirectionFilter = &#39;all&#39;;<br />
+&nbsp; &nbsp; persistState();<br />
+&nbsp; &nbsp; renderSettingsModalContent();<br />
+&nbsp; &nbsp; renderApp();<br />
+&nbsp; &nbsp; showToast(&#39;Настройки и фильтры сброшены&#39;, true);<br />
+&nbsp; }</p>
+
+<p>&nbsp; function resetAllMvpData() {<br />
+&nbsp; &nbsp; saveUndoSnapshot();<br />
+&nbsp; &nbsp; state = JSON.parse(JSON.stringify(defaultState));<br />
+&nbsp; &nbsp; persistState();<br />
+&nbsp; &nbsp; renderSettingsModalContent();<br />
+&nbsp; &nbsp; renderApp();<br />
+&nbsp; &nbsp; closeSettingsModal();<br />
+&nbsp; &nbsp; showToast(&#39;Данные сброшены к чистому старту&#39;, true);<br />
+&nbsp; }</p>
+
+<p>&nbsp; function switchTab(tab) {<br />
+&nbsp; &nbsp; state.activeTab = tab;<br />
+&nbsp; &nbsp; persistState(true);<br />
+&nbsp; &nbsp; renderApp();<br />
+&nbsp; }</p>
+
+<p>&nbsp; function renderHeader() {<br />
+&nbsp; &nbsp; const hour = new Date().getHours();<br />
+&nbsp; &nbsp; const greeting = hour &lt; 5 ? &#39;Доброй ночи&#39; : hour &lt; 12 ? &#39;Доброе утро&#39; : hour &lt; 18 ? &#39;Добрый день&#39; : &#39;Добрый вечер&#39;;<br />
+&nbsp; &nbsp; document.getElementById(&#39;headerDateLabel&#39;).textContent = formatFullRuDate(TODAY_ISO);<br />
+&nbsp; &nbsp; document.getElementById(&#39;headerGreeting&#39;).textContent = `${greeting}, ${state.userName || &#39;Анна&#39;}`;<br />
+&nbsp; &nbsp; updateSyncBadge();</p>
+
+<p>&nbsp; &nbsp; document.getElementById(&#39;headerActions&#39;).innerHTML = `<br />
+&nbsp; &nbsp; &nbsp; &lt;button onclick=&quot;openCreateTaskModal()&quot; title=&quot;Новая задача&quot; class=&quot;h-10 px-3 rounded-2xl bg-[#4F6B51] text-white flex items-center justify-center gap-1 text-xs font-bold shadow-sm&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;span&gt;+&lt;/span&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;span&gt;Задача&lt;/span&gt;<br />
+&nbsp; &nbsp; &nbsp; &lt;/button&gt;<br />
+&nbsp; &nbsp; &nbsp; &lt;button onclick=&quot;openSettingsModal()&quot; title=&quot;Настройки&quot; class=&quot;w-10 h-10 rounded-2xl glass glass-interactive flex items-center justify-center text-[#241F1B]&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;svg class=&quot;w-5 h-5&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; viewBox=&quot;0 0 24 24&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;path stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; d=&quot;M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z&quot;/&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;path stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; d=&quot;M15 12a3 3 0 11-6 0 3 3 0 016 0z&quot;/&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;/svg&gt;<br />
+&nbsp; &nbsp; &nbsp; &lt;/button&gt;<br />
+&nbsp; &nbsp; `;<br />
+&nbsp; }</p>
+
+<p>&nbsp; function renderBottomNav() {<br />
+&nbsp; &nbsp; const items = [<br />
+&nbsp; &nbsp; &nbsp; { id: &#39;today&#39;, label: &#39;Сегодня&#39;, icon: &#39;☀️&#39; },<br />
+&nbsp; &nbsp; &nbsp; { id: &#39;calendar&#39;, label: &#39;Календарь&#39;, icon: &#39;📅&#39; },<br />
+&nbsp; &nbsp; &nbsp; { id: &#39;add&#39;, isFab: true },<br />
+&nbsp; &nbsp; &nbsp; { id: &#39;tasks&#39;, label: &#39;Задачи&#39;, icon: &#39;📋&#39; },<br />
+&nbsp; &nbsp; &nbsp; { id: &#39;plan&#39;, label: &#39;План&#39;, icon: &#39;🌿&#39; }<br />
+&nbsp; &nbsp; ];<br />
+&nbsp; &nbsp; document.getElementById(&#39;bottomNavGrid&#39;).innerHTML = items.map(item =&gt; {<br />
+&nbsp; &nbsp; &nbsp; if (item.isFab) {<br />
+&nbsp; &nbsp; &nbsp; &nbsp; return `&lt;div class=&quot;flex justify-center&quot;&gt;&lt;button onclick=&quot;openCreateTaskModal()&quot; class=&quot;fab-btn&quot; aria-label=&quot;Создать задачу&quot;&gt;&lt;span class=&quot;text-2xl leading-none&quot;&gt;+&lt;/span&gt;&lt;/button&gt;&lt;/div&gt;`;<br />
+&nbsp; &nbsp; &nbsp; }<br />
+&nbsp; &nbsp; &nbsp; const active = state.activeTab === item.id;<br />
+&nbsp; &nbsp; &nbsp; return `&lt;button onclick=&quot;switchTab(&#39;${item.id}&#39;)&quot; class=&quot;nav-item ${active ? &#39;active&#39; : &#39;&#39;}&quot;&gt;&lt;span class=&quot;text-base leading-none&quot;&gt;${item.icon}&lt;/span&gt;&lt;span&gt;${item.label}&lt;/span&gt;&lt;/button&gt;`;<br />
+&nbsp; &nbsp; }).join(&#39;&#39;);<br />
+&nbsp; }</p>
+
+<p>&nbsp; function renderBloomCheckbox(done, onClickExpr) {<br />
+&nbsp; &nbsp; return `<br />
+&nbsp; &nbsp; &nbsp; &lt;button type=&quot;button&quot; onclick=&quot;event.stopPropagation(); ${onClickExpr}&quot; class=&quot;bloom-btn ${done ? &#39;completed&#39; : &#39;&#39;}&quot; aria-label=&quot;Отметить выполнение&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;svg class=&quot;bloom-petal w-4 h-4 text-white&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;currentColor&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;path d=&quot;M12 2C13.8 5.2 15.2 7.5 12 11C8.8 7.5 10.2 5.2 12 2ZM22 12C18.8 13.8 16.5 15.2 13 12C16.5 8.8 18.8 10.2 22 12ZM12 22C10.2 18.8 8.8 16.5 12 13C15.2 16.5 13.8 18.8 12 22ZM2 12C5.2 10.2 7.5 8.8 11 12C7.5 15.2 5.2 13.8 2 12Z&quot;/&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;/svg&gt;<br />
+&nbsp; &nbsp; &nbsp; &lt;/button&gt;<br />
+&nbsp; &nbsp; `;<br />
+&nbsp; }</p>
+
+<p>&nbsp; function renderEmptyStateCard({ icon, title, subtitle, actionLabel, onActionExpr }) {<br />
+&nbsp; &nbsp; return `<br />
+&nbsp; &nbsp; &nbsp; &lt;div class=&quot;glass rounded-[24px] p-6 text-center space-y-3&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;div class=&quot;w-11 h-11 rounded-2xl bg-[#EFE7DB] text-[#4F6B51] flex items-center justify-center text-xl mx-auto&quot;&gt;${icon}&lt;/div&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;div class=&quot;space-y-1&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;h3 class=&quot;text-sm font-bold text-[#241F1B]&quot;&gt;${title}&lt;/h3&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;p class=&quot;text-xs text-[#655B50] leading-relaxed&quot;&gt;${subtitle}&lt;/p&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;/div&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; ${actionLabel ? `&lt;button type=&quot;button&quot; onclick=&quot;${onActionExpr}&quot; class=&quot;px-4 py-2 rounded-xl bg-[#4F6B51] text-white text-xs font-semibold shadow-sm&quot;&gt;${actionLabel}&lt;/button&gt;` : &#39;&#39;}<br />
+&nbsp; &nbsp; &nbsp; &lt;/div&gt;<br />
+&nbsp; &nbsp; `;<br />
+&nbsp; }</p>
+
+<p>&nbsp; function renderTaskCard(task) {<br />
+&nbsp; &nbsp; const done = isTaskCompleted(task);<br />
+&nbsp; &nbsp; const cat = state.categories.find(c =&gt; c.id === task.categoryId);<br />
+&nbsp; &nbsp; const dir = state.ideaDirections.find(d =&gt; d.id === task.directionId);<br />
+&nbsp; &nbsp; const reschedCount = task.rescheduleCount || 0;<br />
+&nbsp; &nbsp; const nextIso = addDaysISO(task.dueDate || TODAY_ISO, 1);</p>
+
+<p>&nbsp; &nbsp; const subtasksHtml = task.subtasks &amp;&amp; task.subtasks.length &gt; 0 ? `<br />
+&nbsp; &nbsp; &nbsp; &lt;div class=&quot;mt-2.5 pt-2 border-t border-[#76624A]/15 space-y-1.5&quot; onclick=&quot;event.stopPropagation()&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; ${task.subtasks.map((sub, idx) =&gt; {<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; const prevIncomplete = task.subtaskOrder === &#39;sequential&#39; &amp;&amp; task.subtasks.slice(0, idx).some(s =&gt; !s.done);<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; return `<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;div onclick=&quot;${prevIncomplete ? `showToast(&#39;Сначала выполните предыдущий шаг&#39;)` : `toggleSubtaskDone(&#39;${task.id}&#39;, &#39;${sub.id}&#39;)`}&quot;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;class=&quot;flex items-center gap-2 text-xs py-0.5 ${prevIncomplete ? &#39;opacity-45 cursor-not-allowed&#39; : &#39;cursor-pointer&#39;}&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;span class=&quot;w-4 h-4 rounded-full border flex items-center justify-center text-[9px] shrink-0 ${sub.done ? &#39;bg-[#4F6B51] border-[#4F6B51] text-white&#39; : &#39;border-[#655B50]/45 bg-white&#39;}&quot;&gt;${sub.done ? &#39;✦&#39; : &#39;&#39;}&lt;/span&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;span class=&quot;${sub.done ? &#39;line-through text-[#655B50]&#39; : &#39;text-[#241F1B]&#39;}&quot;&gt;${sub.title}&lt;/span&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;/div&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; `;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; }).join(&#39;&#39;)}<br />
+&nbsp; &nbsp; &nbsp; &lt;/div&gt;<br />
+&nbsp; &nbsp; ` : &#39;&#39;;</p>
+
+<p>&nbsp; &nbsp; return `<br />
+&nbsp; &nbsp; &nbsp; &lt;div onclick=&quot;openEditTaskModal(&#39;${task.id}&#39;)&quot; class=&quot;glass glass-interactive rounded-[22px] p-3.5 cursor-pointer ${done ? &#39;opacity-70&#39; : &#39;&#39;}&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;div class=&quot;flex items-start gap-3&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;div class=&quot;pt-0.5&quot;&gt;${renderBloomCheckbox(done, `toggleTaskCompleted(&#39;${task.id}&#39;)`)}&lt;/div&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;div class=&quot;flex-1 min-w-0&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;div class=&quot;flex items-start justify-between gap-2&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;h4 class=&quot;text-sm font-bold leading-snug ${done ? &#39;line-through text-[#655B50]&#39; : &#39;text-[#241F1B]&#39;}&quot;&gt;${task.title}&lt;/h4&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;span class=&quot;shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full ${task.priority === &#39;high&#39; ? &#39;bg-[#F7E5DC] text-[#9C4D2A]&#39; : &#39;bg-[#EFE7DB] text-[#4E4439]&#39;}&quot;&gt;${PRIORITY_LABELS[task.priority] || &#39;Обычный&#39;}&lt;/span&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;/div&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; ${task.description ? `&lt;p class=&quot;text-xs text-[#655B50] mt-1&quot;&gt;${task.description}&lt;/p&gt;` : &#39;&#39;}<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; ${task.nextStep &amp;&amp; !done ? `&lt;p class=&quot;text-[11px] text-[#3B573D] font-semibold mt-1.5&quot;&gt;&rarr; ${task.nextStep}&lt;/p&gt;` : &#39;&#39;}<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;div class=&quot;flex flex-wrap items-center gap-1.5 mt-2&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;span class=&quot;text-[10.5px] font-semibold px-2 py-0.5 rounded-lg bg-[#EFE7DB] text-[#4E4439]&quot;&gt;${STATUS_LABELS[task.status] || &#39;Новая&#39;}&lt;/span&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; ${cat ? `&lt;span class=&quot;text-[10.5px] px-2 py-0.5 rounded-lg bg-white border border-[#76624A]/18&quot;&gt;${cat.emoji} ${cat.name}&lt;/span&gt;` : &#39;&#39;}<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; ${dir ? `&lt;span class=&quot;text-[10.5px] px-2 py-0.5 rounded-lg bg-[#F7E5DC] text-[#9C4D2A]&quot;&gt;${dir.emoji} ${dir.name}&lt;/span&gt;` : &#39;&#39;}<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; ${task.dueDate ? `&lt;span class=&quot;text-[10.5px] px-2 py-0.5 rounded-lg bg-white border border-[#76624A]/18&quot;&gt;📅 ${formatShortRuDate(task.dueDate)}${task.dueTime ? ` &middot; ${task.dueTime}` : &#39;&#39;}&lt;/span&gt;` : &#39;&#39;}<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; ${reschedCount &gt; 0 ? `&lt;span class=&quot;text-[10.5px] px-2 py-0.5 rounded-lg bg-[#F8EED8] text-[#6E4B16]&quot;&gt;↻ ${reschedCount}&lt;/span&gt;` : &#39;&#39;}<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; ${task.isErrand ? `&lt;span class=&quot;text-[10.5px] px-2 py-0.5 rounded-lg bg-[#F8EED8] text-[#6E4B16]&quot;&gt;📍 По пути&lt;/span&gt;` : &#39;&#39;}<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;/div&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; ${subtasksHtml}<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; ${task.bucket === &#39;tasks&#39; &amp;&amp; !done ? `<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;div class=&quot;mt-2.5 pt-2 border-t border-[#76624A]/15 flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold text-[#655B50]&quot; onclick=&quot;event.stopPropagation()&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;button onclick=&quot;requestTaskReschedule(&#39;${task.id}&#39;, &#39;${nextIso}&#39;)&quot; class=&quot;px-2.5 py-1 rounded-lg bg-[#EFE7DB] text-[#241F1B]&quot;&gt;&rarr; На ${formatShortRuDate(nextIso)}&lt;/button&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;button onclick=&quot;quickDeferTask(&#39;${task.id}&#39;)&quot; class=&quot;px-2 py-1 rounded-lg hover:bg-[#EFE7DB]&quot;&gt;Отложить&lt;/button&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;button onclick=&quot;quickDeleteTask(&#39;${task.id}&#39;)&quot; class=&quot;px-2 py-1 rounded-lg text-[#9C4D2A] hover:bg-[#F7E5DC]&quot;&gt;Удалить&lt;/button&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;/div&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; ` : &#39;&#39;}<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;/div&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;/div&gt;<br />
+&nbsp; &nbsp; &nbsp; &lt;/div&gt;<br />
+&nbsp; &nbsp; `;<br />
+&nbsp; }</p>
+
+<p>&nbsp; function renderTodayTab() {<br />
+&nbsp; &nbsp; const mods = state.settings.modules;<br />
+&nbsp; &nbsp; const todayTasks = state.tasks.filter(t =&gt; t.bucket === &#39;tasks&#39; &amp;&amp; t.dueDate === TODAY_ISO);<br />
+&nbsp; &nbsp; const doneCount = todayTasks.filter(isTaskCompleted).length;<br />
+&nbsp; &nbsp; const pct = todayTasks.length &gt; 0 ? Math.round((doneCount / todayTasks.length) * 100) : 0;</p>
+
+<p>&nbsp; &nbsp; const progressHtml = `<br />
+&nbsp; &nbsp; &nbsp; &lt;section class=&quot;glass rounded-[24px] p-4&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;div class=&quot;flex items-center justify-between mb-2&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;span class=&quot;text-[11px] font-bold uppercase tracking-wider text-[#655B50]&quot;&gt;Прогресс дня&lt;/span&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;span class=&quot;text-xs font-bold text-[#4F6B51]&quot;&gt;${doneCount} из ${todayTasks.length} (${pct}%)&lt;/span&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;/div&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;div class=&quot;w-full h-2.5 rounded-full bg-[#EFE7DB] overflow-hidden&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;div class=&quot;h-full rounded-full bg-[#4F6B51] transition-all duration-300&quot; style=&quot;width:${pct}%&quot;&gt;&lt;/div&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;/div&gt;<br />
+&nbsp; &nbsp; &nbsp; &lt;/section&gt;<br />
+&nbsp; &nbsp; `;</p>
+
+<p>&nbsp; &nbsp; const modes = [<br />
+&nbsp; &nbsp; &nbsp; { id: &#39;normal&#39;, label: &#39;☀️ Обычный&#39; },<br />
+&nbsp; &nbsp; &nbsp; { id: &#39;light&#39;, label: &#39;🍃 Лёгкий&#39; },<br />
+&nbsp; &nbsp; &nbsp; { id: &#39;productive&#39;, label: &#39;⚡ Продуктивный&#39; },<br />
+&nbsp; &nbsp; &nbsp; ...(mods.haven ? [{ id: &#39;haven&#39;, label: &#39;🌿 Тихая гавань&#39; }] : []),<br />
+&nbsp; &nbsp; &nbsp; { id: &#39;errand&#39;, label: &#39;📍 По пути&#39; }<br />
+&nbsp; &nbsp; ];</p>
+
+<p>&nbsp; &nbsp; const modeHtml = `<br />
+&nbsp; &nbsp; &nbsp; &lt;div class=&quot;flex gap-2 overflow-x-auto no-scrollbar pb-1&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; ${modes.map(m =&gt; `&lt;button onclick=&quot;state.dayMode=&#39;${m.id}&#39;; renderApp();&quot; class=&quot;shrink-0 px-3.5 py-2 rounded-2xl text-xs font-semibold ${state.dayMode === m.id ? &#39;bg-[#4F6B51] text-white&#39; : &#39;glass text-[#4E4439]&#39;}&quot;&gt;${m.label}&lt;/button&gt;`).join(&#39;&#39;)}<br />
+&nbsp; &nbsp; &nbsp; &lt;/div&gt;<br />
+&nbsp; &nbsp; `;</p>
+
+<p>&nbsp; &nbsp; let focusHtml = &#39;&#39;;<br />
+&nbsp; &nbsp; if (mods.focus) {<br />
+&nbsp; &nbsp; &nbsp; const candidates = state.tasks.filter(t =&gt; t.bucket === &#39;tasks&#39; &amp;&amp; !isTaskCompleted(t));<br />
+&nbsp; &nbsp; &nbsp; const fTask = state.tasks.find(t =&gt; t.id === state.focusTaskId &amp;&amp; t.bucket === &#39;tasks&#39; &amp;&amp; !isTaskCompleted(t)) || candidates[0];<br />
+&nbsp; &nbsp; &nbsp; if (fTask) {<br />
+&nbsp; &nbsp; &nbsp; &nbsp; focusHtml = `<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;section class=&quot;rounded-[24px] p-4 bg-gradient-to-br from-[#EDE2D0] to-[#DECAA9] border border-[#76624A]/25&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;div class=&quot;flex items-center justify-between mb-2&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;span class=&quot;text-[10.5px] font-bold uppercase tracking-wider text-[#3B573D]&quot;&gt;🎯 Фокус дня&lt;/span&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;button onclick=&quot;cycleFocusTask()&quot; class=&quot;text-[11px] font-semibold px-2.5 py-1 rounded-xl bg-white/85 text-[#241F1B]&quot;&gt;Сменить ↻&lt;/button&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;/div&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;div class=&quot;flex items-start gap-3&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; ${renderBloomCheckbox(isTaskCompleted(fTask), `toggleTaskCompleted(&#39;${fTask.id}&#39;)`)}<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;div onclick=&quot;openEditTaskModal(&#39;${fTask.id}&#39;)&quot; class=&quot;flex-1 cursor-pointer&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;h3 class=&quot;serif-title text-2xl font-bold text-[#241F1B] leading-snug&quot;&gt;${fTask.title}&lt;/h3&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; ${fTask.nextStep ? `&lt;p class=&quot;text-xs text-[#3B573D] font-semibold mt-1&quot;&gt;&rarr; ${fTask.nextStep}&lt;/p&gt;` : &#39;&#39;}<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;/div&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;/div&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;/section&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; `;<br />
+&nbsp; &nbsp; &nbsp; }<br />
+&nbsp; &nbsp; }</p>
+
+<p>&nbsp; &nbsp; let eventsHtml = &#39;&#39;;<br />
+&nbsp; &nbsp; if (mods.events) {<br />
+&nbsp; &nbsp; &nbsp; eventsHtml = `<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;section class=&quot;space-y-2&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;div class=&quot;flex items-center justify-between&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;span class=&quot;text-[11px] font-bold uppercase tracking-wider text-[#655B50]&quot;&gt;Важные события&lt;/span&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;button onclick=&quot;openEventModal()&quot; class=&quot;text-[11px] font-semibold text-[#4F6B51]&quot;&gt;+ Событие&lt;/button&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;/div&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; ${state.events.length &gt; 0 ? `<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;div class=&quot;flex gap-2.5 overflow-x-auto no-scrollbar pb-1&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; ${state.events.map(ev =&gt; {<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; const left = daysUntil(ev.date);<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; return `&lt;div class=&quot;glass shrink-0 w-[136px] rounded-2xl p-3&quot;&gt;&lt;div class=&quot;text-lg&quot;&gt;${ev.emoji}&lt;/div&gt;&lt;div class=&quot;serif-title text-2xl font-bold text-[#241F1B] mt-1&quot;&gt;${left} &lt;span class=&quot;font-sans text-xs font-semibold text-[#655B50]&quot;&gt;${pluralDays(left)}&lt;/span&gt;&lt;/div&gt;&lt;p class=&quot;text-xs font-semibold text-[#4E4439] truncate&quot;&gt;${ev.title}&lt;/p&gt;&lt;/div&gt;`;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; }).join(&#39;&#39;)}<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;/div&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; ` : `&lt;p class=&quot;text-xs text-[#655B50]&quot;&gt;Событий пока нет. Нажмите &laquo;+ Событие&raquo;, чтобы добавить отсчёт.&lt;/p&gt;`}<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;/section&gt;<br />
+&nbsp; &nbsp; &nbsp; `;<br />
+&nbsp; &nbsp; }</p>
+
+<p>&nbsp; &nbsp; let habitsHtml = &#39;&#39;;<br />
+&nbsp; &nbsp; if (mods.habits &amp;&amp; state.habits.length &gt; 0) {<br />
+&nbsp; &nbsp; &nbsp; habitsHtml = `<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;section class=&quot;space-y-2&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;span class=&quot;text-[11px] font-bold uppercase tracking-wider text-[#655B50]&quot;&gt;Привычки&lt;/span&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;div class=&quot;grid grid-cols-2 gap-2.5&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; ${state.habits.map(h =&gt; `<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;div onclick=&quot;toggleHabitToday(&#39;${h.id}&#39;)&quot; class=&quot;glass glass-interactive rounded-2xl p-3 flex items-center gap-2.5 cursor-pointer ${h.doneToday ? &#39;bg-[#E2ECE2]/90 border-[#4F6B51]/40&#39; : &#39;&#39;}&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;div class=&quot;w-9 h-9 rounded-full flex items-center justify-center text-base shrink-0 ${h.doneToday ? &#39;bg-[#4F6B51] text-white&#39; : &#39;bg-white border border-dashed border-[#76624A]/40&#39;}&quot;&gt;${h.doneToday ? &#39;✦&#39; : h.emoji}&lt;/div&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;div class=&quot;min-w-0&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;p class=&quot;text-xs font-bold text-[#241F1B] truncate&quot;&gt;${h.name}&lt;/p&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;p class=&quot;text-[10.5px] text-[#655B50]&quot;&gt;Серия: ${h.streak} дн.&lt;/p&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;/div&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;/div&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; `).join(&#39;&#39;)}<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;/div&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;/section&gt;<br />
+&nbsp; &nbsp; &nbsp; `;<br />
+&nbsp; &nbsp; }</p>
+
+<p>&nbsp; &nbsp; let list = todayTasks;<br />
+&nbsp; &nbsp; if (state.dayMode === &#39;light&#39;) list = todayTasks.slice(0, 2);<br />
+&nbsp; &nbsp; if (state.dayMode === &#39;productive&#39;) {<br />
+&nbsp; &nbsp; &nbsp; const rest = state.tasks.filter(t =&gt; t.bucket === &#39;tasks&#39; &amp;&amp; !isTaskCompleted(t) &amp;&amp; t.dueDate !== TODAY_ISO).slice(0, 3);<br />
+&nbsp; &nbsp; &nbsp; list = [...todayTasks, ...rest];<br />
+&nbsp; &nbsp; }<br />
+&nbsp; &nbsp; if (state.dayMode === &#39;haven&#39;) list = state.tasks.filter(t =&gt; t.bucket === &#39;haven&#39; &amp;&amp; !isTaskCompleted(t));<br />
+&nbsp; &nbsp; if (state.dayMode === &#39;errand&#39;) list = state.tasks.filter(t =&gt; t.bucket === &#39;tasks&#39; &amp;&amp; !isTaskCompleted(t) &amp;&amp; t.isErrand);</p>
+
+<p>&nbsp; &nbsp; const tasksHtml = `<br />
+&nbsp; &nbsp; &nbsp; &lt;section class=&quot;space-y-2.5&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;div class=&quot;flex items-center justify-between&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;h3 class=&quot;text-[11px] font-bold uppercase tracking-wider text-[#655B50]&quot;&gt;Список (${list.length})&lt;/h3&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;button onclick=&quot;openCreateTaskModal()&quot; class=&quot;text-[11px] font-semibold text-[#4F6B51]&quot;&gt;+ Добавить&lt;/button&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;/div&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; ${list.length &gt; 0 ? list.map(renderTaskCard).join(&#39;&#39;) : renderEmptyStateCard({<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; icon: &#39;🌿&#39;,<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; title: &#39;На сегодня список пуст&#39;,<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; subtitle: &#39;Создайте свою первую задачу или идею &mdash; она сразу сохранится.&#39;,<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; actionLabel: &#39;+ Создать задачу&#39;,<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; onActionExpr: &#39;openCreateTaskModal()&#39;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; })}<br />
+&nbsp; &nbsp; &nbsp; &lt;/section&gt;<br />
+&nbsp; &nbsp; `;</p>
+
+<p>&nbsp; &nbsp; return progressHtml + modeHtml + focusHtml + eventsHtml + habitsHtml + tasksHtml;<br />
+&nbsp; }</p>
+
+<p>&nbsp; function renderCalendarTab() {<br />
+&nbsp; &nbsp; const view = state.calendarView || &#39;day&#39;;<br />
+&nbsp; &nbsp; const selDate = state.calendarSelectedDate || TODAY_ISO;<br />
+&nbsp; &nbsp; const dayTasks = state.tasks.filter(t =&gt; t.bucket === &#39;tasks&#39; &amp;&amp; t.dueDate === selDate);</p>
+
+<p>&nbsp; &nbsp; return `<br />
+&nbsp; &nbsp; &nbsp; &lt;section class=&quot;glass rounded-[24px] p-4 space-y-3&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;div class=&quot;flex items-center justify-between&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;h2 class=&quot;serif-title text-2xl font-bold text-[#241F1B]&quot;&gt;Календарь&lt;/h2&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;div class=&quot;flex rounded-xl bg-[#EFE7DB] p-1 text-[11px] font-semibold&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;button onclick=&quot;state.calendarView=&#39;day&#39;; renderApp();&quot; class=&quot;px-2.5 py-1 rounded-lg ${view === &#39;day&#39; ? &#39;bg-white text-[#241F1B] shadow-sm&#39; : &#39;text-[#655B50]&#39;}&quot;&gt;День&lt;/button&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;button onclick=&quot;state.calendarView=&#39;week&#39;; renderApp();&quot; class=&quot;px-2.5 py-1 rounded-lg ${view === &#39;week&#39; ? &#39;bg-white text-[#241F1B] shadow-sm&#39; : &#39;text-[#655B50]&#39;}&quot;&gt;Неделя&lt;/button&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;/div&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;/div&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;div class=&quot;flex items-center justify-between&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;button onclick=&quot;state.calendarSelectedDate=addDaysISO(state.calendarSelectedDate, -1); renderApp();&quot; class=&quot;px-3 py-1.5 rounded-xl bg-white border border-[#76624A]/20 text-xs font-semibold&quot;&gt;&larr;&lt;/button&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;button onclick=&quot;state.calendarSelectedDate=TODAY_ISO; renderApp();&quot; class=&quot;text-xs font-bold text-[#241F1B]&quot;&gt;${formatFullRuDate(selDate)}&lt;/button&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;button onclick=&quot;state.calendarSelectedDate=addDaysISO(state.calendarSelectedDate, 1); renderApp();&quot; class=&quot;px-3 py-1.5 rounded-xl bg-white border border-[#76624A]/20 text-xs font-semibold&quot;&gt;&rarr;&lt;/button&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;/div&gt;<br />
+&nbsp; &nbsp; &nbsp; &lt;/section&gt;<br />
+&nbsp; &nbsp; &nbsp; &lt;section class=&quot;space-y-2.5&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; ${dayTasks.length &gt; 0 ? dayTasks.map(renderTaskCard).join(&#39;&#39;) : renderEmptyStateCard({<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; icon: &#39;📅&#39;,<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; title: &#39;На этот день задач нет&#39;,<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; subtitle: &#39;Добавьте задачу на выбранную дату или вернитесь к сегодняшнему дню.&#39;,<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; actionLabel: &#39;+ Задача на день&#39;,<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; onActionExpr: `openCreateTaskModal(&#39;${selDate}&#39;)`<br />
+&nbsp; &nbsp; &nbsp; &nbsp; })}<br />
+&nbsp; &nbsp; &nbsp; &lt;/section&gt;<br />
+&nbsp; &nbsp; `;<br />
+&nbsp; }</p>
+
+<p>&nbsp; function renderTasksTab() {<br />
+&nbsp; &nbsp; const allTasks = state.tasks.filter(t =&gt; t.bucket === &#39;tasks&#39;);<br />
+&nbsp; &nbsp; const q = normalizeText(state.searchQuery);<br />
+&nbsp; &nbsp; const filtered = allTasks.filter(t =&gt; {<br />
+&nbsp; &nbsp; &nbsp; const catOk = state.backlogCategoryFilter === &#39;all&#39; || t.categoryId === state.backlogCategoryFilter;<br />
+&nbsp; &nbsp; &nbsp; const statusOk = state.backlogStatusFilter === &#39;all&#39;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; ? true<br />
+&nbsp; &nbsp; &nbsp; &nbsp; : state.backlogStatusFilter === &#39;completed&#39;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; ? t.status === &#39;completed&#39;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; : t.status !== &#39;completed&#39;;<br />
+&nbsp; &nbsp; &nbsp; const searchOk = !q || normalizeText(t.title).includes(q) || normalizeText(t.description || &#39;&#39;).includes(q);<br />
+&nbsp; &nbsp; &nbsp; return catOk &amp;&amp; statusOk &amp;&amp; searchOk;<br />
+&nbsp; &nbsp; });</p>
+
+<p>&nbsp; &nbsp; return `<br />
+&nbsp; &nbsp; &nbsp; &lt;section class=&quot;space-y-3&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;div class=&quot;flex items-center justify-between&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;h2 class=&quot;serif-title text-2xl font-bold text-[#241F1B]&quot;&gt;Все задачи&lt;/h2&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;button onclick=&quot;openCreateTaskModal()&quot; class=&quot;text-xs font-bold text-[#4F6B51]&quot;&gt;+ Новая&lt;/button&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;/div&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;input id=&quot;backlogSearchInput&quot; type=&quot;text&quot; value=&quot;${state.searchQuery.replace(/&quot;/g, &#39;&amp;quot;&#39;)}&quot; oninput=&quot;handleSearchInput(this)&quot; placeholder=&quot;Поиск по задачам...&quot; class=&quot;w-full px-3.5 py-2.5 rounded-2xl bg-white border border-[#76624A]/25 text-xs text-[#241F1B]&quot; /&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;div class=&quot;flex gap-1.5 overflow-x-auto no-scrollbar pb-1&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;button onclick=&quot;state.backlogCategoryFilter=&#39;all&#39;; renderApp();&quot; class=&quot;shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold ${state.backlogCategoryFilter === &#39;all&#39; ? &#39;bg-[#241F1B] text-white&#39; : &#39;glass text-[#4E4439]&#39;}&quot;&gt;Все (${allTasks.length})&lt;/button&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; ${state.categories.map(c =&gt; `&lt;button onclick=&quot;state.backlogCategoryFilter=&#39;${c.id}&#39;; renderApp();&quot; class=&quot;shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold ${state.backlogCategoryFilter === c.id ? &#39;bg-[#4F6B51] text-white&#39; : &#39;glass text-[#4E4439]&#39;}&quot;&gt;${c.emoji} ${c.name}&lt;/button&gt;`).join(&#39;&#39;)}<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;/div&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;div class=&quot;flex gap-1.5 text-xs font-semibold&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;button onclick=&quot;state.backlogStatusFilter=&#39;active&#39;; renderApp();&quot; class=&quot;px-2.5 py-1 rounded-lg ${state.backlogStatusFilter === &#39;active&#39; ? &#39;bg-[#EFE7DB] text-[#241F1B] font-bold&#39; : &#39;text-[#655B50]&#39;}&quot;&gt;Активные&lt;/button&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;button onclick=&quot;state.backlogStatusFilter=&#39;completed&#39;; renderApp();&quot; class=&quot;px-2.5 py-1 rounded-lg ${state.backlogStatusFilter === &#39;completed&#39; ? &#39;bg-[#EFE7DB] text-[#241F1B] font-bold&#39; : &#39;text-[#655B50]&#39;}&quot;&gt;Завершённые&lt;/button&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;button onclick=&quot;state.backlogStatusFilter=&#39;all&#39;; renderApp();&quot; class=&quot;px-2.5 py-1 rounded-lg ${state.backlogStatusFilter === &#39;all&#39; ? &#39;bg-[#EFE7DB] text-[#241F1B] font-bold&#39; : &#39;text-[#655B50]&#39;}&quot;&gt;Все&lt;/button&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;/div&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;div class=&quot;space-y-2.5&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; ${filtered.length &gt; 0 ? filtered.map(renderTaskCard).join(&#39;&#39;) : renderEmptyStateCard({<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; icon: &#39;🔎&#39;,<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; title: &#39;Задач не найдено&#39;,<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; subtitle: &#39;Измените условия поиска или создайте новую задачу.&#39;,<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; actionLabel: &#39;+ Создать задачу&#39;,<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; onActionExpr: &#39;openCreateTaskModal()&#39;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; })}<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;/div&gt;<br />
+&nbsp; &nbsp; &nbsp; &lt;/section&gt;<br />
+&nbsp; &nbsp; `;<br />
+&nbsp; }</p>
+
+<p>&nbsp; function handleSearchInput(inputEl) {<br />
+&nbsp; &nbsp; const caret = inputEl.selectionStart;<br />
+&nbsp; &nbsp; state.searchQuery = inputEl.value;<br />
+&nbsp; &nbsp; renderApp();<br />
+&nbsp; &nbsp; const nextEl = document.getElementById(&#39;backlogSearchInput&#39;);<br />
+&nbsp; &nbsp; if (nextEl) {<br />
+&nbsp; &nbsp; &nbsp; nextEl.focus();<br />
+&nbsp; &nbsp; &nbsp; if (typeof caret === &#39;number&#39;) nextEl.setSelectionRange(caret, caret);<br />
+&nbsp; &nbsp; }<br />
+&nbsp; }</p>
+
+<p>&nbsp; function renderPlanTab() {<br />
+&nbsp; &nbsp; const start = parseISO(TODAY_ISO);<br />
+&nbsp; &nbsp; const diff = (start.getDay() + 6) % 7;<br />
+&nbsp; &nbsp; const monday = new Date(start);<br />
+&nbsp; &nbsp; monday.setDate(start.getDate() - diff + (state.weekOffset || 0) * 7);<br />
+&nbsp; &nbsp; const names = [&#39;Понедельник&#39;, &#39;Вторник&#39;, &#39;Среда&#39;, &#39;Четверг&#39;, &#39;Пятница&#39;, &#39;Суббота&#39;, &#39;Воскресенье&#39;];</p>
+
+<p>&nbsp; &nbsp; const daysHtml = Array.from({ length: 7 }, (_, i) =&gt; {<br />
+&nbsp; &nbsp; &nbsp; const d = new Date(monday);<br />
+&nbsp; &nbsp; &nbsp; d.setDate(monday.getDate() + i);<br />
+&nbsp; &nbsp; &nbsp; const iso = toISO(d);<br />
+&nbsp; &nbsp; &nbsp; const list = state.tasks.filter(t =&gt; t.bucket === &#39;tasks&#39; &amp;&amp; t.dueDate === iso);<br />
+&nbsp; &nbsp; &nbsp; return `<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;div class=&quot;glass rounded-2xl p-3.5 space-y-2&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;div class=&quot;flex items-center justify-between&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;span class=&quot;text-xs font-bold text-[#241F1B]&quot;&gt;${names[i]}, ${formatShortRuDate(iso)}&lt;/span&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;button onclick=&quot;openCreateTaskModal(&#39;${iso}&#39;)&quot; class=&quot;text-[11px] font-semibold text-[#4F6B51]&quot;&gt;+ Задача&lt;/button&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;/div&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; ${list.length &gt; 0 ? list.map(t =&gt; `<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;div onclick=&quot;openEditTaskModal(&#39;${t.id}&#39;)&quot; class=&quot;flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white border border-[#76624A]/15 cursor-pointer&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;span class=&quot;text-xs font-medium truncate ${isTaskCompleted(t) ? &#39;line-through text-[#655B50]&#39; : &#39;text-[#241F1B]&#39;}&quot;&gt;${t.title}&lt;/span&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;span class=&quot;text-[10px] font-semibold text-[#655B50] shrink-0&quot;&gt;${t.dueTime || PRIORITY_LABELS[t.priority] || &#39;&#39;}&lt;/span&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;/div&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; `).join(&#39;&#39;) : `&lt;p class=&quot;text-[11px] text-[#655B50]&quot;&gt;Свободно&lt;/p&gt;`}<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;/div&gt;<br />
+&nbsp; &nbsp; &nbsp; `;<br />
+&nbsp; &nbsp; }).join(&#39;&#39;);</p>
+
+<p>&nbsp; &nbsp; return `<br />
+&nbsp; &nbsp; &nbsp; &lt;section class=&quot;glass rounded-[24px] p-4 flex items-center justify-between&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;button onclick=&quot;state.weekOffset=(state.weekOffset||0)-1; renderApp();&quot; class=&quot;px-3 py-1.5 rounded-xl bg-white border border-[#76624A]/20 text-xs font-semibold&quot;&gt;&larr; Неделя&lt;/button&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;h2 class=&quot;serif-title text-xl font-bold text-[#241F1B]&quot;&gt;Недельный план&lt;/h2&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;button onclick=&quot;state.weekOffset=(state.weekOffset||0)+1; renderApp();&quot; class=&quot;px-3 py-1.5 rounded-xl bg-white border border-[#76624A]/20 text-xs font-semibold&quot;&gt;Неделя &rarr;&lt;/button&gt;<br />
+&nbsp; &nbsp; &nbsp; &lt;/section&gt;<br />
+&nbsp; &nbsp; &nbsp; &lt;div class=&quot;space-y-2.5&quot;&gt;${daysHtml}&lt;/div&gt;<br />
+&nbsp; &nbsp; `;<br />
+&nbsp; }</p>
+
+<p>&nbsp; /* ==================== CRUD, ПЕРЕНОСЫ, ДУБЛИ И МОДАЛКИ ==================== */<br />
+&nbsp; function toggleTaskCompleted(id) {<br />
+&nbsp; &nbsp; saveUndoSnapshot();<br />
+&nbsp; &nbsp; const t = state.tasks.find(x =&gt; x.id === id);<br />
+&nbsp; &nbsp; if (!t) return;<br />
+&nbsp; &nbsp; t.status = isTaskCompleted(t) ? &#39;planned&#39; : &#39;completed&#39;;<br />
+&nbsp; &nbsp; persistState();<br />
+&nbsp; &nbsp; renderApp();<br />
+&nbsp; &nbsp; showToast(isTaskCompleted(t) ? &#39;Задача выполнена ✦&#39; : &#39;Задача возвращена в работу&#39;, true);<br />
+&nbsp; }</p>
+
+<p>&nbsp; function toggleSubtaskDone(taskId, subId) {<br />
+&nbsp; &nbsp; saveUndoSnapshot();<br />
+&nbsp; &nbsp; const t = state.tasks.find(x =&gt; x.id === taskId);<br />
+&nbsp; &nbsp; const s = t?.subtasks?.find(x =&gt; x.id === subId);<br />
+&nbsp; &nbsp; if (!s) return;<br />
+&nbsp; &nbsp; s.done = !s.done;<br />
+&nbsp; &nbsp; persistState();<br />
+&nbsp; &nbsp; renderApp();<br />
+&nbsp; }</p>
+
+<p>&nbsp; function cycleFocusTask() {<br />
+&nbsp; &nbsp; const c = state.tasks.filter(t =&gt; t.bucket === &#39;tasks&#39; &amp;&amp; !isTaskCompleted(t));<br />
+&nbsp; &nbsp; if (c.length === 0) return;<br />
+&nbsp; &nbsp; const idx = c.findIndex(t =&gt; t.id === state.focusTaskId);<br />
+&nbsp; &nbsp; state.focusTaskId = c[(idx + 1) % c.length].id;<br />
+&nbsp; &nbsp; persistState();<br />
+&nbsp; &nbsp; renderApp();<br />
+&nbsp; }</p>
+
+<p>&nbsp; function toggleHabitToday(id) {<br />
+&nbsp; &nbsp; saveUndoSnapshot();<br />
+&nbsp; &nbsp; const h = state.habits.find(x =&gt; x.id === id);<br />
+&nbsp; &nbsp; if (!h) return;<br />
+&nbsp; &nbsp; h.doneToday = !h.doneToday;<br />
+&nbsp; &nbsp; h.streak = h.doneToday ? h.streak + 1 : Math.max(0, h.streak - 1);<br />
+&nbsp; &nbsp; persistState();<br />
+&nbsp; &nbsp; renderApp();<br />
+&nbsp; }</p>
+
+<p>&nbsp; function quickDeferTask(id) {<br />
+&nbsp; &nbsp; saveUndoSnapshot();<br />
+&nbsp; &nbsp; const t = state.tasks.find(x =&gt; x.id === id);<br />
+&nbsp; &nbsp; if (!t) return;<br />
+&nbsp; &nbsp; t.status = &#39;deferred&#39;;<br />
+&nbsp; &nbsp; t.dueDate = &#39;&#39;;<br />
+&nbsp; &nbsp; persistState();<br />
+&nbsp; &nbsp; renderApp();<br />
+&nbsp; &nbsp; showToast(&#39;Задача отложена&#39;, true);<br />
+&nbsp; }</p>
+
+<p>&nbsp; function quickDeleteTask(id) {<br />
+&nbsp; &nbsp; saveUndoSnapshot();<br />
+&nbsp; &nbsp; state.tasks = state.tasks.filter(x =&gt; x.id !== id);<br />
+&nbsp; &nbsp; persistState();<br />
+&nbsp; &nbsp; renderApp();<br />
+&nbsp; &nbsp; showToast(&#39;Задача удалена&#39;, true);<br />
+&nbsp; }</p>
+
+<p>&nbsp; function requestTaskReschedule(taskId, targetIso) {<br />
+&nbsp; &nbsp; const task = state.tasks.find(t =&gt; t.id === taskId);<br />
+&nbsp; &nbsp; if (!task) return;<br />
+&nbsp; &nbsp; if (!targetIso || task.dueDate === targetIso) {<br />
+&nbsp; &nbsp; &nbsp; showToast(&#39;Задача уже назначена на эту дату&#39;);<br />
+&nbsp; &nbsp; &nbsp; return;<br />
+&nbsp; &nbsp; }<br />
+&nbsp; &nbsp; if ((task.rescheduleCount || 0) === 0) {<br />
+&nbsp; &nbsp; &nbsp; saveUndoSnapshot();<br />
+&nbsp; &nbsp; &nbsp; task.dueDate = targetIso;<br />
+&nbsp; &nbsp; &nbsp; task.status = &#39;planned&#39;;<br />
+&nbsp; &nbsp; &nbsp; task.rescheduleCount = 1;<br />
+&nbsp; &nbsp; &nbsp; persistState();<br />
+&nbsp; &nbsp; &nbsp; renderApp();<br />
+&nbsp; &nbsp; &nbsp; showToast(`Перенесено на ${formatShortRuDate(targetIso)}`, true);<br />
+&nbsp; &nbsp; } else {<br />
+&nbsp; &nbsp; &nbsp; pendingRescheduleTaskId = task.id;<br />
+&nbsp; &nbsp; &nbsp; pendingRescheduleTargetDate = targetIso;<br />
+&nbsp; &nbsp; &nbsp; selectedRescheduleReasonId = &#39;no_time&#39;;<br />
+&nbsp; &nbsp; &nbsp; document.getElementById(&#39;rescheduleTaskTitle&#39;).textContent = task.title;<br />
+&nbsp; &nbsp; &nbsp; document.getElementById(&#39;rescheduleMetaInfo&#39;).textContent = `Повторный перенос (текущая дата: ${formatShortRuDate(task.dueDate)})`;<br />
+&nbsp; &nbsp; &nbsp; document.getElementById(&#39;rescheduleDateInput&#39;).value = targetIso;<br />
+&nbsp; &nbsp; &nbsp; document.getElementById(&#39;customRescheduleReasonInput&#39;).value = &#39;&#39;;<br />
+&nbsp; &nbsp; &nbsp; document.getElementById(&#39;customRescheduleReasonBox&#39;).classList.add(&#39;hidden&#39;);<br />
+&nbsp; &nbsp; &nbsp; renderRescheduleReasons();<br />
+&nbsp; &nbsp; &nbsp; document.getElementById(&#39;rescheduleModal&#39;).classList.add(&#39;open&#39;);<br />
+&nbsp; &nbsp; }<br />
+&nbsp; }</p>
+
+<p>&nbsp; function renderRescheduleReasons() {<br />
+&nbsp; &nbsp; document.getElementById(&#39;rescheduleReasonsGrid&#39;).innerHTML = RESCHEDULE_REASONS.map(r =&gt; `<br />
+&nbsp; &nbsp; &nbsp; &lt;button type=&quot;button&quot; onclick=&quot;selectedRescheduleReasonId=&#39;${r.id}&#39;; document.getElementById(&#39;customRescheduleReasonBox&#39;).classList.toggle(&#39;hidden&#39;, &#39;${r.id}&#39;!==&#39;custom&#39;); renderRescheduleReasons();&quot;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; class=&quot;w-full px-3.5 py-2.5 rounded-xl text-xs font-semibold border text-left ${selectedRescheduleReasonId === r.id ? &#39;bg-[#4F6B51] text-white border-transparent&#39; : &#39;bg-white text-[#241F1B] border-[#76624A]/20&#39;}&quot;&gt;${r.label}&lt;/button&gt;<br />
+&nbsp; &nbsp; `).join(&#39;&#39;);<br />
+&nbsp; }</p>
+
+<p>&nbsp; function confirmRepeatReschedule() {<br />
+&nbsp; &nbsp; const task = state.tasks.find(t =&gt; t.id === pendingRescheduleTaskId);<br />
+&nbsp; &nbsp; const targetIso = document.getElementById(&#39;rescheduleDateInput&#39;).value;<br />
+&nbsp; &nbsp; if (!task || !targetIso || task.dueDate === targetIso) {<br />
+&nbsp; &nbsp; &nbsp; showToast(&#39;Выберите другую дату&#39;);<br />
+&nbsp; &nbsp; &nbsp; return;<br />
+&nbsp; &nbsp; }<br />
+&nbsp; &nbsp; const reasonText = selectedRescheduleReasonId === &#39;custom&#39;<br />
+&nbsp; &nbsp; &nbsp; ? (document.getElementById(&#39;customRescheduleReasonInput&#39;).value.trim() || &#39;Свой вариант&#39;)<br />
+&nbsp; &nbsp; &nbsp; : (RESCHEDULE_REASONS.find(r =&gt; r.id === selectedRescheduleReasonId)?.label || &#39;Не хватило времени&#39;);<br />
+&nbsp; &nbsp; saveUndoSnapshot();<br />
+&nbsp; &nbsp; task.dueDate = targetIso;<br />
+&nbsp; &nbsp; task.status = &#39;planned&#39;;<br />
+&nbsp; &nbsp; task.rescheduleCount = (task.rescheduleCount || 0) + 1;<br />
+&nbsp; &nbsp; task.lastRescheduleReason = reasonText;<br />
+&nbsp; &nbsp; persistState();<br />
+&nbsp; &nbsp; closeRescheduleModal();<br />
+&nbsp; &nbsp; renderApp();<br />
+&nbsp; &nbsp; showToast(`Перенесено на ${formatShortRuDate(targetIso)} &middot; ${reasonText}`, true);<br />
+&nbsp; }</p>
+
+<p>&nbsp; function closeRescheduleModal() {<br />
+&nbsp; &nbsp; document.getElementById(&#39;rescheduleModal&#39;).classList.remove(&#39;open&#39;);<br />
+&nbsp; }</p>
+
+<p>&nbsp; function openCreateTaskModal(defaultDate = TODAY_ISO) {<br />
+&nbsp; &nbsp; editingTaskId = null;<br />
+&nbsp; &nbsp; modalBucket = &#39;tasks&#39;;<br />
+&nbsp; &nbsp; modalSelectedTaxonomyId = state.categories[0]?.id || &#39;&#39;;<br />
+&nbsp; &nbsp; modalSubtaskOrder = &#39;any&#39;;<br />
+&nbsp; &nbsp; modalSubtasks = [];<br />
+&nbsp; &nbsp; document.getElementById(&#39;taskModalTitle&#39;).textContent = &#39;Новая задача&#39;;<br />
+&nbsp; &nbsp; document.getElementById(&#39;taskTitleInput&#39;).value = &#39;&#39;;<br />
+&nbsp; &nbsp; document.getElementById(&#39;taskDescInput&#39;).value = &#39;&#39;;<br />
+&nbsp; &nbsp; document.getElementById(&#39;taskNextStepInput&#39;).value = &#39;&#39;;<br />
+&nbsp; &nbsp; document.getElementById(&#39;taskDateInput&#39;).value = defaultDate;<br />
+&nbsp; &nbsp; document.getElementById(&#39;taskTimeInput&#39;).value = &#39;&#39;;<br />
+&nbsp; &nbsp; document.getElementById(&#39;taskPriorityInput&#39;).value = &#39;normal&#39;;<br />
+&nbsp; &nbsp; document.getElementById(&#39;taskStatusInput&#39;).value = defaultDate ? &#39;planned&#39; : &#39;new&#39;;<br />
+&nbsp; &nbsp; document.getElementById(&#39;taskRepeatInput&#39;).value = &#39;none&#39;;<br />
+&nbsp; &nbsp; document.getElementById(&#39;errandToggle&#39;).classList.remove(&#39;active&#39;);<br />
+&nbsp; &nbsp; document.getElementById(&#39;duplicateWarningBox&#39;).classList.add(&#39;hidden&#39;);<br />
+&nbsp; &nbsp; document.getElementById(&#39;deleteTaskBtn&#39;).classList.add(&#39;hidden&#39;);<br />
+&nbsp; &nbsp; syncTaskModalUI();<br />
+&nbsp; &nbsp; document.getElementById(&#39;taskModal&#39;).classList.add(&#39;open&#39;);<br />
+&nbsp; }</p>
+
+<p>&nbsp; function openEditTaskModal(id) {<br />
+&nbsp; &nbsp; const t = state.tasks.find(x =&gt; x.id === id);<br />
+&nbsp; &nbsp; if (!t) return;<br />
+&nbsp; &nbsp; editingTaskId = t.id;<br />
+&nbsp; &nbsp; modalBucket = t.bucket || &#39;tasks&#39;;<br />
+&nbsp; &nbsp; modalSelectedTaxonomyId = modalBucket === &#39;haven&#39; ? t.directionId : t.categoryId;<br />
+&nbsp; &nbsp; modalSubtaskOrder = t.subtaskOrder || &#39;any&#39;;<br />
+&nbsp; &nbsp; modalSubtasks = JSON.parse(JSON.stringify(t.subtasks || []));<br />
+&nbsp; &nbsp; document.getElementById(&#39;taskModalTitle&#39;).textContent = &#39;Редактирование&#39;;<br />
+&nbsp; &nbsp; document.getElementById(&#39;taskTitleInput&#39;).value = t.title;<br />
+&nbsp; &nbsp; document.getElementById(&#39;taskDescInput&#39;).value = t.description || &#39;&#39;;<br />
+&nbsp; &nbsp; document.getElementById(&#39;taskNextStepInput&#39;).value = t.nextStep || &#39;&#39;;<br />
+&nbsp; &nbsp; document.getElementById(&#39;taskDateInput&#39;).value = t.dueDate || &#39;&#39;;<br />
+&nbsp; &nbsp; document.getElementById(&#39;taskTimeInput&#39;).value = t.dueTime || &#39;&#39;;<br />
+&nbsp; &nbsp; document.getElementById(&#39;taskPriorityInput&#39;).value = t.priority || &#39;normal&#39;;<br />
+&nbsp; &nbsp; document.getElementById(&#39;taskStatusInput&#39;).value = t.status || &#39;new&#39;;<br />
+&nbsp; &nbsp; document.getElementById(&#39;taskRepeatInput&#39;).value = t.repeat || &#39;none&#39;;<br />
+&nbsp; &nbsp; document.getElementById(&#39;errandToggle&#39;).classList.toggle(&#39;active&#39;, !!t.isErrand);<br />
+&nbsp; &nbsp; document.getElementById(&#39;deleteTaskBtn&#39;).classList.remove(&#39;hidden&#39;);<br />
+&nbsp; &nbsp; checkDuplicateTasks(t.title);<br />
+&nbsp; &nbsp; syncTaskModalUI();<br />
+&nbsp; &nbsp; document.getElementById(&#39;taskModal&#39;).classList.add(&#39;open&#39;);<br />
+&nbsp; }</p>
+
+<p>&nbsp; function closeTaskModal() {<br />
+&nbsp; &nbsp; document.getElementById(&#39;taskModal&#39;).classList.remove(&#39;open&#39;);<br />
+&nbsp; }</p>
+
+<p>&nbsp; function setFormBucket(bucket) {<br />
+&nbsp; &nbsp; modalBucket = bucket;<br />
+&nbsp; &nbsp; modalSelectedTaxonomyId = bucket === &#39;haven&#39; ? (state.ideaDirections[0]?.id || &#39;&#39;) : (state.categories[0]?.id || &#39;&#39;);<br />
+&nbsp; &nbsp; syncTaskModalUI();<br />
+&nbsp; }</p>
+
+<p>&nbsp; function setSubtaskOrder(ord) {<br />
+&nbsp; &nbsp; modalSubtaskOrder = ord;<br />
+&nbsp; &nbsp; syncTaskModalUI();<br />
+&nbsp; }</p>
+
+<p>&nbsp; function addSubtaskInModal() {<br />
+&nbsp; &nbsp; const inp = document.getElementById(&#39;newSubtaskInput&#39;);<br />
+&nbsp; &nbsp; const title = inp.value.trim();<br />
+&nbsp; &nbsp; if (!title) return;<br />
+&nbsp; &nbsp; modalSubtasks.push({ id: &#39;s_&#39; + Date.now(), title, done: false });<br />
+&nbsp; &nbsp; inp.value = &#39;&#39;;<br />
+&nbsp; &nbsp; syncTaskModalUI();<br />
+&nbsp; }</p>
+
+<p>&nbsp; function syncTaskModalUI() {<br />
+&nbsp; &nbsp; const isHaven = modalBucket === &#39;haven&#39;;<br />
+&nbsp; &nbsp; document.getElementById(&#39;bucketTasksBtn&#39;).className = `py-2.5 px-3 rounded-xl text-xs font-semibold border ${!isHaven ? &#39;bg-[#4F6B51] text-white border-transparent&#39; : &#39;bg-white text-[#4E4439] border-[#76624A]/25&#39;}`;<br />
+&nbsp; &nbsp; document.getElementById(&#39;bucketHavenBtn&#39;).className = `py-2.5 px-3 rounded-xl text-xs font-semibold border ${isHaven ? &#39;bg-[#B86E4B] text-white border-transparent&#39; : &#39;bg-white text-[#4E4439] border-[#76624A]/25&#39;}`;<br />
+&nbsp; &nbsp; document.getElementById(&#39;scheduleFieldsBlock&#39;).classList.toggle(&#39;hidden&#39;, isHaven);<br />
+&nbsp; &nbsp; document.getElementById(&#39;priorityStatusBlock&#39;).classList.toggle(&#39;hidden&#39;, isHaven);<br />
+&nbsp; &nbsp; document.getElementById(&#39;repeatErrandBlock&#39;).classList.toggle(&#39;hidden&#39;, isHaven);<br />
+&nbsp; &nbsp; document.getElementById(&#39;taxonomyLabel&#39;).textContent = isHaven ? &#39;Направление&#39; : &#39;Категория&#39;;</p>
+
+<p>&nbsp; &nbsp; const items = isHaven ? state.ideaDirections : state.categories;<br />
+&nbsp; &nbsp; document.getElementById(&#39;taxonomyPills&#39;).innerHTML = items.map(item =&gt; `<br />
+&nbsp; &nbsp; &nbsp; &lt;button type=&quot;button&quot; onclick=&quot;modalSelectedTaxonomyId=&#39;${item.id}&#39;; syncTaskModalUI();&quot; class=&quot;px-3 py-1.5 rounded-xl text-xs font-semibold border ${modalSelectedTaxonomyId === item.id ? &#39;bg-[#241F1B] text-white border-transparent&#39; : &#39;bg-white text-[#4E4439] border-[#76624A]/20&#39;}&quot;&gt;${item.emoji} ${item.name}&lt;/button&gt;<br />
+&nbsp; &nbsp; `).join(&#39;&#39;);</p>
+
+<p>&nbsp; &nbsp; document.getElementById(&#39;subOrderAnyBtn&#39;).className = `px-2 py-1 rounded-lg ${modalSubtaskOrder === &#39;any&#39; ? &#39;bg-white text-[#241F1B] shadow-sm&#39; : &#39;text-[#655B50]&#39;}`;<br />
+&nbsp; &nbsp; document.getElementById(&#39;subOrderSeqBtn&#39;).className = `px-2 py-1 rounded-lg ${modalSubtaskOrder === &#39;sequential&#39; ? &#39;bg-white text-[#241F1B] shadow-sm&#39; : &#39;text-[#655B50]&#39;}`;<br />
+&nbsp; &nbsp; document.getElementById(&#39;modalSubtasksList&#39;).innerHTML = modalSubtasks.map((s, idx) =&gt; `<br />
+&nbsp; &nbsp; &nbsp; &lt;div class=&quot;flex items-center justify-between gap-2 bg-white px-3 py-1.5 rounded-xl text-xs border border-[#76624A]/15&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;span&gt;${modalSubtaskOrder === &#39;sequential&#39; ? `${idx + 1}. ` : &#39;&bull; &#39;}${s.title}&lt;/span&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;button type=&quot;button&quot; onclick=&quot;modalSubtasks.splice(${idx},1); syncTaskModalUI();&quot; class=&quot;text-[#9C4D2A] font-bold&quot;&gt;✕&lt;/button&gt;<br />
+&nbsp; &nbsp; &nbsp; &lt;/div&gt;<br />
+&nbsp; &nbsp; `).join(&#39;&#39;);<br />
+&nbsp; }</p>
+
+<p>&nbsp; function checkDuplicateTasks(query) {<br />
+&nbsp; &nbsp; const q = normalizeText(query);<br />
+&nbsp; &nbsp; const box = document.getElementById(&#39;duplicateWarningBox&#39;);<br />
+&nbsp; &nbsp; if (q.length &lt; 3) {<br />
+&nbsp; &nbsp; &nbsp; box.classList.add(&#39;hidden&#39;);<br />
+&nbsp; &nbsp; &nbsp; return;<br />
+&nbsp; &nbsp; }<br />
+&nbsp; &nbsp; const matches = state.tasks.filter(t =&gt; t.id !== editingTaskId &amp;&amp; normalizeText(t.title).includes(q)).slice(0, 3);<br />
+&nbsp; &nbsp; if (matches.length === 0) {<br />
+&nbsp; &nbsp; &nbsp; box.classList.add(&#39;hidden&#39;);<br />
+&nbsp; &nbsp; &nbsp; return;<br />
+&nbsp; &nbsp; }<br />
+&nbsp; &nbsp; box.classList.remove(&#39;hidden&#39;);<br />
+&nbsp; &nbsp; document.getElementById(&#39;duplicateList&#39;).innerHTML = matches.map(m =&gt; `<br />
+&nbsp; &nbsp; &nbsp; &lt;div class=&quot;flex items-center justify-between gap-2 bg-white px-2.5 py-1.5 rounded-xl text-xs&quot;&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;span class=&quot;truncate font-medium&quot;&gt;${m.title}&lt;/span&gt;<br />
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;button type=&quot;button&quot; onclick=&quot;openEditTaskModal(&#39;${m.id}&#39;)&quot; class=&quot;text-[11px] font-bold text-[#2C4B59] underline shrink-0&quot;&gt;Открыть&lt;/button&gt;<br />
+&nbsp; &nbsp; &nbsp; &lt;/div&gt;<br />
+&nbsp; &nbsp; `).join(&#39;&#39;);<br />
+&nbsp; }</p>
+
+<p>&nbsp; function saveTaskFromModal() {<br />
+&nbsp; &nbsp; const title = document.getElementById(&#39;taskTitleInput&#39;).value.trim();<br />
+&nbsp; &nbsp; if (!title) {<br />
+&nbsp; &nbsp; &nbsp; showToast(&#39;Введите название задачи&#39;);<br />
+&nbsp; &nbsp; &nbsp; return;<br />
+&nbsp; &nbsp; }<br />
+&nbsp; &nbsp; saveUndoSnapshot();</p>
+
+<p>&nbsp; &nbsp; const payload = {<br />
+&nbsp; &nbsp; &nbsp; title,<br />
+&nbsp; &nbsp; &nbsp; description: document.getElementById(&#39;taskDescInput&#39;).value.trim(),<br />
+&nbsp; &nbsp; &nbsp; nextStep: document.getElementById(&#39;taskNextStepInput&#39;).value.trim(),<br />
+&nbsp; &nbsp; &nbsp; bucket: modalBucket,<br />
+&nbsp; &nbsp; &nbsp; categoryId: modalBucket === &#39;tasks&#39; ? modalSelectedTaxonomyId : &#39;&#39;,<br />
+&nbsp; &nbsp; &nbsp; directionId: modalBucket === &#39;haven&#39; ? modalSelectedTaxonomyId : &#39;&#39;,<br />
+&nbsp; &nbsp; &nbsp; dueDate: modalBucket === &#39;haven&#39; ? &#39;&#39; : document.getElementById(&#39;taskDateInput&#39;).value,<br />
+&nbsp; &nbsp; &nbsp; dueTime: modalBucket === &#39;haven&#39; ? &#39;&#39; : document.getElementById(&#39;taskTimeInput&#39;).value,<br />
+&nbsp; &nbsp; &nbsp; priority: modalBucket === &#39;haven&#39; ? &#39;calm&#39; : document.getElementById(&#39;taskPriorityInput&#39;).value,<br />
+&nbsp; &nbsp; &nbsp; status: modalBucket === &#39;haven&#39; ? &#39;new&#39; : document.getElementById(&#39;taskStatusInput&#39;).value,<br />
+&nbsp; &nbsp; &nbsp; repeat: modalBucket === &#39;haven&#39; ? &#39;none&#39; : document.getElementById(&#39;taskRepeatInput&#39;).value,<br />
+&nbsp; &nbsp; &nbsp; isErrand: document.getElementById(&#39;errandToggle&#39;).classList.contains(&#39;active&#39;),<br />
+&nbsp; &nbsp; &nbsp; subtaskOrder: modalSubtaskOrder,<br />
+&nbsp; &nbsp; &nbsp; subtasks: modalSubtasks<br />
+&nbsp; &nbsp; };</p>
+
+<p>&nbsp; &nbsp; if (editingTaskId) {<br />
+&nbsp; &nbsp; &nbsp; const idx = state.tasks.findIndex(x =&gt; x.id === editingTaskId);<br />
+&nbsp; &nbsp; &nbsp; if (idx !== -1) state.tasks[idx] = { ...state.tasks[idx], ...payload };<br />
+&nbsp; &nbsp; &nbsp; showToast(&#39;Сохранено&#39;, true);<br />
+&nbsp; &nbsp; } else {<br />
+&nbsp; &nbsp; &nbsp; const newTask = {<br />
+&nbsp; &nbsp; &nbsp; &nbsp; id: &#39;t_&#39; + Date.now() + &#39;_&#39; + Math.random().toString(36).slice(2, 6),<br />
+&nbsp; &nbsp; &nbsp; &nbsp; createdAt: TODAY_ISO,<br />
+&nbsp; &nbsp; &nbsp; &nbsp; rescheduleCount: 0,<br />
+&nbsp; &nbsp; &nbsp; &nbsp; lastRescheduleReason: &#39;&#39;,<br />
+&nbsp; &nbsp; &nbsp; &nbsp; ...payload<br />
+&nbsp; &nbsp; &nbsp; };<br />
+&nbsp; &nbsp; &nbsp; state.tasks.unshift(newTask);<br />
+&nbsp; &nbsp; &nbsp; if (!state.focusTaskId &amp;&amp; newTask.bucket === &#39;tasks&#39;) state.focusTaskId = newTask.id;<br />
+&nbsp; &nbsp; &nbsp; showToast(&#39;Задача добавлена&#39;, true);<br />
+&nbsp; &nbsp; }</p>
+
+<p>&nbsp; &nbsp; persistState();<br />
+&nbsp; &nbsp; closeTaskModal();<br />
+&nbsp; &nbsp; renderApp();<br />
+&nbsp; }</p>
+
+<p>&nbsp; function deleteEditingTask() {<br />
+&nbsp; &nbsp; if (!editingTaskId) return;<br />
+&nbsp; &nbsp; saveUndoSnapshot();<br />
+&nbsp; &nbsp; state.tasks = state.tasks.filter(x =&gt; x.id !== editingTaskId);<br />
+&nbsp; &nbsp; if (state.focusTaskId === editingTaskId) state.focusTaskId = null;<br />
+&nbsp; &nbsp; persistState();<br />
+&nbsp; &nbsp; closeTaskModal();<br />
+&nbsp; &nbsp; renderApp();<br />
+&nbsp; &nbsp; showToast(&#39;Задача удалена&#39;, true);<br />
+&nbsp; }</p>
+
+<p>&nbsp; function openSettingsModal(focusSec = null) {<br />
+&nbsp; &nbsp; renderSettingsModalContent();<br />
+&nbsp; &nbsp; document.getElementById(&#39;settingsModal&#39;).classList.add(&#39;open&#39;);<br />
+&nbsp; &nbsp; if (focusSec === &#39;cloud&#39;) {<br />
+&nbsp; &nbsp; &nbsp; setTimeout(() =&gt; document.getElementById(&#39;settingsCloudSection&#39;)?.scrollIntoView({ behavior: &#39;smooth&#39; }), 120);<br />
+&nbsp; &nbsp; }<br />
+&nbsp; }</p>
+
+<p>&nbsp; function closeSettingsModal() {<br />
+&nbsp; &nbsp; document.getElementById(&#39;settingsModal&#39;).classList.remove(&#39;open&#39;);<br />
+&nbsp; &nbsp; renderApp();<br />
+&nbsp; }</p>
+
+<p>&nbsp; function renderSettingsModalContent() {<br />
+&nbsp; &nbsp; const m = state.settings.modules;<br />
+&nbsp; &nbsp; document.getElementById(&#39;modFocusToggle&#39;).classList.toggle(&#39;active&#39;, m.focus);<br />
+&nbsp; &nbsp; document.getElementById(&#39;modEventsToggle&#39;).classList.toggle(&#39;active&#39;, m.events);<br />
+&nbsp; &nbsp; document.getElementById(&#39;modHabitsToggle&#39;).classList.toggle(&#39;active&#39;, m.habits);<br />
+&nbsp; &nbsp; document.getElementById(&#39;modHavenToggle&#39;).classList.toggle(&#39;active&#39;, m.haven);</p>
+
+<p>&nbsp; &nbsp; const cfg = getCloudConfig();<br />
+&nbsp; &nbsp; document.getElementById(&#39;cloudUrlInput&#39;).value = cfg.url;<br />
+&nbsp; &nbsp; document.getElementById(&#39;cloudKeyInput&#39;).value = cfg.anonKey;</p>
+
+<p>&nbsp; &nbsp; if (cloudUser) {<br />
+&nbsp; &nbsp; &nbsp; document.getElementById(&#39;cloudUserEmailBadge&#39;).textContent = &#39;Активно&#39;;<br />
+&nbsp; &nbsp; &nbsp; document.getElementById(&#39;cloudAuthLoggedOutBox&#39;).classList.add(&#39;hidden&#39;);<br />
+&nbsp; &nbsp; &nbsp; document.getElementById(&#39;cloudAuthLoggedInBox&#39;).classList.remove(&#39;hidden&#39;);<br />
+&nbsp; &nbsp; &nbsp; document.getElementById(&#39;cloudConnectedInfo&#39;).textContent = `Аккаунт: ${cloudUser.email || cloudUser.id}`;<br />
+&nbsp; &nbsp; } else {<br />
+&nbsp; &nbsp; &nbsp; document.getElementById(&#39;cloudUserEmailBadge&#39;).textContent = &#39;Не подключено&#39;;<br />
+&nbsp; &nbsp; &nbsp; document.getElementById(&#39;cloudAuthLoggedOutBox&#39;).classList.remove(&#39;hidden&#39;);<br />
+&nbsp; &nbsp; &nbsp; document.getElementById(&#39;cloudAuthLoggedInBox&#39;).classList.add(&#39;hidden&#39;);<br />
+&nbsp; &nbsp; }<br />
+&nbsp; }</p>
+
+<p>&nbsp; function toggleModule(key) {<br />
+&nbsp; &nbsp; state.settings.modules[key] = !state.settings.modules[key];<br />
+&nbsp; &nbsp; persistState();<br />
+&nbsp; &nbsp; renderSettingsModalContent();<br />
+&nbsp; &nbsp; renderApp();<br />
+&nbsp; }</p>
+
+<p>&nbsp; function openEventModal() {<br />
+&nbsp; &nbsp; document.getElementById(&#39;eventDateInput&#39;).value = getUpcomingWeekdayISO(TODAY_ISO, 5);<br />
+&nbsp; &nbsp; document.getElementById(&#39;eventModal&#39;).classList.add(&#39;open&#39;);<br />
+&nbsp; }</p>
+
+<p>&nbsp; function closeEventModal() {<br />
+&nbsp; &nbsp; document.getElementById(&#39;eventModal&#39;).classList.remove(&#39;open&#39;);<br />
+&nbsp; }</p>
+
+<p>&nbsp; function saveNewEvent() {<br />
+&nbsp; &nbsp; const title = document.getElementById(&#39;eventTitleInput&#39;).value.trim();<br />
+&nbsp; &nbsp; const emoji = document.getElementById(&#39;eventEmojiInput&#39;).value.trim() || &#39;✨&#39;;<br />
+&nbsp; &nbsp; const date = document.getElementById(&#39;eventDateInput&#39;).value;<br />
+&nbsp; &nbsp; if (!title || !date) return;<br />
+&nbsp; &nbsp; saveUndoSnapshot();<br />
+&nbsp; &nbsp; state.events.push({ id: &#39;ev_&#39; + Date.now(), title, emoji, date });<br />
+&nbsp; &nbsp; document.getElementById(&#39;eventTitleInput&#39;).value = &#39;&#39;;<br />
+&nbsp; &nbsp; persistState();<br />
+&nbsp; &nbsp; closeEventModal();<br />
+&nbsp; &nbsp; renderApp();<br />
+&nbsp; &nbsp; showToast(&#39;Событие добавлено&#39;, true);<br />
+&nbsp; }</p>
+
+<p>&nbsp; function renderApp() {<br />
+&nbsp; &nbsp; renderHeader();<br />
+&nbsp; &nbsp; renderBottomNav();<br />
+&nbsp; &nbsp; const main = document.getElementById(&#39;mainContent&#39;);<br />
+&nbsp; &nbsp; if (state.activeTab === &#39;today&#39;) main.innerHTML = renderTodayTab();<br />
+&nbsp; &nbsp; else if (state.activeTab === &#39;calendar&#39;) main.innerHTML = renderCalendarTab();<br />
+&nbsp; &nbsp; else if (state.activeTab === &#39;tasks&#39;) main.innerHTML = renderTasksTab();<br />
+&nbsp; &nbsp; else if (state.activeTab === &#39;plan&#39;) main.innerHTML = renderPlanTab();<br />
+&nbsp; }</p>
+
+<p>&nbsp; if (&#39;serviceWorker&#39; in navigator &amp;&amp; window.location.protocol.startsWith(&#39;http&#39;)) {<br />
+&nbsp; &nbsp; window.addEventListener(&#39;load&#39;, () =&gt; {<br />
+&nbsp; &nbsp; &nbsp; navigator.serviceWorker.register(&#39;./sw.js&#39;).catch(() =&gt; {});<br />
+&nbsp; &nbsp; });<br />
+&nbsp; }</p>
+
+<p>&nbsp; window.addEventListener(&#39;online&#39;, () =&gt; {<br />
+&nbsp; &nbsp; updateSyncBadge();<br />
+&nbsp; &nbsp; pushStateToCloud();<br />
+&nbsp; });<br />
+&nbsp; window.addEventListener(&#39;offline&#39;, updateSyncBadge);</p>
+
+<p>&nbsp; renderApp();<br />
+&nbsp; initSupabaseClient();<br />
+&lt;/script&gt;<br />
+&lt;/body&gt;<br />
+&lt;/html&gt;</p>
+</body>
+</html>
