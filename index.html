@@ -1377,7 +1377,37 @@
     badge.title = syncErrorMessage ? `Ошибка синхронизации: ${syncErrorMessage}` : 'Состояние синхронизации';
   }
 
+  function readOAuthCallbackError() {
+    try {
+      const searchParams = new URLSearchParams(window.location.search || '');
+      const hashStr = (window.location.hash || '').replace(/^#/, '');
+      const hashParams = new URLSearchParams(hashStr);
+      const err = searchParams.get('error_description') || searchParams.get('error') || hashParams.get('error_description') || hashParams.get('error');
+      if (err) {
+        return decodeURIComponent(err.replace(/\+/g, ' '));
+      }
+    } catch (e) {}
+    return '';
+  }
+
+  function cleanOAuthUrlParams() {
+    try {
+      const hasOAuthParams = /[?&](code|state|error|error_description)=/.test(window.location.search || '') ||
+        /#(access_token|refresh_token|error|error_description)=/.test(window.location.hash || '');
+      if (hasOAuthParams && window.history && typeof window.history.replaceState === 'function') {
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
+    } catch (e) {}
+  }
+
   async function initSupabaseClient() {
+    const oauthErr = readOAuthCallbackError();
+    if (oauthErr) {
+      syncErrorMessage = oauthErr;
+      updateSyncBadge();
+      showToast(`Ошибка входа через Яндекс: ${oauthErr}`, false, true);
+      cleanOAuthUrlParams();
+    }
     const cfg = getCloudConfig();
     if (!cfg.url || !cfg.anonKey || !window.supabase || typeof window.supabase.createClient !== 'function') {
       supabaseClient = null;
@@ -1394,6 +1424,9 @@
         syncErrorMessage = error.message || 'Ошибка сессии';
       }
       cloudUser = data?.session?.user || null;
+      if (cloudUser) {
+        cleanOAuthUrlParams();
+      }
 
       supabaseClient.auth.onAuthStateChange((event, session) => {
         cloudUser = session?.user || null;
