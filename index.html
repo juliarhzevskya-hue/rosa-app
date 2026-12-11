@@ -1673,6 +1673,7 @@
   }
 
   async function signInWithYandex() {
+  try {
     if (!supabaseClient) {
       await initSupabaseClient();
     }
@@ -1692,9 +1693,14 @@
       updateSyncBadge();
       showToast(`Ошибка входа через Яндекс: ${syncErrorMessage}`, false, true);
     }
+  } catch (err) {
+    syncErrorMessage = (err && err.message) ? err.message : 'Ошибка входа через Яндекс';
+    updateSyncBadge();
+    showToast(`Ошибка входа через Яндекс: ${syncErrorMessage}`, false, true);
   }
+}
 
-  async function signInOrSignUpCloud(mode) {
+async function signInOrSignUpCloud(mode) {
     const url = document.getElementById('cloudUrlInput').value.trim();
     const key = document.getElementById('cloudKeyInput').value.trim();
     const email = document.getElementById('cloudEmailInput').value.trim();
